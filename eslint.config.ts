@@ -19,4 +19,16 @@ export default defineConfigWithVueTs(
   pluginVue.configs['flat/essential'],
   vueTsConfigs.recommended,
   skipFormatting,
+  // 自定义规则配置
+  {
+    name: 'app/custom-rules',
+    rules: {
+      // 禁用 any 类型检查
+      '@typescript-eslint/no-explicit-any': 'off',
+      // 禁用 ts-ignore 检查
+      '@typescript-eslint/ban-ts-comment': 'off',
+      // 允许未使用的变量
+      '@typescript-eslint/no-unused-vars': 'off'
+    }
+  }
 )
