@@ -1,0 +1,77 @@
+# .codearts/workflow.yaml
+version: '1.0'
+name: vue-frontend-ci-cd
+triggers:
+  - type: push
+    branches:
+      - main
+      - develop
+  - type: pull_request
+    branches:
+      - main
+
+stages:
+  - name: build
+    jobs:
+      - name: build-and-test
+        steps:
+          - name: checkout
+            uses: codearts/checkout@v1
+
+          - name: setup-node
+            uses: codearts/setup-node@v1
+            with:
+              node-version: '20'
+
+          - name: install-dependencies
+            run: |
+              npm ci
+
+          - name: lint
+            run: |
+              npm run lint
+
+          - name: type-check
+            run: |
+              npm run type-check
+
+          - name: build
+            run: |
+              npm run build
+
+          - name: upload-artifacts
+            uses: codearts/upload-artifact@v1
+            with:
+              name: dist-files
+              path: dist/
+
+  - name: deploy
+    when:
+      branch: main
+    jobs:
+      - name: deploy-to-k8s
+        steps:
+          - name: checkout
+            uses: codearts/checkout@v1
+
+          - name: download-artifacts
+            uses: codearts/download-artifact@v1
+            with:
+              name: dist-files
+              path: dist/
+
+          - name: build-docker-image
+            uses: codearts/docker-build-push@v1
+            with:
+              registry: ${{ secrets.DOCKER_REGISTRY }}
+              username: ${{ secrets.DOCKER_USERNAME }}
+              password: ${{ secrets.DOCKER_PASSWORD }}
+              repository: frontend-app
+              tag: ${{ github.sha }}
+
+          - name: deploy-to-kubernetes
+            uses: codearts/kubectl@v1
+            with:
+              kubeconfig: ${{ secrets.KUBECONFIG }}
+              command: set image deployment/frontend-deployment
+              args: frontend-container=${{ secrets.DOCKER_REGISTRY }}/frontend-app:${{ github.sha }}
