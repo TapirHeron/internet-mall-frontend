@@ -47,4 +47,19 @@ httpService.interceptors.response.use(
   }
 )
 
+// 辅助方法：处理URL
+httpService.adornUrl = (url: string) => {
+  return url
+}
+
+// 辅助方法：处理参数
+httpService.adornParams = (params: Record<string, any>) => {
+  return params
+}
+
+// 辅助方法：处理数据
+httpService.adornData = (data: any, isDelete: boolean = false) => {
+  return data
+}
+
 export default httpService
