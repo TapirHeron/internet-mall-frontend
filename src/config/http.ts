@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 const httpService = axios.create({
-  baseURL: 'http://localhost:8080',
+  baseURL: 'http://localhost:8083/api',
   timeout: 5000,
 })
 httpService.interceptors.request.use(
@@ -46,5 +46,20 @@ httpService.interceptors.response.use(
     return Promise.reject(error)
   }
 )
+
+// 辅助方法：处理URL
+httpService.adornUrl = (url: string) => {
+  return url
+}
+
+// 辅助方法：处理参数
+httpService.adornParams = (params: Record<string, any>) => {
+  return params
+}
+
+// 辅助方法：处理数据
+httpService.adornData = (data: any, isDelete: boolean = false) => {
+  return data
+}
 
 export default httpService
