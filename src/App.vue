@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { RouterLink, RouterView } from 'vue-router'
+import Roles from '@/components/modules/authentication/roles.vue'
+import RolesAddOrUpdate from '@/components/modules/authentication/roles-add-or-update.vue'
 </script>
 
 <template>
@@ -7,10 +9,10 @@ import { RouterLink, RouterView } from 'vue-router'
     <img alt="Vue logo" class="logo" src="@/assets/logo.svg" width="125" height="125" />
 
     <div class="wrapper">
-
+    <roles>
+      <roles-add-or-update ref="rolesAddOrUpdate"></roles-add-or-update>
+    </roles>
       <nav>
-        <RouterLink to="/">Home</RouterLink>
-        <RouterLink to="/about">About</RouterLink>
       </nav>
     </div>
   </header>
