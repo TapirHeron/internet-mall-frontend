@@ -41,7 +41,6 @@ import { CacheToken } from "@/constants/cacheKey";
 import baseService from "@/service/baseService";
 import { setCache } from "@/utils/cache";
 import { ElMessage } from "element-plus";
-import { getUuid } from "@/utils/utils";
 import app from "@/constants/app";
 import SvgIcon from "@/components/base/svg-icon/index";
 import { useAppStore } from "@/stores";
@@ -72,8 +71,12 @@ const rules = ref({
 });
 
 const getCaptchaUrl = () => {
-  login.uuid = getUuid();
-  state.captchaUrl = `${app.api}/captcha?uuid=${login.uuid}`;
+  baseService.get("/api/authentication/authenticate/captchaImage").then((res: any) => {
+    if (res.code === 0) {
+      login.uuid = res.uuid;
+      state.captchaUrl = `data:image/jpeg;base64,${res.img}`;
+    }
+  });
 };
 
 const onRefreshCode = () => {
@@ -94,6 +97,7 @@ const onLogin = () => {
             router.push("/");
           } else {
             ElMessage.error(res.msg);
+            onRefreshCode();
           }
         })
         .catch(() => {
