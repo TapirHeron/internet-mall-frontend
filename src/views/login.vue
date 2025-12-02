@@ -85,7 +85,7 @@ const onLogin = () => {
     if (valid) {
       state.loading = true;
       baseService
-        .post("/login", login)
+        .post("/api/authentication/authenticate/login", login)
         .then((res) => {
           state.loading = false;
           if (res.code === 0) {
