@@ -1,21 +1,28 @@
 <template>
   <div class="mod-config">
-    <el-form :inline="true" :model="dataForm" @keyup.enter="getDataList()">
-      <el-form-item>
-        <el-input v-model="dataForm.key" placeholder="参数名" clearable></el-input>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="getDataList()">查询</el-button>
-        <el-button v-if="isAuth('order:orders:save')" type="primary" @click="addOrUpdateHandle()">新增</el-button>
-        <el-button v-if="isAuth('order:orders:delete')" type="danger" @click="deleteHandle()" :disabled="dataListSelections.length <= 0">批量删除</el-button>
-      </el-form-item>
-    </el-form>
-    <el-table
-      :data="dataList"
-      border
-      v-loading="dataListLoading"
-      @selection-change="selectionChangeHandle"
-      style="width: 100%;">
+    <div class="page-header">
+      <h2 class="page-title">订单管理</h2>
+    </div>
+    <div class="filter-section">
+      <el-form :inline="true" :model="dataForm" @keyup.enter="getDataList()" class="filter-form">
+        <el-form-item>
+          <el-input v-model="dataForm.key" placeholder="搜索订单" clearable class="search-input"></el-input>
+        </el-form-item>
+        <el-form-item>
+          <el-button @click="getDataList()" class="search-btn">查询</el-button>
+          <el-button v-if="isAuth('order:orders:save')" type="primary" @click="addOrUpdateHandle()" class="action-btn">新增</el-button>
+          <el-button v-if="isAuth('order:orders:delete')" type="danger" @click="deleteHandle()" :disabled="dataListSelections.length <= 0" class="action-btn">批量删除</el-button>
+        </el-form-item>
+      </el-form>
+    </div>
+    <div class="table-wrapper">
+      <el-table
+        :data="dataList"
+        border
+        v-loading="dataListLoading"
+        @selection-change="selectionChangeHandle"
+        class="data-table"
+        :stripe="true">
       <el-table-column
         type="selection"
         header-align="center"
@@ -159,16 +166,20 @@
           <el-button type="text" size="small" @click="deleteHandle(scope.row.orderId)">删除</el-button>
         </template>
       </el-table-column>
-    </el-table>
-    <el-pagination
-      @size-change="sizeChangeHandle"
-      @current-change="currentChangeHandle"
-      :current-page="pageIndex"
-      :page-sizes="[10, 20, 50, 100]"
-      :page-size="pageSize"
-      :total="totalPage"
-      layout="total, sizes, prev, pager, next, jumper">
-    </el-pagination>
+      </el-table>
+    </div>
+    <div class="pagination-wrapper">
+      <el-pagination
+        @size-change="sizeChangeHandle"
+        @current-change="currentChangeHandle"
+        :current-page="pageIndex"
+        :page-sizes="[10, 20, 50, 100]"
+        :page-size="pageSize"
+        :total="totalPage"
+        layout="total, sizes, prev, pager, next, jumper"
+        class="pagination">
+      </el-pagination>
+    </div>
     <!-- 弹窗, 新增 / 修改 -->
     <add-or-update v-if="addOrUpdateVisible" ref="addOrUpdateRef" @refreshDataList="getDataList"></add-or-update>
   </div>
@@ -284,3 +295,144 @@ onActivated(() => {
   getDataList()
 })
 </script>
+
+<style scoped>
+.mod-config {
+  background: white;
+  border-radius: 4px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.page-header {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid #ff9900;
+}
+
+.page-title {
+  color: #131921;
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.filter-section {
+  margin-bottom: 1.5rem;
+}
+
+.filter-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.search-input {
+  min-width: 200px;
+}
+
+.search-btn,
+.action-btn {
+  margin-left: 0;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+  margin-bottom: 1.5rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.data-table {
+  width: 100%;
+  min-width: 1000px;
+}
+
+.pagination-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+
+.pagination {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+  .mod-config {
+    padding: 1rem;
+  }
+
+  .page-title {
+    font-size: 1.25rem;
+  }
+
+  .filter-form {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .filter-form :deep(.el-form-item) {
+    margin-bottom: 0;
+    width: 100%;
+  }
+
+  .search-input {
+    width: 100%;
+    min-width: auto;
+  }
+
+  .search-btn,
+  .action-btn {
+    width: 100%;
+    margin-top: 0.5rem;
+  }
+
+  .table-wrapper {
+    margin-left: -1rem;
+    margin-right: -1rem;
+    padding: 0 1rem;
+  }
+
+  .data-table {
+    font-size: 0.875rem;
+  }
+
+  .pagination {
+    width: 100%;
+  }
+
+  .pagination :deep(.el-pagination__sizes),
+  .pagination :deep(.el-pagination__jump) {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .mod-config {
+    padding: 0.75rem;
+  }
+
+  .page-title {
+    font-size: 1.1rem;
+  }
+
+  .data-table {
+    font-size: 0.8rem;
+  }
+
+  .pagination :deep(.el-pagination__total) {
+    display: none;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .mod-config {
+    padding: 1.25rem;
+  }
+
+  .filter-form {
+    gap: 0.875rem;
+  }
+}
+</style>
