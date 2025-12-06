@@ -1,15 +1,34 @@
-import './assets/main.css'
+import "@/assets/icons/iconfont/iconfont.js";
+import RenDeptTree from "@/components/ren-dept-tree";
+import RenRadioGroup from "@/components/ren-radio-group";
+import RenRegionTree from "@/components/ren-region-tree";
+import RenSelect from "@/components/ren-select";
+import ElementPlus from "element-plus";
+import "element-plus/theme-chalk/display.css";
+import "element-plus/theme-chalk/index.css";
+import locale from "element-plus/es/locale/lang/zh-cn";
+import { createApp } from "vue";
+import { createPinia } from "pinia";
+import App from "./App.vue";
+import router from "./router";
+import * as ElementPlusIcons from "@element-plus/icons-vue";
 
-import { createApp } from 'vue'
-import { createPinia } from 'pinia'
+import axios from "axios";
+import "virtual:svg-icons-register";
 
-import App from './App.vue'
-import router from './router'
-import httpService from '@/config/http.ts'
+const app = createApp(App);
+Object.keys(ElementPlusIcons).forEach((iconName) => {
+  app.component(iconName, ElementPlusIcons[iconName as keyof typeof ElementPlusIcons]);
+});
 
-const app = createApp(App)
+app
+  .use(createPinia())
+  .use(router)
+  .use(RenRadioGroup)
+  .use(RenSelect)
+  .use(RenDeptTree)
+  .use(RenRegionTree)
+  .use(ElementPlus, { size: "default", locale: locale })
+  .mount("#app");
 
-app.use(createPinia())
-app.use(router)
-// app.config.globalProperties.$http = httpService
-app.mount('#app')
+window.axios = axios;
