@@ -336,54 +336,157 @@ onActivated(() => {
 
 <style scoped>
 .crud-container {
-  padding: 20px;
+  padding: 1.5rem;
+  background: white;
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
 .search-card {
-  margin-bottom: 20px;
+  margin-bottom: 1.5rem;
 }
 
 .toolbar-card {
-  margin-bottom: 20px;
+  margin-bottom: 1.5rem;
 }
 
 .toolbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
 }
 
 .toolbar-left {
   display: flex;
-  gap: 10px;
+  gap: 0.75rem;
+  flex-wrap: wrap;
 }
 
 .toolbar-right {
   display: flex;
-  gap: 10px;
+  gap: 0.75rem;
 }
 
 .table-card {
-  margin-bottom: 20px;
+  margin-bottom: 1.5rem;
 }
 
 .pagination-container {
-  margin-top: 20px;
+  margin-top: 1.5rem;
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
 }
 
 :deep(.el-card__body) {
-  padding: 15px;
+  padding: 1rem;
 }
 
 :deep(.el-table) {
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 :deep(.el-table th) {
   background-color: #f5f7fa;
   color: #606266;
   font-weight: 600;
+}
+
+:deep(.el-table) {
+  width: 100%;
+}
+
+/* 移动端样式 */
+@media (max-width: 768px) {
+  .crud-container {
+    padding: 1rem;
+  }
+
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .toolbar-left,
+  .toolbar-right {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .toolbar-left :deep(.el-button),
+  .toolbar-right :deep(.el-button) {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .search-card :deep(.el-form) {
+    flex-direction: column;
+  }
+
+  .search-card :deep(.el-form-item) {
+    width: 100%;
+    margin-right: 0;
+  }
+
+  .search-card :deep(.el-input) {
+    width: 100% !important;
+  }
+
+  .table-card {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .table-card :deep(.el-table) {
+    min-width: 800px;
+    font-size: 0.8rem;
+  }
+
+  .pagination-container {
+    justify-content: center;
+  }
+
+  .pagination-container :deep(.el-pagination) {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .pagination-container :deep(.el-pagination__sizes),
+  .pagination-container :deep(.el-pagination__jump) {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .crud-container {
+    padding: 0.75rem;
+  }
+
+  .toolbar-left,
+  .toolbar-right {
+    flex-direction: column;
+  }
+
+  .toolbar-left :deep(.el-button),
+  .toolbar-right :deep(.el-button) {
+    width: 100%;
+  }
+
+  .pagination-container :deep(.el-pagination__total) {
+    display: none;
+  }
+}
+
+/* 平板样式 */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .crud-container {
+    padding: 1.25rem;
+  }
+
+  .toolbar {
+    gap: 0.875rem;
+  }
 }
 </style>
