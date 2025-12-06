@@ -88,13 +88,19 @@ const onLogin = () => {
     if (valid) {
       state.loading = true;
       baseService
-        .post("/api/authentication/authenticate/login", login)
+        .post("/authentication/authenticate/login", login)
         .then((res) => {
           state.loading = false;
           if (res.code === 0) {
             setCache(CacheToken, res.data, true);
             ElMessage.success("登录成功");
-            router.push("/");
+            
+            // --- 修改开始 ---
+            // 原来的代码可能是 router.push('/')
+            // 现在我们需要跳转到独立的 manager.html 页面
+            window.location.href = "/manager.html";
+            // --- 修改结束 ---
+            
           } else {
             ElMessage.error(res.msg);
             onRefreshCode();

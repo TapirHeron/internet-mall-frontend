@@ -112,7 +112,7 @@
 import { ref, reactive, onActivated } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import AddOrUpdate from './cart-add-or-update.vue'
-import { useHttp } from '@/composables/useHttp'
+import { useHttp } from '@manager/src/composables/useHttp'
 import { isAuth } from '@/utils/auth'
 
 const http = useHttp()

@@ -30,7 +30,7 @@
 import { ref, reactive, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
-import { useHttp } from '@/composables/useHttp'
+import { useHttp } from '@manager/src/composables/useHttp'
 
 const emit = defineEmits<{
   refreshDataList: []
@@ -73,7 +73,6 @@ const init = (id?: number) => {
       http.request({
         url: http.adornUrl(`/product/brands/info/${dataForm.brandId}`),
         method: 'get',
-        params: http.adornParams()
       }).then((data: any) => {
         if (data && data.code === 0) {
           dataForm.brandName = data.brands.brandName
