@@ -49,7 +49,13 @@ httpService.interceptors.response.use(
 
 // 辅助方法：处理URL
 httpService.adornUrl = (url: string) => {
-  return url
+  // 如果URL已经包含api/前缀，则不再添加
+  if (url.startsWith('/api/') || url.startsWith('api/')) {
+    return url.startsWith('/') ? url : `/${url}`
+  }
+  // 确保URL以/开头，然后添加api/前缀
+  const normalizedUrl = url.startsWith('/') ? url : `/${url}`
+  return `/api${normalizedUrl}`
 }
 
 // 辅助方法：处理参数
