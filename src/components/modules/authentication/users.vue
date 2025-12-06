@@ -1,122 +1,199 @@
 <template>
-  <div class="mod-config">
-    <el-form :inline="true" :model="dataForm" @keyup.enter="getDataList()">
-      <el-form-item>
-        <el-input v-model="dataForm.key" placeholder="参数名" clearable></el-input>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="getDataList()">查询</el-button>
-        <el-button v-if="isAuth('authentication:users:save')" type="primary" @click="addOrUpdateHandle()">新增</el-button>
-        <el-button v-if="isAuth('authentication:users:delete')" type="danger" @click="deleteHandle()" :disabled="dataListSelections.length <= 0">批量删除</el-button>
-      </el-form-item>
-    </el-form>
-    <el-table
-      :data="dataList"
-      border
-      v-loading="dataListLoading"
-      @selection-change="selectionChangeHandle"
-      style="width: 100%;">
-      <el-table-column
-        type="selection"
-        header-align="center"
-        align="center"
-        width="50">
-      </el-table-column>
-      <el-table-column
-        prop="userId"
-        header-align="center"
-        align="center"
-        label="">
-      </el-table-column>
-      <el-table-column
-        prop="username"
-        header-align="center"
-        align="center"
-        label="">
-      </el-table-column>
-      <el-table-column
-        prop="email"
-        header-align="center"
-        align="center"
-        label="">
-      </el-table-column>
-      <el-table-column
-        prop="passwordHash"
-        header-align="center"
-        align="center"
-        label="">
-      </el-table-column>
-      <el-table-column
-        prop="mobilePhone"
-        header-align="center"
-        align="center"
-        label="">
-      </el-table-column>
-      <el-table-column
-        prop="nickname"
-        header-align="center"
-        align="center"
-        label="">
-      </el-table-column>
-      <el-table-column
-        prop="avatarUrl"
-        header-align="center"
-        align="center"
-        label="">
-      </el-table-column>
-      <el-table-column
-        prop="status"
-        header-align="center"
-        align="center"
-        label="0-禁用 1-正常">
-      </el-table-column>
-      <el-table-column
-        prop="lastLoginTime"
-        header-align="center"
-        align="center"
-        label="">
-      </el-table-column>
-      <el-table-column
-        prop="createTime"
-        header-align="center"
-        align="center"
-        label="">
-      </el-table-column>
-      <el-table-column
-        prop="updateTime"
-        header-align="center"
-        align="center"
-        label="">
-      </el-table-column>
-      <el-table-column
-        fixed="right"
-        header-align="center"
-        align="center"
-        width="150"
-        label="操作">
-        <template #default="scope">
-          <el-button type="text" size="small" @click="addOrUpdateHandle(scope.row.userId)">修改</el-button>
-          <el-button type="text" size="small" @click="deleteHandle(scope.row.userId)">删除</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
-    <el-pagination
-      @size-change="sizeChangeHandle"
-      @current-change="currentChangeHandle"
-      :current-page="pageIndex"
-      :page-sizes="[10, 20, 50, 100]"
-      :page-size="pageSize"
-      :total="totalPage"
-      layout="total, sizes, prev, pager, next, jumper">
-    </el-pagination>
-    <!-- 弹窗, 新增 / 修改 -->
-    <add-or-update v-if="addOrUpdateVisible" ref="addOrUpdateRef" @refreshDataList="getDataList"></add-or-update>
+  <div class="crud-container">
+    <!-- 搜索和操作栏 -->
+    <el-card class="search-card" shadow="never">
+      <el-form :inline="true" :model="dataForm" @keyup.enter="getDataList()">
+        <el-form-item label="关键字搜索">
+          <el-input 
+            v-model="dataForm.key" 
+            placeholder="请输入用户名/邮箱/手机号" 
+            clearable
+            style="width: 300px"
+            @clear="getDataList()">
+            <template #prefix>
+              <el-icon><Search /></el-icon>
+            </template>
+          </el-input>
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" @click="getDataList()" :icon="Search">
+            查询
+          </el-button>
+          <el-button @click="resetSearch()" :icon="Refresh">
+            重置
+          </el-button>
+        </el-form-item>
+      </el-form>
+    </el-card>
+
+    <!-- 操作按钮栏 -->
+    <el-card class="toolbar-card" shadow="never">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <el-button 
+            type="primary" 
+            @click="addOrUpdateHandle()"
+            :icon="Plus">
+            新增用户
+          </el-button>
+          <el-button 
+            type="danger" 
+            @click="deleteHandle()" 
+            :disabled="dataListSelections.length <= 0"
+            :icon="Delete">
+            批量删除 ({{ dataListSelections.length }})
+          </el-button>
+        </div>
+        <div class="toolbar-right">
+          <el-button 
+            :icon="Refresh" 
+            circle 
+            @click="getDataList()"
+            title="刷新">
+          </el-button>
+        </div>
+      </div>
+    </el-card>
+
+    <!-- 数据表格 -->
+    <el-card class="table-card" shadow="never">
+      <el-table
+        :data="dataList"
+        border
+        v-loading="dataListLoading"
+        @selection-change="selectionChangeHandle"
+        style="width: 100%;"
+        stripe
+        highlight-current-row>
+        <el-table-column
+          type="selection"
+          header-align="center"
+          align="center"
+          width="55">
+        </el-table-column>
+        <el-table-column
+          prop="userId"
+          header-align="center"
+          align="center"
+          label="用户ID"
+          width="100">
+        </el-table-column>
+        <el-table-column
+          prop="username"
+          header-align="center"
+          align="center"
+          label="用户名"
+          min-width="120"
+          show-overflow-tooltip>
+        </el-table-column>
+        <el-table-column
+          prop="email"
+          header-align="center"
+          align="center"
+          label="邮箱"
+          min-width="180"
+          show-overflow-tooltip>
+        </el-table-column>
+        <el-table-column
+          prop="mobilePhone"
+          header-align="center"
+          align="center"
+          label="手机号"
+          width="130">
+        </el-table-column>
+        <el-table-column
+          prop="nickname"
+          header-align="center"
+          align="center"
+          label="昵称"
+          min-width="120">
+        </el-table-column>
+        <el-table-column
+          prop="status"
+          header-align="center"
+          align="center"
+          label="状态"
+          width="100">
+          <template #default="scope">
+            <el-tag :type="scope.row.status === '1' ? 'success' : 'danger'">
+              {{ scope.row.status === '1' ? '正常' : '禁用' }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column
+          prop="lastLoginTime"
+          header-align="center"
+          align="center"
+          label="最后登录时间"
+          width="180">
+          <template #default="scope">
+            {{ scope.row.lastLoginTime || '-' }}
+          </template>
+        </el-table-column>
+        <el-table-column
+          prop="createTime"
+          header-align="center"
+          align="center"
+          label="创建时间"
+          width="180">
+          <template #default="scope">
+            {{ scope.row.createTime || '-' }}
+          </template>
+        </el-table-column>
+        <el-table-column
+          fixed="right"
+          header-align="center"
+          align="center"
+          width="180"
+          label="操作">
+          <template #default="scope">
+            <el-button 
+              type="primary" 
+              link 
+              size="small" 
+              @click="addOrUpdateHandle(scope.row.userId)"
+              :icon="Edit">
+              编辑
+            </el-button>
+            <el-button 
+              type="danger" 
+              link 
+              size="small" 
+              @click="deleteHandle(scope.row.userId)"
+              :icon="Delete">
+              删除
+            </el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      
+      <!-- 分页 -->
+      <div class="pagination-container">
+        <el-pagination
+          @size-change="sizeChangeHandle"
+          @current-change="currentChangeHandle"
+          :current-page="pageIndex"
+          :page-sizes="[10, 20, 50, 100]"
+          :page-size="pageSize"
+          :total="totalPage"
+          layout="total, sizes, prev, pager, next, jumper">
+        </el-pagination>
+      </div>
+    </el-card>
+
+    <!-- 新增/编辑弹窗 -->
+    <add-or-update 
+      v-if="addOrUpdateVisible" 
+      ref="addOrUpdateRef" 
+      @refreshDataList="getDataList">
+    </add-or-update>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onActivated } from 'vue'
+import { ref, reactive, onActivated, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { Search, Refresh, Plus, Delete, Edit } from '@element-plus/icons-vue'
 import AddOrUpdate from './users-add-or-update.vue'
 import { useHttp } from '@/composables/useHttp'
 import { isAuth } from '@/utils/auth'
@@ -149,14 +226,30 @@ const getDataList = () => {
     })
   }).then((data: any) => {
     if (data && data.code === 0) {
-      dataList.value = data.page.list
-      totalPage.value = data.page.totalCount
+      dataList.value = data.page.list || []
+      totalPage.value = data.page.totalCount || 0
     } else {
       dataList.value = []
       totalPage.value = 0
+      if (data?.msg) {
+        ElMessage.error(data.msg)
+      }
     }
     dataListLoading.value = false
+  }).catch((error: any) => {
+    console.error('获取数据失败:', error)
+    ElMessage.error('获取数据失败，请检查网络连接或后端服务')
+    dataList.value = []
+    totalPage.value = 0
+    dataListLoading.value = false
   })
+}
+
+// 重置搜索
+const resetSearch = () => {
+  dataForm.key = ''
+  pageIndex.value = 1
+  getDataList()
 }
 
 // 每页数
@@ -190,13 +283,20 @@ const deleteHandle = (id?: number) => {
   const ids = id ? [id] : dataListSelections.value.map(item => {
     return item.userId
   })
+  
+  if (ids.length === 0) {
+    ElMessage.warning('请选择要删除的数据')
+    return
+  }
+
   ElMessageBox.confirm(
-    `确定对[id=${ids.join(',')}]进行[${id ? '删除' : '批量删除'}]操作?`,
-    '提示',
+    `确定要删除选中的 ${ids.length} 条数据吗？此操作不可恢复！`,
+    '删除确认',
     {
       confirmButtonText: '确定',
       cancelButtonText: '取消',
-      type: 'warning'
+      type: 'warning',
+      dangerouslyUseHTMLString: false
     }
   ).then(() => {
     http.request({
@@ -206,7 +306,7 @@ const deleteHandle = (id?: number) => {
     }).then((data: any) => {
       if (data && data.code === 0) {
         ElMessage({
-          message: '操作成功',
+          message: '删除成功',
           type: 'success',
           duration: 1500,
           onClose: () => {
@@ -214,13 +314,76 @@ const deleteHandle = (id?: number) => {
           }
         })
       } else {
-        ElMessage.error(data.msg)
+        ElMessage.error(data?.msg || '删除失败')
       }
+    }).catch((error: any) => {
+      console.error('删除失败:', error)
+      ElMessage.error('删除失败，请稍后重试')
     })
+  }).catch(() => {
+    // 用户取消删除
   })
 }
+
+onMounted(() => {
+  getDataList()
+})
 
 onActivated(() => {
   getDataList()
 })
 </script>
+
+<style scoped>
+.crud-container {
+  padding: 20px;
+}
+
+.search-card {
+  margin-bottom: 20px;
+}
+
+.toolbar-card {
+  margin-bottom: 20px;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.toolbar-left {
+  display: flex;
+  gap: 10px;
+}
+
+.toolbar-right {
+  display: flex;
+  gap: 10px;
+}
+
+.table-card {
+  margin-bottom: 20px;
+}
+
+.pagination-container {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+:deep(.el-card__body) {
+  padding: 15px;
+}
+
+:deep(.el-table) {
+  font-size: 14px;
+}
+
+:deep(.el-table th) {
+  background-color: #f5f7fa;
+  color: #606266;
+  font-weight: 600;
+}
+</style>
