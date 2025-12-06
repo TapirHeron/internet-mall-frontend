@@ -1,0 +1,50 @@
+@import './base.css';
+
+/* 亚马逊风格颜色变量 */
+:root {
+  --amazon-primary: #131921;
+  --amazon-secondary: #232f3e;
+  --amazon-accent: #ff9900;
+  --amazon-accent-hover: #e68900;
+  --amazon-bg: #eaeded;
+  --amazon-white: #ffffff;
+  --amazon-text: #131921;
+  --amazon-text-secondary: #565959;
+  --amazon-border: #ddd;
+  --amazon-shadow: rgba(0, 0, 0, 0.1);
+}
+
+#app {
+  font-weight: normal;
+}
+
+a,
+.green {
+  text-decoration: none;
+  color: var(--amazon-accent);
+  transition: 0.2s;
+  padding: 3px;
+}
+
+@media (hover: hover) {
+  a:hover {
+    color: var(--amazon-accent-hover);
+  }
+}
+
+/* 响应式断点 */
+@media (max-width: 480px) {
+  /* 小手机 */
+}
+
+@media (min-width: 481px) and (max-width: 768px) {
+  /* 大手机/小平板 */
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  /* 平板 */
+}
+
+@media (min-width: 1025px) {
+  /* 桌面 */
+}
