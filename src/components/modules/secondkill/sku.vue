@@ -101,7 +101,8 @@
       :page-sizes="[10, 20, 50, 100]"
       :page-size="pageSize"
       :total="totalPage"
-      layout="total, sizes, prev, pager, next, jumper">
+      layout="total, sizes, prev, pager, next, jumper"
+      :page-texts="['页', '条/页', '前往', '页']">
     </el-pagination>
     <!-- 弹窗, 新增 / 修改 -->
     <add-or-update v-if="addOrUpdateVisible" ref="addOrUpdateRef" @refreshDataList="getDataList"></add-or-update>
@@ -109,7 +110,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onActivated } from 'vue'
+import { ref, reactive, onActivated, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import AddOrUpdate from './sku-add-or-update.vue'
 import { useHttp } from '@/composables/useHttp'
@@ -143,8 +144,8 @@ const getDataList = () => {
     })
   }).then((data: any) => {
     if (data && data.code === 0) {
-      dataList.value = data.page.list
-      totalPage.value = data.page.totalCount
+      dataList.value = data.page.list || []
+      totalPage.value = data.page.totalCount || 0
     } else {
       dataList.value = []
       totalPage.value = 0
@@ -213,6 +214,10 @@ const deleteHandle = (id?: number) => {
     })
   })
 }
+
+onMounted(() => {
+  getDataList()
+})
 
 onActivated(() => {
   getDataList()

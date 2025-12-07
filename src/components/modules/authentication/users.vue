@@ -115,8 +115,8 @@
           label="状态"
           width="100">
           <template #default="scope">
-            <el-tag :type="scope.row.status === '1' ? 'success' : 'danger'">
-              {{ scope.row.status === '1' ? '正常' : '禁用' }}
+            <el-tag :type="scope.row.status === 1 || scope.row.status === '1' ? 'success' : 'danger'">
+              {{ scope.row.status === 1 || scope.row.status === '1' ? '正常' : '禁用' }}
             </el-tag>
           </template>
         </el-table-column>

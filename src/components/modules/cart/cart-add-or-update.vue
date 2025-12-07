@@ -3,33 +3,33 @@
     :title="!dataForm.cartId ? '新增' : '修改'"
     :close-on-click-modal="false"
     v-model="visible">
-    <el-form :model="dataForm" :rules="dataRule" ref="dataFormRef" @keyup.enter="dataFormSubmit()" label-width="80px">
-    <el-form-item label="" prop="userId">
-      <el-input v-model="dataForm.userId" placeholder=""></el-input>
+    <el-form :model="dataForm" :rules="dataRule" ref="dataFormRef" @keyup.enter="dataFormSubmit()" label-width="100px">
+    <el-form-item label="用户ID" prop="userId">
+      <el-input v-model="dataForm.userId" placeholder="请输入用户ID"></el-input>
     </el-form-item>
-    <el-form-item label="" prop="productId">
-      <el-input v-model="dataForm.productId" placeholder=""></el-input>
+    <el-form-item label="商品ID" prop="productId">
+      <el-input v-model="dataForm.productId" placeholder="请输入商品ID"></el-input>
     </el-form-item>
-    <el-form-item label="" prop="productName">
-      <el-input v-model="dataForm.productName" placeholder=""></el-input>
+    <el-form-item label="商品名称" prop="productName">
+      <el-input v-model="dataForm.productName" placeholder="请输入商品名称"></el-input>
     </el-form-item>
-    <el-form-item label="" prop="productImage">
-      <el-input v-model="dataForm.productImage" placeholder=""></el-input>
+    <el-form-item label="商品图片" prop="productImage">
+      <el-input v-model="dataForm.productImage" placeholder="请输入商品图片URL"></el-input>
     </el-form-item>
-    <el-form-item label="" prop="productPrice">
-      <el-input v-model="dataForm.productPrice" placeholder=""></el-input>
+    <el-form-item label="商品价格" prop="productPrice">
+      <el-input v-model="dataForm.productPrice" placeholder="请输入商品价格"></el-input>
     </el-form-item>
-    <el-form-item label="" prop="quantity">
-      <el-input v-model="dataForm.quantity" placeholder=""></el-input>
+    <el-form-item label="数量" prop="quantity">
+      <el-input v-model="dataForm.quantity" placeholder="请输入数量"></el-input>
     </el-form-item>
     <el-form-item label="是否选中" prop="isChecked">
       <el-input v-model="dataForm.isChecked" placeholder="是否选中"></el-input>
     </el-form-item>
-    <el-form-item label="" prop="createTime">
-      <el-input v-model="dataForm.createTime" placeholder=""></el-input>
+    <el-form-item label="创建时间" prop="createTime" v-if="dataForm.cartId">
+      <el-input v-model="formattedCreateTime" disabled placeholder="系统自动记录"></el-input>
     </el-form-item>
-    <el-form-item label="" prop="updateTime">
-      <el-input v-model="dataForm.updateTime" placeholder=""></el-input>
+    <el-form-item label="更新时间" prop="updateTime" v-if="dataForm.cartId">
+      <el-input v-model="formattedUpdateTime" disabled placeholder="系统自动记录"></el-input>
     </el-form-item>
     </el-form>
     <template #footer>
@@ -42,10 +42,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, nextTick } from 'vue'
+import { ref, reactive, nextTick, computed } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { useHttp } from '@/composables/useHttp'
+import { formatDate } from '@/utils/dateFormat'
 
 const emit = defineEmits<{
   refreshDataList: []
@@ -90,14 +91,16 @@ const dataRule: FormRules = {
   ],
   isChecked: [
     { required: true, message: '是否选中不能为空', trigger: 'blur' }
-  ],
-  createTime: [
-    { required: true, message: '不能为空', trigger: 'blur' }
-  ],
-  updateTime: [
-    { required: true, message: '不能为空', trigger: 'blur' }
   ]
 }
+
+const formattedCreateTime = computed(() => {
+  return formatDate(dataForm.createTime)
+})
+
+const formattedUpdateTime = computed(() => {
+  return formatDate(dataForm.updateTime)
+})
 
 const init = (id?: number) => {
   dataForm.cartId = id || 0
@@ -108,7 +111,7 @@ const init = (id?: number) => {
       http.request({
         url: http.adornUrl(`/cart/cart/info/${dataForm.cartId}`),
         method: 'get',
-        params: http.adornParams()
+        params: http.adornParams({})
       }).then((data: any) => {
         if (data && data.code === 0) {
           dataForm.userId = data.cart.userId
@@ -141,9 +144,7 @@ const dataFormSubmit = () => {
           'productImage': dataForm.productImage,
           'productPrice': dataForm.productPrice,
           'quantity': dataForm.quantity,
-          'isChecked': dataForm.isChecked,
-          'createTime': dataForm.createTime,
-          'updateTime': dataForm.updateTime
+          'isChecked': dataForm.isChecked
         })
       }).then((data: any) => {
         if (data && data.code === 0) {

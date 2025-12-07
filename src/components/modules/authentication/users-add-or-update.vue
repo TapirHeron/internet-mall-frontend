@@ -68,8 +68,8 @@
 
       <el-form-item label="状态" prop="status">
         <el-radio-group v-model="dataForm.status">
-          <el-radio label="1">正常</el-radio>
-          <el-radio label="0">禁用</el-radio>
+          <el-radio :label="1">正常</el-radio>
+          <el-radio :label="0">禁用</el-radio>
         </el-radio-group>
       </el-form-item>
 
@@ -83,7 +83,7 @@
 
       <el-form-item label="创建时间" v-if="dataForm.userId">
         <el-input 
-          v-model="dataForm.createTime" 
+          v-model="formattedCreateTime" 
           disabled
           placeholder="系统自动记录">
         </el-input>
@@ -91,7 +91,7 @@
 
       <el-form-item label="更新时间" v-if="dataForm.userId">
         <el-input 
-          v-model="dataForm.updateTime" 
+          v-model="formattedUpdateTime" 
           disabled
           placeholder="系统自动记录">
         </el-input>
@@ -111,10 +111,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, nextTick } from 'vue'
+import { ref, reactive, nextTick, computed } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { useHttp } from '@/composables/useHttp'
+import { formatDate } from '@/utils/dateFormat'
 
 const emit = defineEmits<{
   refreshDataList: []
@@ -134,7 +135,7 @@ const dataForm = reactive({
   mobilePhone: '',
   nickname: '',
   avatarUrl: '',
-  status: '1',
+  status: 1,
   lastLoginTime: '',
   createTime: '',
   updateTime: ''
@@ -189,7 +190,7 @@ const init = (id?: number) => {
         mobilePhone: '',
         nickname: '',
         avatarUrl: '',
-        status: '1',
+        status: 1,
         lastLoginTime: '',
         createTime: '',
         updateTime: ''
@@ -203,7 +204,7 @@ const loadUserInfo = () => {
   http.request({
     url: http.adornUrl(`/authentication/users/info/${dataForm.userId}`),
     method: 'get',
-    params: http.adornParams()
+    params: http.adornParams({})
   }).then((data: any) => {
     if (data && data.code === 0 && data.users) {
       const user = data.users
@@ -212,7 +213,7 @@ const loadUserInfo = () => {
       dataForm.mobilePhone = user.mobilePhone || ''
       dataForm.nickname = user.nickname || ''
       dataForm.avatarUrl = user.avatarUrl || ''
-      dataForm.status = String(user.status || '1')
+      dataForm.status = user.status !== undefined ? Number(user.status) : 1
       dataForm.lastLoginTime = user.lastLoginTime || ''
       dataForm.createTime = user.createTime || ''
       dataForm.updateTime = user.updateTime || ''
@@ -291,6 +292,14 @@ const handleImageError = (event: Event) => {
   const img = event.target as HTMLImageElement
   img.style.display = 'none'
 }
+
+const formattedCreateTime = computed(() => {
+  return formatDate(dataForm.createTime)
+})
+
+const formattedUpdateTime = computed(() => {
+  return formatDate(dataForm.updateTime)
+})
 
 defineExpose({
   init

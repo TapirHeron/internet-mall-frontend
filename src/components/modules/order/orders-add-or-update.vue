@@ -58,11 +58,11 @@
     <el-form-item label="确认收货时间" prop="receiveTime">
       <el-input v-model="dataForm.receiveTime" placeholder="确认收货时间"></el-input>
     </el-form-item>
-    <el-form-item label="" prop="createTime">
-      <el-input v-model="dataForm.createTime" placeholder=""></el-input>
+    <el-form-item label="创建时间" prop="createTime" v-if="dataForm.orderId">
+      <el-input v-model="formattedCreateTime" disabled placeholder="系统自动记录"></el-input>
     </el-form-item>
-    <el-form-item label="" prop="updateTime">
-      <el-input v-model="dataForm.updateTime" placeholder=""></el-input>
+    <el-form-item label="更新时间" prop="updateTime" v-if="dataForm.orderId">
+      <el-input v-model="formattedUpdateTime" disabled placeholder="系统自动记录"></el-input>
     </el-form-item>
     </el-form>
     <template #footer>
@@ -75,10 +75,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, nextTick } from 'vue'
+import { ref, reactive, nextTick, computed } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { useHttp } from '@/composables/useHttp'
+import { formatDate } from '@/utils/dateFormat'
 
 const emit = defineEmits<{
   refreshDataList: []
@@ -240,9 +241,7 @@ const dataFormSubmit = () => {
           'receiverDetailAddress': dataForm.receiverDetailAddress,
           'paymentTime': dataForm.paymentTime,
           'deliveryTime': dataForm.deliveryTime,
-          'receiveTime': dataForm.receiveTime,
-          'createTime': dataForm.createTime,
-          'updateTime': dataForm.updateTime
+          'receiveTime': dataForm.receiveTime
         })
       }).then((data: any) => {
         if (data && data.code === 0) {
@@ -262,6 +261,14 @@ const dataFormSubmit = () => {
     }
   })
 }
+
+const formattedCreateTime = computed(() => {
+  return formatDate(dataForm.createTime)
+})
+
+const formattedUpdateTime = computed(() => {
+  return formatDate(dataForm.updateTime)
+})
 
 defineExpose({
   init

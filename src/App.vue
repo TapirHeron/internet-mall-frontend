@@ -14,11 +14,46 @@
         </div>
         <nav class="main-nav" :class="{ 'mobile-open': mobileMenuOpen }">
           <RouterLink to="/" class="nav-link" @click="closeMobileMenu">首页</RouterLink>
-          <RouterLink to="/api/authentication/users" class="nav-link" @click="closeMobileMenu">用户</RouterLink>
-          <RouterLink to="/api/product/products" class="nav-link" @click="closeMobileMenu">商品</RouterLink>
-          <RouterLink to="/api/order/orders" class="nav-link" @click="closeMobileMenu">订单</RouterLink>
+          
+          <!-- 认证模块下拉 -->
+          <div class="nav-dropdown" @mouseenter="showAuthMenu = true" @mouseleave="showAuthMenu = false">
+            <span class="nav-link dropdown-trigger">认证模块</span>
+            <div class="dropdown-menu" v-show="showAuthMenu || mobileMenuOpen">
+              <RouterLink to="/api/authentication/users" class="dropdown-item" @click="closeMobileMenu">用户管理</RouterLink>
+              <RouterLink to="/api/authentication/roles" class="dropdown-item" @click="closeMobileMenu">角色管理</RouterLink>
+              <RouterLink to="/api/authentication/userroles" class="dropdown-item" @click="closeMobileMenu">用户角色管理</RouterLink>
+            </div>
+          </div>
+
+          <!-- 商品模块下拉 -->
+          <div class="nav-dropdown" @mouseenter="showProductMenu = true" @mouseleave="showProductMenu = false">
+            <span class="nav-link dropdown-trigger">商品模块</span>
+            <div class="dropdown-menu" v-show="showProductMenu || mobileMenuOpen">
+              <RouterLink to="/api/product/products" class="dropdown-item" @click="closeMobileMenu">商品管理</RouterLink>
+              <RouterLink to="/api/product/brands" class="dropdown-item" @click="closeMobileMenu">品牌管理</RouterLink>
+              <RouterLink to="/api/product/productcategory" class="dropdown-item" @click="closeMobileMenu">商品分类管理</RouterLink>
+            </div>
+          </div>
+
+          <!-- 订单模块下拉 -->
+          <div class="nav-dropdown" @mouseenter="showOrderMenu = true" @mouseleave="showOrderMenu = false">
+            <span class="nav-link dropdown-trigger">订单模块</span>
+            <div class="dropdown-menu" v-show="showOrderMenu || mobileMenuOpen">
+              <RouterLink to="/api/order/orders" class="dropdown-item" @click="closeMobileMenu">订单管理</RouterLink>
+              <RouterLink to="/api/order/orderitems" class="dropdown-item" @click="closeMobileMenu">订单项管理</RouterLink>
+            </div>
+          </div>
+
           <RouterLink to="/api/cart/cart" class="nav-link" @click="closeMobileMenu">购物车</RouterLink>
-          <RouterLink to="/api/secondkill/session" class="nav-link" @click="closeMobileMenu">秒杀</RouterLink>
+
+          <!-- 秒杀模块下拉 -->
+          <div class="nav-dropdown" @mouseenter="showSecondkillMenu = true" @mouseleave="showSecondkillMenu = false">
+            <span class="nav-link dropdown-trigger">秒杀模块</span>
+            <div class="dropdown-menu" v-show="showSecondkillMenu || mobileMenuOpen">
+              <RouterLink to="/api/secondkill/session" class="dropdown-item" @click="closeMobileMenu">秒杀场次管理</RouterLink>
+              <RouterLink to="/api/secondkill/sku" class="dropdown-item" @click="closeMobileMenu">秒杀商品管理</RouterLink>
+            </div>
+          </div>
         </nav>
       </div>
     </header>
@@ -33,6 +68,10 @@ import { ref } from 'vue'
 import { RouterLink, RouterView } from 'vue-router'
 
 const mobileMenuOpen = ref(false)
+const showAuthMenu = ref(false)
+const showProductMenu = ref(false)
+const showOrderMenu = ref(false)
+const showSecondkillMenu = ref(false)
 
 const toggleMobileMenu = () => {
   mobileMenuOpen.value = !mobileMenuOpen.value
@@ -150,6 +189,49 @@ const closeMobileMenu = () => {
   font-weight: 600;
 }
 
+.nav-dropdown {
+  position: relative;
+}
+
+.dropdown-trigger {
+  cursor: pointer;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: #232f3e;
+  min-width: 180px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+  z-index: 1000;
+  border-top: 2px solid #ff9900;
+}
+
+.dropdown-item {
+  display: block;
+  padding: 0.75rem 1.25rem;
+  color: white;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.9rem;
+}
+
+.dropdown-item:last-child {
+  border-bottom: none;
+}
+
+.dropdown-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+  padding-left: 1.5rem;
+}
+
+.dropdown-item.router-link-active {
+  background: rgba(255, 153, 0, 0.2);
+  font-weight: 600;
+}
+
 .app-main {
   flex: 1;
   background: #eaeded;
@@ -194,6 +276,23 @@ const closeMobileMenu = () => {
 
   .nav-link:last-child {
     border-bottom: none;
+  }
+
+  .nav-dropdown {
+    width: 100%;
+  }
+
+  .dropdown-menu {
+    position: static;
+    background: rgba(0, 0, 0, 0.2);
+    box-shadow: none;
+    border-top: none;
+    margin-left: 1rem;
+    margin-top: 0.5rem;
+  }
+
+  .dropdown-item {
+    padding: 0.875rem 1.5rem;
   }
 
   .app-main {
