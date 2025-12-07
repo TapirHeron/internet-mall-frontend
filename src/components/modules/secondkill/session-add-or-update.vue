@@ -30,10 +30,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, nextTick } from 'vue'
+import { ref, reactive, nextTick, computed } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { useHttp } from '@/composables/useHttp'
+import { formatDate } from '@/utils/dateFormat'
 
 const emit = defineEmits<{
   refreshDataList: []
@@ -106,8 +107,7 @@ const dataFormSubmit = () => {
           'sessionName': dataForm.sessionName,
           'startTime': dataForm.startTime,
           'endTime': dataForm.endTime,
-          'status': dataForm.status,
-          'createTime': dataForm.createTime
+          'status': dataForm.status
         })
       }).then((data: any) => {
         if (data && data.code === 0) {
@@ -127,6 +127,10 @@ const dataFormSubmit = () => {
     }
   })
 }
+
+const formattedCreateTime = computed(() => {
+  return formatDate(dataForm.createTime)
+})
 
 defineExpose({
   init

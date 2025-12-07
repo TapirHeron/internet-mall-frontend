@@ -13,8 +13,8 @@
     <el-form-item label="" prop="description">
       <el-input v-model="dataForm.description" placeholder=""></el-input>
     </el-form-item>
-    <el-form-item label="" prop="createTime">
-      <el-input v-model="dataForm.createTime" placeholder=""></el-input>
+    <el-form-item label="创建时间" prop="createTime" v-if="dataForm.brandId">
+      <el-input v-model="formattedCreateTime" disabled placeholder="系统自动记录"></el-input>
     </el-form-item>
     </el-form>
     <template #footer>
@@ -27,10 +27,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, nextTick } from 'vue'
+import { ref, reactive, nextTick, computed } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { useHttp } from '@/composables/useHttp'
+import { formatDate } from '@/utils/dateFormat'
 
 const emit = defineEmits<{
   refreshDataList: []
@@ -97,8 +98,7 @@ const dataFormSubmit = () => {
           'brandId': dataForm.brandId || undefined,
           'brandName': dataForm.brandName,
           'logo': dataForm.logo,
-          'description': dataForm.description,
-          'createTime': dataForm.createTime
+          'description': dataForm.description
         })
       }).then((data: any) => {
         if (data && data.code === 0) {
@@ -118,6 +118,10 @@ const dataFormSubmit = () => {
     }
   })
 }
+
+const formattedCreateTime = computed(() => {
+  return formatDate(dataForm.createTime)
+})
 
 defineExpose({
   init
