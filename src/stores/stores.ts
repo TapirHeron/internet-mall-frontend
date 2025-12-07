@@ -1,6 +1,6 @@
 import { CacheToken } from "@/constants/cacheKey";
 import { IObject } from "@/types/interface";
-import baseService from "@/service/baseService";
+import baseService from "@shared/service/baseService";
 import { removeCache } from "@shared/utils/cache";
 import { defineStore } from "pinia";
 

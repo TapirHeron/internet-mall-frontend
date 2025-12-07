@@ -23,7 +23,7 @@
 
 <script lang="ts" setup>
 import { reactive, ref } from "vue";
-import baseService from "@/service/baseService";
+import baseService from "@shared/service/baseService";
 import { ElMessage } from "element-plus";
 import { useRouter } from "vue-router";
 

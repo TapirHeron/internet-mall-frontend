@@ -26,7 +26,7 @@
 
 <script lang="ts" setup>
 import { onMounted, reactive, ref } from "vue";
-import baseService from "@/service/baseService";
+import baseService from "@shared/service/baseService";
 import { ElMessage } from "element-plus";
 import { useRouter } from "vue-router";
 import { CacheToken } from "@/constants/cacheKey";

@@ -18,7 +18,7 @@ export function useHttp() {
   }
 
   const adornData = (data: any, isDelete: boolean = false) => {
-    return httpService.adornData({ data, "isDelete": isDelete })
+    return httpService.adornData({ ...data, "isDelete": isDelete })
   }
 
   return {

@@ -38,7 +38,7 @@
 <script lang="ts" setup>
 import { onMounted, reactive, ref } from "vue";
 import { CacheToken } from "@/constants/cacheKey";
-import baseService from "@/service/baseService";
+import baseService from "@shared/service/baseService";
 import { setCache } from "@shared/utils/cache";
 import { ElMessage } from "element-plus";
 import { useAppStore } from "@/stores/stores";

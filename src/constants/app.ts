@@ -1,4 +1,3 @@
-import { getValueByKeys } from "@shared/utils/utils";
 import appPack from "../../package.json";
 /**
  * app系统配置

@@ -1,13 +1,8 @@
-import "@/assets/icons/iconfont/iconfont.js";
-import RenDeptTree from "@/components/ren-dept-tree";
-import RenRadioGroup from "@/components/ren-radio-group";
-import RenRegionTree from "@/components/ren-region-tree";
-import RenSelect from "@/components/ren-select";
+import "../public/icons/iconfont/iconfont.js";
 import "element-plus/theme-chalk/display.css";
 import "element-plus/theme-chalk/index.css";
 import locale from "element-plus/es/locale/lang/zh-cn";
 import * as ElementPlusIcons from "@element-plus/icons-vue";
-// 导入 Element Plus 样式
 import 'element-plus/dist/index.css'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
@@ -24,11 +19,6 @@ Object.keys(ElementPlusIcons).forEach((iconName) => {
 
 app.use(createPinia())
   .use(router)
-  .use(RenRadioGroup)
-  .use(RenSelect)
-  .use(RenDeptTree)
-  .use(RenRegionTree)
   .use(ElementPlus, { size: "default", locale: locale })
   .mount("#app");
-
 app.use(ElementPlus)

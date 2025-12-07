@@ -1,5 +1,5 @@
 import { IHttpResponse, IObject } from "@/types/interface";
-import { useHttp } from "@/shared/composables/useHttp";
+import { useHttp } from "@shared/composables/useHttp";
 
 const http = useHttp();
 /**
