@@ -18,8 +18,10 @@
     "types": ["vite/client"],
     "paths": {
       "@/*": ["src/*"],
-      "@manager/*": ["src/pages/manager/src/*"],
-      "@user/*": ["src/pages/user/*"]
+      "@shared/*": ["src/shared/*"],
+      "@manager/*": ["src/apps/manager/*"],
+      "@admin/*": ["src/apps/admin/*"],
+      "@user/*": ["src/apps/user/*"]
     },
     "lib": ["esnext", "dom", "dom.iterable", "scripthost"]
   },

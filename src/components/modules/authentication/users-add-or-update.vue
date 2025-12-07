@@ -5,16 +5,16 @@
     v-model="visible"
     width="600px"
     @close="handleClose">
-    <el-form
-      :model="dataForm"
-      :rules="dataRule"
-      ref="dataFormRef"
+    <el-form 
+      :model="dataForm" 
+      :rules="dataRule" 
+      ref="dataFormRef" 
       label-width="100px"
       label-position="right">
-
+      
       <el-form-item label="用户名" prop="username">
-        <el-input
-          v-model="dataForm.username"
+        <el-input 
+          v-model="dataForm.username" 
           placeholder="请输入用户名"
           :disabled="!!dataForm.userId"
           clearable>
@@ -22,16 +22,16 @@
       </el-form-item>
 
       <el-form-item label="邮箱" prop="email">
-        <el-input
-          v-model="dataForm.email"
+        <el-input 
+          v-model="dataForm.email" 
           placeholder="请输入邮箱地址"
           clearable>
         </el-input>
       </el-form-item>
 
       <el-form-item label="密码" prop="passwordHash" v-if="!dataForm.userId">
-        <el-input
-          v-model="dataForm.passwordHash"
+        <el-input 
+          v-model="dataForm.passwordHash" 
           type="password"
           placeholder="请输入密码"
           show-password
@@ -40,24 +40,24 @@
       </el-form-item>
 
       <el-form-item label="手机号" prop="mobilePhone">
-        <el-input
-          v-model="dataForm.mobilePhone"
+        <el-input 
+          v-model="dataForm.mobilePhone" 
           placeholder="请输入手机号"
           clearable>
         </el-input>
       </el-form-item>
 
       <el-form-item label="昵称" prop="nickname">
-        <el-input
-          v-model="dataForm.nickname"
+        <el-input 
+          v-model="dataForm.nickname" 
           placeholder="请输入昵称"
           clearable>
         </el-input>
       </el-form-item>
 
       <el-form-item label="头像URL" prop="avatarUrl">
-        <el-input
-          v-model="dataForm.avatarUrl"
+        <el-input 
+          v-model="dataForm.avatarUrl" 
           placeholder="请输入头像URL地址"
           clearable>
         </el-input>
@@ -74,31 +74,31 @@
       </el-form-item>
 
       <el-form-item label="最后登录时间" v-if="dataForm.userId">
-        <el-input
-          v-model="dataForm.lastLoginTime"
+        <el-input 
+          v-model="dataForm.lastLoginTime" 
           disabled
           placeholder="系统自动记录">
         </el-input>
       </el-form-item>
 
       <el-form-item label="创建时间" v-if="dataForm.userId">
-        <el-input
-          v-model="dataForm.createTime"
+        <el-input 
+          v-model="dataForm.createTime" 
           disabled
           placeholder="系统自动记录">
         </el-input>
       </el-form-item>
 
       <el-form-item label="更新时间" v-if="dataForm.userId">
-        <el-input
-          v-model="dataForm.updateTime"
+        <el-input 
+          v-model="dataForm.updateTime" 
           disabled
           placeholder="系统自动记录">
         </el-input>
       </el-form-item>
 
     </el-form>
-
+    
     <template #footer>
       <span class="dialog-footer">
         <el-button @click="visible = false">取消</el-button>
@@ -114,7 +114,7 @@
 import { ref, reactive, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
-import { useHttp } from '@manager/composables/useHttp'
+import { useHttp } from '@shared/composables/useHttp'
 
 const emit = defineEmits<{
   refreshDataList: []
@@ -171,11 +171,11 @@ const dataRule: FormRules = {
 const init = (id?: number) => {
   dataForm.userId = id || 0
   visible.value = true
-
+  
   // 重置表单
   nextTick(() => {
     dataFormRef.value?.resetFields()
-
+    
     if (dataForm.userId) {
       // 编辑模式：加载数据
       loadUserInfo()
@@ -229,7 +229,7 @@ const dataFormSubmit = () => {
   dataFormRef.value?.validate((valid) => {
     if (valid) {
       submitLoading.value = true
-
+      
       const submitData: any = {
         username: dataForm.username,
         email: dataForm.email,
@@ -238,12 +238,12 @@ const dataFormSubmit = () => {
         avatarUrl: dataForm.avatarUrl,
         status: dataForm.status
       }
-
+      
       // 新增时需要密码
       if (!dataForm.userId) {
         submitData.passwordHash = dataForm.passwordHash
       }
-
+      
       // 编辑时需要ID
       if (dataForm.userId) {
         submitData.userId = dataForm.userId

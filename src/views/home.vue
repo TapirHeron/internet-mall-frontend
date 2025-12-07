@@ -4,7 +4,7 @@
     <div class="welcome-section">
       <p>欢迎使用商城管理系统</p>
       <div class="actions">
-        <el-button type="primary" @click="$router.push('/manager')">进入管理端</el-button>
+        <el-button type="primary" @click="handleAdminLogin">管理员登录</el-button>
         <el-button type="success" @click="$router.push('/user/login')">用户登录</el-button>
         <el-button type="warning" @click="$router.push('/user/register')">用户注册</el-button>
       </div>
@@ -23,8 +23,23 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
+import { getToken } from '@/utils/cache'
 
 const router = useRouter()
+
+// 处理管理员登录跳转
+const handleAdminLogin = () => {
+  // 检查是否已登录（检查 token）
+  const token = getToken()
+  
+  if (token) {
+    // 已有账号，直接跳转到管理端
+    router.push('/manager')
+  } else {
+    // 未登录，跳转到登录页面
+    router.push('/login')
+  }
+}
 </script>
 
 <style scoped>

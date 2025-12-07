@@ -113,8 +113,8 @@
 import { ref, reactive, onActivated, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import AddOrUpdate from './sku-add-or-update.vue'
-import { useHttp } from '@manager/composables/useHttp'
-import { isAuth } from '@/utils/auth'
+import { useHttp } from '@shared/composables/useHttp'
+import { isAuth } from '@shared/utils/auth'
 
 const http = useHttp()
 

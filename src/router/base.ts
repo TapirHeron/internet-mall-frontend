@@ -45,13 +45,13 @@ const routes: Array<RouteRecordRaw> = [
   },
   {
     path: "/manager",
-    component: () => import("@/pages/manager/src/App.vue"),
+    component: () => import("@/apps/manager/App.vue"),
     meta: { title: "管理端", isNavigationMenu: false },
     children: [
       {
         path: "",
         name: "ManagerHome",
-        component: () => import("@/pages/manager/src/views/Home.vue"),
+        component: () => import("@/apps/manager/views/Home.vue"),
         meta: { title: "管理端首页" }
       },
       // Authentication 模块

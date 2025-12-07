@@ -5,22 +5,22 @@
     </div>
     <div class="filter-section">
       <el-form :inline="true" :model="dataForm" @keyup.enter="getDataList()" class="filter-form">
-        <el-form-item>
+      <el-form-item>
           <el-input v-model="dataForm.key" placeholder="搜索订单" clearable class="search-input"></el-input>
-        </el-form-item>
-        <el-form-item>
+      </el-form-item>
+      <el-form-item>
           <el-button @click="getDataList()" class="search-btn">查询</el-button>
           <el-button v-if="isAuth('order:orders:save')" type="primary" @click="addOrUpdateHandle()" class="action-btn">新增</el-button>
           <el-button v-if="isAuth('order:orders:delete')" type="danger" @click="deleteHandle()" :disabled="dataListSelections.length <= 0" class="action-btn">批量删除</el-button>
-        </el-form-item>
-      </el-form>
+      </el-form-item>
+    </el-form>
     </div>
     <div class="table-wrapper">
-      <el-table
-        :data="dataList"
-        border
-        v-loading="dataListLoading"
-        @selection-change="selectionChangeHandle"
+    <el-table
+      :data="dataList"
+      border
+      v-loading="dataListLoading"
+      @selection-change="selectionChangeHandle"
         class="data-table"
         :stripe="true">
       <el-table-column
@@ -166,19 +166,19 @@
           <el-button type="text" size="small" @click="deleteHandle(scope.row.orderId)">删除</el-button>
         </template>
       </el-table-column>
-      </el-table>
+    </el-table>
     </div>
     <div class="pagination-wrapper">
-      <el-pagination
-        @size-change="sizeChangeHandle"
-        @current-change="currentChangeHandle"
-        :current-page="pageIndex"
-        :page-sizes="[10, 20, 50, 100]"
-        :page-size="pageSize"
-        :total="totalPage"
+    <el-pagination
+      @size-change="sizeChangeHandle"
+      @current-change="currentChangeHandle"
+      :current-page="pageIndex"
+      :page-sizes="[10, 20, 50, 100]"
+      :page-size="pageSize"
+      :total="totalPage"
         layout="total, sizes, prev, pager, next, jumper"
         class="pagination">
-      </el-pagination>
+    </el-pagination>
     </div>
     <!-- 弹窗, 新增 / 修改 -->
     <add-or-update v-if="addOrUpdateVisible" ref="addOrUpdateRef" @refreshDataList="getDataList"></add-or-update>
@@ -189,8 +189,8 @@
 import { ref, reactive, onActivated } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import AddOrUpdate from './orders-add-or-update.vue'
-import { useHttp } from '@manager/composables/useHttp'
-import { isAuth } from '@/utils/auth'
+import { useHttp } from '@shared/composables/useHttp'
+import { isAuth } from '@shared/utils/auth'
 
 const http = useHttp()
 

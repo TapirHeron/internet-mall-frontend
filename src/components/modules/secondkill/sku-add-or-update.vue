@@ -45,7 +45,7 @@
 import { ref, reactive, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
-import { useHttp } from '@manager/composables/useHttp'
+import { useHttp } from '@shared/composables/useHttp'
 
 const emit = defineEmits<{
   refreshDataList: []

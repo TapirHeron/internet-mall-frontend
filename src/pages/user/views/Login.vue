@@ -18,7 +18,7 @@
         <el-button type="primary" :loading="state.loading" class="w-100" @click="onLogin">登录</el-button>
       </el-form-item>
       <div class="links">
-        <router-link to="/register">没有账号？去注册</router-link>
+        <router-link to="/user/register">没有账号？去注册</router-link>
       </div>
     </el-form>
   </div>

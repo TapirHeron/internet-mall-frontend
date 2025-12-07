@@ -15,7 +15,7 @@
         <el-button type="primary" :loading="loading" class="w-100" @click="onRegister">注册</el-button>
       </el-form-item>
       <div class="links">
-        <router-link to="/login">已有账号？去登录</router-link>
+        <router-link to="/user/login">已有账号？去登录</router-link>
       </div>
     </el-form>
   </div>
@@ -46,7 +46,7 @@ const onRegister = () => {
         loading.value = false;
         if (res.code === 0) {
           ElMessage.success("注册成功");
-          router.push("/login");
+          router.push("/user/login");
         } else {
           ElMessage.error(res.msg);
         }

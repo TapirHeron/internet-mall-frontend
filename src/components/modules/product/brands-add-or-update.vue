@@ -30,8 +30,8 @@
 import { ref, reactive, nextTick, computed } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
-import { useHttp } from '@manager/composables/useHttp'
-import { formatDate } from '@/utils/dateFormat'
+import { useHttp } from '@shared/composables/useHttp'
+import { formatDate } from '@shared/utils/dateFormat'
 
 const emit = defineEmits<{
   refreshDataList: []
