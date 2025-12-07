@@ -1,8 +1,8 @@
 <script lang="ts">
 import SvgIcon from "@/components/base/svg-icon";
 import { EMitt, EThemeSetting } from "@/constants/enum";
-import emits from "@/utils/emits";
-import { getThemeConfigCacheByKey, setThemeConfigToCache } from "@/utils/theme";
+import emits from "@shared/utils/emits";
+import { getThemeConfigCacheByKey, setThemeConfigToCache } from "@shared/utils/theme";
 import { defineComponent, reactive } from "vue";
 
 /**

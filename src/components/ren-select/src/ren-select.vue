@@ -5,8 +5,8 @@
 </template>
 <script lang="ts">
 import { computed, defineComponent } from "vue";
-import { getDictDataList } from "@/utils/utils";
-import { useAppStore } from "@/stores";
+import { getDictDataList } from "@shared/utils/utils";
+import { useAppStore } from "@/stores/stores";
 export default defineComponent({
   name: "RenSelect",
   props: {

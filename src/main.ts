@@ -12,11 +12,9 @@ import 'element-plus/dist/index.css'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import ElementPlus from 'element-plus'
-import axios from "axios";
 import "virtual:svg-icons-register";
 import App from './App.vue'
-import router from './router'
-import httpService from '@/config/http'
+import router from './router/router'
 
 
 const app = createApp(App);
@@ -34,5 +32,3 @@ app.use(createPinia())
   .mount("#app");
 
 app.use(ElementPlus)
-app.config.globalProperties.$http = httpService
-window.axios = axios;

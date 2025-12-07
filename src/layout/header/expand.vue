@@ -4,7 +4,7 @@ import baseService from "@/service/baseService";
 import { useFullscreen } from "@vueuse/core";
 import { defineComponent } from "vue";
 import { useRouter } from "vue-router";
-import { useAppStore } from "@/stores";
+import { useAppStore } from "@/stores/stores";
 import userLogo from "@/assets/images/user.png";
 import "@/assets/css/header.less";
 import { ElMessageBox } from "element-plus";

@@ -22,7 +22,7 @@
 import { computed, reactive, ref } from "vue";
 import { IObject } from "@/types/interface";
 import baseService from "@/service/baseService";
-import { useAppStore } from "@/stores";
+import { useAppStore } from "@/stores/stores";
 import { useRouter } from "vue-router";
 import { ElMessage } from "element-plus";
 const router = useRouter();

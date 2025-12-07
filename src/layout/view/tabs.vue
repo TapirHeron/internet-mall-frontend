@@ -2,13 +2,13 @@
 import SvgIcon from "@/components/base/svg-icon";
 import { EMitt } from "@/constants/enum";
 import { IObject } from "@/types/interface";
-import emits from "@/utils/emits";
-import { arrayToObject } from "@/utils/utils";
+import emits from "@shared/utils/emits";
+import { arrayToObject } from "@shared/utils/utils";
 import { ElMessage } from "element-plus";
 import { findIndex } from "lodash";
 import { defineComponent, reactive, watch } from "vue";
 import { RouteLocationMatched, useRouter } from "vue-router";
-import { useAppStore } from "@/stores";
+import { useAppStore } from "@/stores/stores";
 
 /**
  * tab标签页

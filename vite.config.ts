@@ -55,7 +55,7 @@ export default (config: UserConfig): UserConfigExport => {
         "@": resolve(__dirname, "./src"),
         "@shared": resolve(__dirname, "./src/shared"),
         "@manager": resolve(__dirname, "./src/apps/manager"),
-        "@admin": resolve(__dirname, "./src/apps/admin"),
+        "@main": resolve(__dirname, "./src/apps/main"),
         "@user": resolve(__dirname, "./src/apps/user")
       }
     },

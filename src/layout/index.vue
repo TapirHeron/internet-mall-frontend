@@ -1,12 +1,12 @@
 <script lang="ts">
 import { EMitt, ESidebarLayoutEnum, EThemeSetting } from "@/constants/enum";
-import emits from "@/utils/emits";
-import { getThemeConfigCache, getThemeConfigCacheByKey, getThemeConfigToClass } from "@/utils/theme";
-import { getValueByKeys } from "@/utils/utils";
+import emits from "@shared/utils/emits";
+import { getThemeConfigCache, getThemeConfigCacheByKey, getThemeConfigToClass } from "@shared/utils/theme";
+import { getValueByKeys } from "@shared/utils/utils";
 import { useMediaQuery } from "@vueuse/core";
 import { computed, defineComponent, reactive } from "vue";
 import { RouteRecordRaw, useRouter } from "vue-router";
-import { useAppStore } from "@/stores";
+import { useAppStore } from "@/stores/stores";
 import BaseHeader from "./header/base-header.vue";
 import BaseSidebar from "./sidebar/base-sidebar.vue";
 import MobileSidebar from "./sidebar/mobile-sidebar.vue";

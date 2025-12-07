@@ -1,10 +1,10 @@
 <script lang="ts">
 import logo from "@/assets/images/logo.png";
 import { EMitt, ESidebarLayoutEnum, EThemeSetting } from "@/constants/enum";
-import emits from "@/utils/emits";
-import { getThemeConfigCacheByKey } from "@/utils/theme";
+import emits from "@shared/utils/emits";
+import { getThemeConfigCacheByKey } from "@shared/utils/theme";
 import { defineComponent, reactive } from "vue";
-import { useAppStore } from "@/stores";
+import { useAppStore } from "@/stores/stores";
 import BaseSidebar from "../sidebar/base-sidebar.vue";
 import Breadcrumb from "./breadcrumb.vue";
 import CollapseSidebarBtn from "./collapse-sidebar-btn.vue";

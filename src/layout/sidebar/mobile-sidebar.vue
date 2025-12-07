@@ -1,6 +1,6 @@
 <script lang="ts">
 import { EMitt } from "@/constants/enum";
-import emits from "@/utils/emits";
+import emits from "@shared/utils/emits";
 import { defineComponent, reactive } from "vue";
 import BaseSidebar from "./base-sidebar.vue";
 import Logo from "../header/logo.vue";

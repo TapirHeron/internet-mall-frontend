@@ -26,7 +26,7 @@
 
 <script lang="ts" setup>
 import { nextTick, ref, watch } from "vue";
-import { treeDataTranslate } from "@/utils/utils";
+import { treeDataTranslate } from "@shared/utils/utils";
 import { IObject } from "@/types/interface";
 import baseService from "@/service/baseService";
 import { ElMessage } from "element-plus";

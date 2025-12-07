@@ -30,7 +30,7 @@
 import { computed, reactive, ref } from "vue";
 import baseService from "@/service/baseService";
 import { IObject } from "@/types/interface";
-import { useAppStore } from "@/stores";
+import { useAppStore } from "@/stores/stores";
 import { ElMessage } from "element-plus";
 
 const store = useAppStore();

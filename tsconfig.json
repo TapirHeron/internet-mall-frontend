@@ -20,8 +20,8 @@
       "@/*": ["src/*"],
       "@shared/*": ["src/shared/*"],
       "@manager/*": ["src/apps/manager/*"],
-      "@admin/*": ["src/apps/admin/*"],
-      "@user/*": ["src/apps/user/*"]
+      "@user/*": ["src/apps/user/*"],
+      "@main/*": ["src/apps/main/*"]
     },
     "lib": ["esnext", "dom", "dom.iterable", "scripthost"]
   },

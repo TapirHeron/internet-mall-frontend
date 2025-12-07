@@ -47,7 +47,7 @@
 <script lang="ts" setup>
 import { reactive, ref } from "vue";
 import baseService from "@/service/baseService";
-import { isEmail, isMobile } from "@/utils/utils";
+import { isEmail, isMobile } from "@shared/utils/utils";
 import { IObject } from "@/types/interface";
 import { ElMessage } from "element-plus";
 const emit = defineEmits(["refreshDataList"]);

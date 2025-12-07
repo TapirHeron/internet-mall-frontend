@@ -13,7 +13,7 @@ import { onBeforeUnmount, shallowRef } from "vue";
 import { Editor, Toolbar } from "@wangeditor/editor-for-vue";
 import { IDomEditor, IEditorConfig } from "@wangeditor/editor";
 import app from "@/constants/app";
-import { getToken } from "@/utils/cache";
+import { getToken } from "@shared/utils/cache";
 
 const props = defineProps({
   modelValue: {

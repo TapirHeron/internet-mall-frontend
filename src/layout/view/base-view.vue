@@ -1,11 +1,11 @@
 <script lang="ts">
 import app from "@/constants/app";
 import { EMitt, EThemeSetting } from "@/constants/enum";
-import emits from "@/utils/emits";
-import { getThemeConfigCacheByKey } from "@/utils/theme";
+import emits from "@shared/utils/emits";
+import { getThemeConfigCacheByKey } from "@shared/utils/theme";
 import { defineComponent, reactive, ref } from "vue";
 import { useRoute } from "vue-router";
-import { useAppStore } from "@/stores";
+import { useAppStore } from "@/stores/stores";
 import Tabs from "./tabs.vue";
 
 /**

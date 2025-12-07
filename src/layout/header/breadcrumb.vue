@@ -1,6 +1,6 @@
 <script lang="ts">
 import { IObject } from "@/types/interface";
-import { getValueByKeys } from "@/utils/utils";
+import { getValueByKeys } from "@shared/utils/utils";
 import { defineComponent, ref, watch } from "vue";
 import { RouteLocationMatched, useRouter } from "vue-router";
 

@@ -7,8 +7,9 @@
 
     "paths": {
       "@/*": ["./src/*"],
-      "@manager/*": ["./src/pages/manager/*"],
-      "@user/*": ["./src/pages/user/*"]
+      "@manager/*": ["./src/apps/manager/*"],
+      "@user/*": ["./src/apps/user/*"],
+      "@main/*": ["./src/apps/main/*"]
     }
   }
 }

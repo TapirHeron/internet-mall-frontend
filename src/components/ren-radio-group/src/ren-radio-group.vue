@@ -4,9 +4,9 @@
   </el-radio-group>
 </template>
 <script lang="ts">
-import { getDictDataList } from "@/utils/utils";
+import { getDictDataList } from "@shared/utils/utils";
 import { computed, defineComponent } from "vue";
-import { useAppStore } from "@/stores";
+import { useAppStore } from "@/stores/stores";
 export default defineComponent({
   name: "RenRadioGroup",
   props: {

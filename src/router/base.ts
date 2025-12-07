@@ -3,6 +3,7 @@ import Error from "@/views/error.vue";
 import { RouteRecordRaw } from "vue-router";
 import Login from "@/views/login.vue";
 import Iframe from "@/views/iframe.vue";
+import AdminLogin from '@manager/views/AdminLogin.vue'
 
 /**
  * 框架基础路由
@@ -16,42 +17,42 @@ const routes: Array<RouteRecordRaw> = [
     children: [
       {
         path: "/home",
-        component: () => import("@/views/home.vue"),
+        component: () => import("@/apps/main/views/Home.vue"),
         meta: { title: "主页", icon: "icon-home" }
       }
     ]
   },
   {
-    path: "/login",
-    component: Login,
+    path: "/admin-login",
+    component: () => import("@/apps/manager/views/AdminLogin.vue"),
     meta: { title: "登录", isNavigationMenu: false }
   },
   {
     path: "/user",
-    component: () => import("@/pages/user/App.vue"),
+    component: () => import("@/layout/layout.vue"),
     meta: { title: "用户端", isNavigationMenu: false },
     children: [
       {
         path: "login",
-        component: () => import("@/pages/user/views/Login.vue"),
+        component: () => import("@/apps/user/views/Login.vue"),
         meta: { title: "用户登录", isNavigationMenu: false }
       },
       {
         path: "register",
-        component: () => import("@/pages/user/views/Register.vue"),
+        component: () => import("@/apps/user/views/Register.vue"),
         meta: { title: "用户注册", isNavigationMenu: false }
       }
     ]
   },
   {
     path: "/manager",
-    component: () => import("@/apps/manager/App.vue"),
+    component: () => import("@/apps/manager/views/Home.vue"),
     meta: { title: "管理端", isNavigationMenu: false },
     children: [
       {
         path: "",
         name: "ManagerHome",
-        component: () => import("@/apps/manager/views/Home.vue"),
+        component: () => import("@manager/views/Home.vue"),
         meta: { title: "管理端首页" }
       },
       // Authentication 模块

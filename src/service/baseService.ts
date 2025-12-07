@@ -1,6 +1,7 @@
 import { IHttpResponse, IObject } from "@/types/interface";
-import http from "../utils/http";
+import { useHttp } from "@/shared/composables/useHttp";
 
+const http = useHttp();
 /**
  * 常用CRUD
  */
@@ -12,30 +13,30 @@ export default {
    * @returns
    */
   delete(path: string, params: IObject): Promise<IHttpResponse> {
-    return http({
+    return http.request({
       url: path,
       data: params,
       method: "DELETE"
-    });
+    })
   },
   get(path: string, params?: IObject, headers?: IObject): Promise<IHttpResponse> {
     return new Promise((resolve, reject) => {
-      http({
+      http.request({
         url: path,
         params,
         headers,
         method: "GET"
       })
-        .then(resolve)
-        .catch((error) => {
-          if (error !== "-999") {
-            reject(error);
-          }
-        });
+      .then(resolve)
+      .catch((error) => {
+        if (error !== "-999") {
+          reject(error);
+        }
+      });
     });
   },
   put(path: string, params?: IObject, headers?: IObject): Promise<IHttpResponse> {
-    return http({
+    return http.request({
       url: path,
       data: params,
       headers: {
@@ -49,10 +50,11 @@ export default {
    * 通用post方法
    * @param path
    * @param body
+   * @param headers
    * @returns
    */
   post(path: string, body?: IObject, headers?: IObject): Promise<IHttpResponse> {
-    return http({
+    return http.request({
       url: path,
       method: "post",
       headers: {

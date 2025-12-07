@@ -3,15 +3,15 @@ import { themeSetting } from "@/constants/config";
 import { EMitt, EThemeSetting } from "@/constants/enum";
 import { IObject } from "@/types/interface";
 import Layout from "@/layout/layout.vue";
-import emits from "@/utils/emits";
+import emits from "@shared/utils/emits";
 import { toValidRoutes } from "@/utils/router";
-import { getThemeConfigCacheByKey } from "@/utils/theme";
+import { getThemeConfigCacheByKey } from "@shared/utils/theme";
 import { useWindowSize } from "@vueuse/core";
 import { defineComponent, onMounted, reactive, ref, watch } from "vue";
 import { RouteRecordRaw, useRoute, useRouter } from "vue-router";
-import { useAppStore } from "@/stores";
+import { useAppStore } from "@/stores/stores";
 import SidebarMenusItems from "./sidebar-menus-items.vue";
-import { getValueByKeys } from "@/utils/utils";
+import { getValueByKeys } from "@shared/utils/utils";
 
 /**
  * 侧边栏导航菜单

@@ -62,7 +62,7 @@
 <script lang="ts" setup>
 import { reactive, ref } from "vue";
 import baseService from "@/service/baseService";
-import { getIconList } from "@/utils/utils";
+import { getIconList } from "@shared/utils/utils";
 import { IObject } from "@/types/interface";
 import { ElMessage } from "element-plus";
 

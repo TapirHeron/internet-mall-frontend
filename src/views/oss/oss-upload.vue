@@ -12,7 +12,7 @@
 
 <script lang="ts" setup>
 import { ref } from "vue";
-import { getToken } from "@/utils/cache";
+import { getToken } from "@shared/utils/cache";
 import { IObject } from "@/types/interface";
 import app from "@/constants/app";
 import { ElMessage } from "element-plus";

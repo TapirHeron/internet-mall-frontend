@@ -1,11 +1,11 @@
 <script lang="ts">
 import { EMitt, ESidebarLayoutEnum, EThemeSetting } from "@/constants/enum";
-import emits from "@/utils/emits";
-import { getThemeConfigCacheByKey } from "@/utils/theme";
-import { getValueByKeys } from "@/utils/utils";
+import emits from "@shared/utils/emits";
+import { getThemeConfigCacheByKey } from "@shared/utils/theme";
+import { getValueByKeys } from "@shared/utils/utils";
 import { computed, defineComponent, reactive, watch } from "vue";
 import { RouteRecordRaw, useRoute, useRouter } from "vue-router";
-import { useAppStore } from "@/stores";
+import { useAppStore } from "@/stores/stores";
 import BaseSidebar from "../sidebar/base-sidebar.vue";
 
 /**

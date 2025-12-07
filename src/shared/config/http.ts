@@ -1,4 +1,5 @@
 import axios from 'axios'
+import app from '@/constants/app'
 
 declare module 'axios' {
   interface AxiosInstance {
@@ -9,7 +10,7 @@ declare module 'axios' {
 }
 
 const httpService = axios.create({
-  baseURL: 'http://localhost:8080',
+  baseURL: app.api,
   timeout: 5000,
 })
 
