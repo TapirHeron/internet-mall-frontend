@@ -93,12 +93,6 @@ const onLogin = () => {
           if (res.code === 0) {
             setCache(CacheToken, res.data, true);
             ElMessage.success("登录成功");
-
-            // --- 修改开始 ---
-            // 原来的代码可能是 router.push('/')
-            // 现在我们需要跳转到独立的 manager.html 页面
-            // --- 修改结束 ---
-
             window.location.replace(window.location.origin + "/manager.html")
           } else {
             ElMessage.error(res.msg);
