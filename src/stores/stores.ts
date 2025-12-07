@@ -1,7 +1,6 @@
 import { CacheToken } from "@/constants/cacheKey";
 import { IObject } from "@/types/interface";
-import baseService from "@shared/service/baseService";
-import { removeCache } from "@shared/utils/cache";
+import { removeCache } from "@/shared/utils/cache";
 import { defineStore } from "pinia";
 
 export const useAppStore = defineStore("useAppStore", {
@@ -40,24 +39,6 @@ export const useAppStore = defineStore("useAppStore", {
     updateState(data: IObject) {
       Object.keys(data).forEach((x: string) => {
         this.state[x] = data[x];
-      });
-    },
-    initApp() {
-      return Promise.all([
-        baseService.get("/sys/menu/nav"), //加载菜单
-        baseService.get("/sys/menu/permissions"), //加载权限
-        baseService.get("/sys/user/info"), //加载用户信息
-        baseService.get("/sys/dict/type/all") //加载字典
-      ]).then(([menus, permissions, user, dicts]) => {
-        if (user.code !== 0) {
-          console.error("初始化用户数据错误", user.msg);
-        }
-        this.updateState({
-          permissions: permissions.data || [],
-          user: user.data || {},
-          dicts: dicts.data || [],
-          menus: []
-        });
       });
     },
     //退出

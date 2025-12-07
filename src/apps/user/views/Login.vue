@@ -26,12 +26,13 @@
 
 <script lang="ts" setup>
 import { onMounted, reactive, ref } from "vue";
-import baseService from "@shared/service/baseService";
 import { ElMessage } from "element-plus";
 import { useRouter } from "vue-router";
 import { CacheToken } from "@/constants/cacheKey";
-import { setCache } from "@shared/utils/cache";
+import { setCache } from "@/shared/utils/cache";
+import { useHttp } from '@shared/composables/useHttp'
 
+const http = useHttp();
 const router = useRouter();
 const formRef = ref();
 const state = reactive({ captchaUrl: "", loading: false });
@@ -44,7 +45,10 @@ const rules = {
 };
 
 const getCaptchaUrl = () => {
-  baseService.get("/authentication/authenticate/captchaImage").then((res: any) => {
+  http.request({
+    url: http.adornUrl("/authentication/authenticate/captchaImage"),
+    method: "get",
+  }).then((res: any) => {
     if (res.code === 0) {
       loginForm.uuid = res.uuid;
       state.captchaUrl = `data:image/jpeg;base64,${res.img}`;
@@ -58,7 +62,11 @@ const onLogin = () => {
   formRef.value.validate((valid: boolean) => {
     if (valid) {
       state.loading = true;
-      baseService.post("/authentication/authenticate/login", loginForm).then((res: any) => {
+      http.request({
+        url: http.adornUrl("/api/authentication/authenticate/login"),
+        method: "post",
+        data: loginForm
+      }).then((res: any) => {
         state.loading = false;
         if (res.code === 0) {
           setCache(CacheToken, res.data, true);

@@ -113,11 +113,7 @@ const routes: Array<RouteRecordRaw> = [
       }
     ]
   },
-  {
-    path: "/iframe/:id?",
-    component: () => import("@shared/components/views/Iframe.vue"),
-    meta: { title: "iframe", isNavigationMenu: false }
-  },
+
   {
     path: "/error",
     name: "error",

@@ -1,5 +1,7 @@
 import axios from 'axios'
 import app from '@/constants/app'
+import router from '@/router/router'
+import { ElMessage } from 'element-plus'
 
 declare module 'axios' {
   interface AxiosInstance {
@@ -36,6 +38,8 @@ httpService.interceptors.response.use(
     if (error.response) {
       switch (error.response.status) {
         case 401:
+          localStorage.removeItem('token')
+          router.push('/user/login').then(r => null)
           // 处理未授权，可跳转登录页
           break
         case 403:
@@ -48,6 +52,7 @@ httpService.interceptors.response.use(
           // 处理服务器内部错误
           break
         default:
+          ElMessage.error(error.response.data.message)
           console.error('请求错误:', error)
       }
     } else {

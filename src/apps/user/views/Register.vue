@@ -23,10 +23,11 @@
 
 <script lang="ts" setup>
 import { reactive, ref } from "vue";
-import baseService from "@shared/service/baseService";
 import { ElMessage } from "element-plus";
 import { useRouter } from "vue-router";
+import { useHttp} from '@shared/composables/useHttp'
 
+const http = useHttp();
 const router = useRouter();
 const formRef = ref();
 const loading = ref(false);
@@ -42,7 +43,11 @@ const onRegister = () => {
   formRef.value.validate((valid: boolean) => {
     if (valid) {
       loading.value = true;
-      baseService.post("/authentication/register", registerForm).then((res: any) => {
+      http.request({
+        url: http.adornUrl('/authentication/authenticate/register'),
+        method: "post",
+        data: registerForm
+      }).then((res: any) => {
         loading.value = false;
         if (res.code === 0) {
           ElMessage.success("注册成功");
