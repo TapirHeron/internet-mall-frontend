@@ -101,7 +101,7 @@
 import { ref, reactive, onActivated, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import AddOrUpdate from './orderitems-add-or-update.vue'
-import { useHttp } from '@manager/src/composables/useHttp'
+import { useHttp } from '@manager/composables/useHttp'
 import { isAuth } from '@/utils/auth'
 
 const http = useHttp()

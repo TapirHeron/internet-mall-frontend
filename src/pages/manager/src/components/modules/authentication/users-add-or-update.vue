@@ -203,7 +203,6 @@ const loadUserInfo = () => {
   http.request({
     url: http.adornUrl(`/authentication/users/info/${dataForm.userId}`),
     method: 'get',
-    params: http.adornParams()
   }).then((data: any) => {
     if (data && data.code === 0 && data.users) {
       const user = data.users

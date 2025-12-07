@@ -93,7 +93,7 @@ const onLogin = () => {
           if (res.code === 0) {
             setCache(CacheToken, res.data, true);
             ElMessage.success("登录成功");
-            window.location.replace(window.location.origin + "/manager.html")
+            router.push('/manager')
           } else {
             ElMessage.error(res.msg);
             onRefreshCode();

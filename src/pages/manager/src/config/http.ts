@@ -1,5 +1,12 @@
 import axios from 'axios'
 
+declare module 'axios' {
+  interface AxiosInstance {
+    adornUrl(url: string): string
+    adornParams(params: Record<string, any>): Record<string, any>
+    adornData(data: any): any
+  }
+}
 const httpService = axios.create({
   baseURL: 'http://localhost:8080',
   timeout: 5000,

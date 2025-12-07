@@ -33,7 +33,7 @@
 import { ref, reactive, nextTick, computed } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
-import { useHttp } from '@/composables/useHttp'
+import { useHttp } from '@manager/composables/useHttp'
 import { formatDate } from '@/utils/dateFormat'
 
 const emit = defineEmits<{

@@ -1,9 +1,7 @@
 import { CacheToken } from "@/constants/cacheKey";
 import { IObject } from "@/types/interface";
-import { getSysRouteMap } from "@/router";
 import baseService from "@/service/baseService";
 import { removeCache } from "@/utils/cache";
-import { mergeServerRoute } from "@/utils/router";
 import { defineStore } from "pinia";
 
 export const useAppStore = defineStore("useAppStore", {
@@ -54,15 +52,12 @@ export const useAppStore = defineStore("useAppStore", {
         if (user.code !== 0) {
           console.error("初始化用户数据错误", user.msg);
         }
-        const [routes, routeToMeta] = mergeServerRoute(menus.data || [], getSysRouteMap());
         this.updateState({
           permissions: permissions.data || [],
           user: user.data || {},
           dicts: dicts.data || [],
-          routeToMeta: routeToMeta || {},
           menus: []
         });
-        return routes;
       });
     },
     //退出

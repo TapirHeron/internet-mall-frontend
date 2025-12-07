@@ -6,7 +6,9 @@
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
 
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@manager/*": ["./src/pages/manager/*"],
+      "@user/*": ["./src/pages/user/*"]
     }
   }
 }

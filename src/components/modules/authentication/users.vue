@@ -4,9 +4,9 @@
     <el-card class="search-card" shadow="never">
       <el-form :inline="true" :model="dataForm" @keyup.enter="getDataList()">
         <el-form-item label="关键字搜索">
-          <el-input 
-            v-model="dataForm.key" 
-            placeholder="请输入用户名/邮箱/手机号" 
+          <el-input
+            v-model="dataForm.key"
+            placeholder="请输入用户名/邮箱/手机号"
             clearable
             style="width: 300px"
             @clear="getDataList()">
@@ -30,24 +30,24 @@
     <el-card class="toolbar-card" shadow="never">
       <div class="toolbar">
         <div class="toolbar-left">
-          <el-button 
-            type="primary" 
+          <el-button
+            type="primary"
             @click="addOrUpdateHandle()"
             :icon="Plus">
             新增用户
           </el-button>
-          <el-button 
-            type="danger" 
-            @click="deleteHandle()" 
+          <el-button
+            type="danger"
+            @click="deleteHandle()"
             :disabled="dataListSelections.length <= 0"
             :icon="Delete">
             批量删除 ({{ dataListSelections.length }})
           </el-button>
         </div>
         <div class="toolbar-right">
-          <el-button 
-            :icon="Refresh" 
-            circle 
+          <el-button
+            :icon="Refresh"
+            circle
             @click="getDataList()"
             title="刷新">
           </el-button>
@@ -147,18 +147,18 @@
           width="180"
           label="操作">
           <template #default="scope">
-            <el-button 
-              type="primary" 
-              link 
-              size="small" 
+            <el-button
+              type="primary"
+              link
+              size="small"
               @click="addOrUpdateHandle(scope.row.userId)"
               :icon="Edit">
               编辑
             </el-button>
-            <el-button 
-              type="danger" 
-              link 
-              size="small" 
+            <el-button
+              type="danger"
+              link
+              size="small"
               @click="deleteHandle(scope.row.userId)"
               :icon="Delete">
               删除
@@ -166,7 +166,7 @@
           </template>
         </el-table-column>
       </el-table>
-      
+
       <!-- 分页 -->
       <div class="pagination-container">
         <el-pagination
@@ -182,9 +182,9 @@
     </el-card>
 
     <!-- 新增/编辑弹窗 -->
-    <add-or-update 
-      v-if="addOrUpdateVisible" 
-      ref="addOrUpdateRef" 
+    <add-or-update
+      v-if="addOrUpdateVisible"
+      ref="addOrUpdateRef"
       @refreshDataList="getDataList">
     </add-or-update>
   </div>
@@ -195,8 +195,7 @@ import { ref, reactive, onActivated, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Refresh, Plus, Delete, Edit } from '@element-plus/icons-vue'
 import AddOrUpdate from './users-add-or-update.vue'
-import { useHttp } from '@manager/src/composables/useHttp'
-import { isAuth } from '@/utils/auth'
+import { useHttp } from '@manager/composables/useHttp'
 
 const http = useHttp()
 
@@ -283,7 +282,7 @@ const deleteHandle = (id?: number) => {
   const ids = id ? [id] : dataListSelections.value.map(item => {
     return item.userId
   })
-  
+
   if (ids.length === 0) {
     ElMessage.warning('请选择要删除的数据')
     return

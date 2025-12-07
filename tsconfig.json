@@ -17,10 +17,9 @@
     "baseUrl": ".",
     "types": ["vite/client"],
     "paths": {
-      "@/*": ["src/*"]
-    },
-    "compilerOptions": {
-      "types": ["vite-plugin-svg-icons/client"]
+      "@/*": ["src/*"],
+      "@manager/*": ["src/pages/manager/src/*"],
+      "@user/*": ["src/pages/user/*"]
     },
     "lib": ["esnext", "dom", "dom.iterable", "scripthost"]
   },

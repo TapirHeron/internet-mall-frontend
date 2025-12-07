@@ -59,7 +59,6 @@ const init = (id?: number) => {
       http.request({
         url: http.adornUrl(`/authentication/roles/info/${dataForm.roleId}`),
         method: 'get',
-        params: http.adornParams()
       }).then((data: any) => {
         if (data && data.code === 0) {
           dataForm.roleName = data.roles.roleName

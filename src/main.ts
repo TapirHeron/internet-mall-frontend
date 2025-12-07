@@ -24,8 +24,7 @@ Object.keys(ElementPlusIcons).forEach((iconName) => {
   app.component(iconName, ElementPlusIcons[iconName as keyof typeof ElementPlusIcons]);
 });
 
-app
-  .use(createPinia())
+app.use(createPinia())
   .use(router)
   .use(RenRadioGroup)
   .use(RenSelect)

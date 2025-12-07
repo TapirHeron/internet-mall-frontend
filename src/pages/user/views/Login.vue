@@ -64,7 +64,7 @@ const onLogin = () => {
           setCache(CacheToken, res.data, true);
           ElMessage.success("登录成功");
           // 登录成功后，通常跳转回主应用的首页，或者用户中心的首页
-          window.location.href = "/"; 
+          router.push("/"); 
         } else {
           ElMessage.error(res.msg);
           onRefreshCode();

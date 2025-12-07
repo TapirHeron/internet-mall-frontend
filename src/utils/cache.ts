@@ -66,6 +66,7 @@ export const removeCache = (key: string, isSessionStorage?: boolean): void => {
   cacheAdapter(isSessionStorage).removeItem(key);
 };
 
-export const getToken = (): string => {
-  return getCache(CacheToken, { isSessionStorage: true }, {})["token"];
+export const getToken = (): string | null => {
+  const token = getCache(CacheToken);
+  return token ? token : null;
 };

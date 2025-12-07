@@ -63,7 +63,7 @@
 import { ref, reactive, nextTick, computed } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
-import { useHttp } from '@/composables/useHttp'
+import { useHttp } from '@manager/composables/useHttp'
 import { formatDate } from '@/utils/dateFormat'
 
 const emit = defineEmits<{
@@ -153,7 +153,6 @@ const init = (id?: number) => {
       http.request({
         url: http.adornUrl(`/product/products/info/${dataForm.productId}`),
         method: 'get',
-        params: http.adornParams()
       }).then((data: any) => {
         if (data && data.code === 0) {
           dataForm.productName = data.products.productName

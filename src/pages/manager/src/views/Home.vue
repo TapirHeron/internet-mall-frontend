@@ -5,41 +5,41 @@
       <div class="module-section">
         <h2>认证模块 (Authentication)</h2>
         <div class="link-group">
-          <RouterLink to="/api/authentication/users" class="module-link">用户管理</RouterLink>
-          <RouterLink to="/api/authentication/roles" class="module-link">角色管理</RouterLink>
-          <RouterLink to="/api/authentication/userroles" class="module-link">用户角色管理</RouterLink>
+          <RouterLink to="/manager/authentication/users" class="module-link">用户管理</RouterLink>
+          <RouterLink to="/manager/authentication/roles" class="module-link">角色管理</RouterLink>
+          <RouterLink to="/manager/authentication/userroles" class="module-link">用户角色管理</RouterLink>
         </div>
       </div>
 
       <div class="module-section">
         <h2>商品模块 (Product)</h2>
         <div class="link-group">
-          <RouterLink to="/api/product/products" class="module-link">商品管理</RouterLink>
-          <RouterLink to="/api/product/brands" class="module-link">品牌管理</RouterLink>
-          <RouterLink to="/api/product/productcategory" class="module-link">商品分类管理</RouterLink>
+          <RouterLink to="/manager/product/products" class="module-link">商品管理</RouterLink>
+          <RouterLink to="/manager/product/brands" class="module-link">品牌管理</RouterLink>
+          <RouterLink to="/manager/product/productcategory" class="module-link">商品分类管理</RouterLink>
         </div>
       </div>
 
       <div class="module-section">
         <h2>订单模块 (Order)</h2>
         <div class="link-group">
-          <RouterLink to="/api/order/orders" class="module-link">订单管理</RouterLink>
-          <RouterLink to="/api/order/orderitems" class="module-link">订单项管理</RouterLink>
+          <RouterLink to="/manager/order/orders" class="module-link">订单管理</RouterLink>
+          <RouterLink to="/manager/order/orderitems" class="module-link">订单项管理</RouterLink>
         </div>
       </div>
 
       <div class="module-section">
         <h2>购物车模块 (Cart)</h2>
         <div class="link-group">
-          <RouterLink to="/api/cart/cart" class="module-link">购物车管理</RouterLink>
+          <RouterLink to="/manager/cart" class="module-link">购物车管理</RouterLink>
         </div>
       </div>
 
       <div class="module-section">
         <h2>秒杀模块 (Secondkill)</h2>
         <div class="link-group">
-          <RouterLink to="/api/secondkill/session" class="module-link">秒杀场次管理</RouterLink>
-          <RouterLink to="/api/secondkill/sku" class="module-link">秒杀商品管理</RouterLink>
+          <RouterLink to="/manager/secondkill/session" class="module-link">秒杀场次管理</RouterLink>
+          <RouterLink to="/manager/secondkill/sku" class="module-link">秒杀商品管理</RouterLink>
         </div>
       </div>
     </div>
@@ -238,4 +238,3 @@ h1 {
   }
 }
 </style>
-

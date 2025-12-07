@@ -196,7 +196,6 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Refresh, Plus, Delete, Edit } from '@element-plus/icons-vue'
 import AddOrUpdate from './users-add-or-update.vue'
 import { useHttp } from '@manager/src/composables/useHttp'
-import { isAuth } from '@/utils/auth'
 
 const http = useHttp()
 

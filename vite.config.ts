@@ -52,7 +52,9 @@ export default (config: UserConfig): UserConfigExport => {
     resolve: {
       alias: {
         // 配置别名
-        "@": resolve(__dirname, "./src")
+        "@": resolve(__dirname, "./src"),
+        "@manager": resolve(__dirname, "./src/pages/manager/src"),
+        "@user": resolve(__dirname, "./src/pages/user")
       }
     },
     server: {

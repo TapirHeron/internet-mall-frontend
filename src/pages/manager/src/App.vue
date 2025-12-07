@@ -1,5 +1,5 @@
 <template>
-  <div id="app">
+  <div class="manager-app">
     <header class="app-header">
       <div class="header-content">
         <div class="header-left">
@@ -10,15 +10,15 @@
               <span></span>
             </span>
           </button>
-          <RouterLink to="/" class="app-title">商城管理系统</RouterLink>
+          <RouterLink to="/manager" class="app-title">商城管理系统</RouterLink>
         </div>
         <nav class="main-nav" :class="{ 'mobile-open': mobileMenuOpen }">
-          <RouterLink to="/" class="nav-link" @click="closeMobileMenu">首页</RouterLink>
-          <RouterLink to="/api/authentication/users" class="nav-link" @click="closeMobileMenu">用户</RouterLink>
-          <RouterLink to="/api/product/products" class="nav-link" @click="closeMobileMenu">商品</RouterLink>
-          <RouterLink to="/api/order/orders" class="nav-link" @click="closeMobileMenu">订单</RouterLink>
-          <RouterLink to="/api/cart/cart" class="nav-link" @click="closeMobileMenu">购物车</RouterLink>
-          <RouterLink to="/api/secondkill/session" class="nav-link" @click="closeMobileMenu">秒杀</RouterLink>
+          <RouterLink to="/manager" class="nav-link" @click="closeMobileMenu">首页</RouterLink>
+          <RouterLink to="/manager/authentication/users" class="nav-link" @click="closeMobileMenu">用户</RouterLink>
+          <RouterLink to="/manager/product/products" class="nav-link" @click="closeMobileMenu">商品</RouterLink>
+          <RouterLink to="/manager/order/orders" class="nav-link" @click="closeMobileMenu">订单</RouterLink>
+          <RouterLink to="/manager/cart" class="nav-link" @click="closeMobileMenu">购物车</RouterLink>
+          <RouterLink to="/manager/secondkill/session" class="nav-link" @click="closeMobileMenu">秒杀</RouterLink>
         </nav>
       </div>
     </header>
@@ -44,13 +44,7 @@ const closeMobileMenu = () => {
 </script>
 
 <style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-#app {
+.manager-app {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
