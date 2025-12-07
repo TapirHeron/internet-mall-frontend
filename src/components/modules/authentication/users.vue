@@ -195,7 +195,7 @@ import { ref, reactive, onActivated, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Refresh, Plus, Delete, Edit } from '@element-plus/icons-vue'
 import AddOrUpdate from './users-add-or-update.vue'
-import { useHttp } from '@/composables/useHttp'
+import { useHttp } from '@manager/src/composables/useHttp'
 import { isAuth } from '@/utils/auth'
 
 const http = useHttp()

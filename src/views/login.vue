@@ -63,7 +63,6 @@ onMounted(() => {
   getCaptchaUrl();
 });
 const formRef = ref();
-
 const rules = ref({
   username: [{ required: true, message: "必填项不能为空", trigger: "blur" }],
   password: [{ required: true, message: "必填项不能为空", trigger: "blur" }],
@@ -94,7 +93,7 @@ const onLogin = () => {
           if (res.code === 0) {
             setCache(CacheToken, res.data, true);
             ElMessage.success("登录成功");
-            window.location.replace(`${window.origin}/manager.html`)
+            window.location.replace(window.location.origin + "/manager.html")
           } else {
             ElMessage.error(res.msg);
             onRefreshCode();
