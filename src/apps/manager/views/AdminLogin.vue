@@ -43,6 +43,7 @@ import { ElMessage } from "element-plus";
 import { useAppStore } from "@/stores/stores";
 import { useRouter } from "vue-router";
 import { useHttp } from "@/shared/composables/useHttp";
+import { IHttpResponse } from '@/types/interface'
 
 const store = useAppStore();
 const router = useRouter();
@@ -69,13 +70,15 @@ const rules = ref({
 
 const getCaptchaUrl = () => {
   http.request({
-      url: http.adornUrl("/api/authentication/authenticate/captchaImage"),
+      url: http.adornUrl("/authentication/admin/captchaImage"),
       method: "get",
-    }).then((res: any) => {
-    if (res.code === 0) {
-      login.uuid = res.uuid;
-      state.captchaUrl = `data:image/jpeg;base64,${res.img}`;
+    }).then((response: IHttpResponse) => {
+    if (response.code === 200) {
+      return response.data;
     }
+  }).then((data: any) => {
+    login.uuid = data.uuid;
+    state.captchaUrl = `data:image/jpeg;base64,${data.img}`;
   });
 };
 
@@ -91,21 +94,21 @@ const onLogin = () => {
         url: http.adornUrl("/authentication/admin/login"),
         method: "post",
         data: login
-      }).then((res) => {
+      }).then((response: IHttpResponse) => {
           state.loading = false;
-          if (res.code === 0) {
-            setCache(CacheToken, res.data, true);
-            ElMessage.success("登录成功");
-            router.push('/manager')
-          } else {
-            ElMessage.error(res.msg);
-            onRefreshCode();
+          if (response.code === 200) {
+            return response.data;
           }
-        })
-        .catch(() => {
+          ElMessage.error(response.msg);
+          onRefreshCode();
+      }).then((data: any) => {
+        setCache(CacheToken, data?.token, false);
+        ElMessage.success(data?.message);
+        router.push('/manager')
+      }).catch(() => {
           state.loading = false;
           onRefreshCode();
-        });
+      });
     }
   });
 };

@@ -31,6 +31,7 @@ import { ref, reactive, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { useHttp } from '@shared/composables/useHttp'
+import { IHttpResponse } from '@/types/interface'
 
 const http = useHttp()
 const emit = defineEmits<{
@@ -72,13 +73,15 @@ const init = (id?: number) => {
       http.request({
         url: http.adornUrl(`/product/brands/info/${dataForm.brandId}`),
         method: 'get',
+      }).then((response: IHttpResponse) => {
+        if (response && response.code === 200) {
+          return response.data
+        }
       }).then((data: any) => {
-        if (data && data.code === 0) {
           dataForm.brandName = data.brands.brandName
           dataForm.logo = data.brands.logo
           dataForm.description = data.brands.description
           dataForm.createTime = data.brands.createTime
-        }
       })
     }
   })
@@ -98,20 +101,21 @@ const dataFormSubmit = () => {
           'description': dataForm.description,
           'createTime': dataForm.createTime
         })
-      }).then((data: any) => {
-        if (data && data.code === 0) {
-          ElMessage({
-            message: '操作成功',
-            type: 'success',
-            duration: 1500,
-            onClose: () => {
-              visible.value = false
-              emit('refreshDataList')
-            }
-          })
-        } else {
-          ElMessage.error(data.msg)
+      }).then((response: IHttpResponse) => {
+        if (response && response.code === 200) {
+          return response.data
         }
+        ElMessage.error(response.msg)
+      }).then((data: any) => {
+        ElMessage({
+          message: '操作成功',
+          type: 'success',
+          duration: 1500,
+          onClose: () => {
+            visible.value = false
+            emit('refreshDataList')
+          }
+        })
       })
     }
   })

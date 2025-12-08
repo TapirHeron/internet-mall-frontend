@@ -84,6 +84,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import AddOrUpdate from './brands-add-or-update.vue'
 import { isAuth } from '@shared/utils/auth'
 import { useHttp } from '@shared/composables/useHttp'
+import { IHttpResponse } from '@/types/interface'
 
 const http = useHttp()
 const dataForm = reactive({
@@ -110,14 +111,16 @@ const getDataList = () => {
       'limit': pageSize.value,
       'key': dataForm.key
     })
-  }).then((data: any) => {
-    if (data && data.code === 0) {
-      dataList.value = data.page.list
-      totalPage.value = data.page.totalCount
-    } else {
-      dataList.value = []
-      totalPage.value = 0
+  }).then((response: IHttpResponse) => {
+    if (response && response.code === 200) {
+      return response.data
     }
+    dataList.value = []
+    totalPage.value = 0
+  }).then((data: any) => {
+    dataList.value = data.page.list
+    totalPage.value = data.page.totalCount
+  }).finally(() => {
     dataListLoading.value = false
   })
 }
@@ -166,8 +169,8 @@ const deleteHandle = (id?: number) => {
       url: http.adornUrl('/product/brands/delete'),
       method: 'post',
       data: http.adornData(ids, false)
-    }).then((data: any) => {
-      if (data && data.code === 0) {
+    }).then((response: IHttpResponse) => {
+      if (response && response.code === 200) {
         ElMessage({
           message: '操作成功',
           type: 'success',
@@ -177,7 +180,7 @@ const deleteHandle = (id?: number) => {
           }
         })
       } else {
-        ElMessage.error(data.msg)
+        ElMessage.error(response.msg)
       }
     })
   })

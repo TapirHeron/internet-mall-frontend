@@ -79,6 +79,7 @@ import { ref, reactive, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { useHttp } from '@shared/composables/useHttp'
+import { IHttpResponse } from '@/types/interface'
 
 const http = useHttp()
 const emit = defineEmits<{
@@ -184,29 +185,32 @@ const init = (id?: number) => {
       http.request({
         url: http.adornUrl(`/order/orders/info/${dataForm.orderId}`),
         method: 'get',
-      }).then((data: any) => {
-        if (data && data.code === 0) {
-          dataForm.orderSn = data.orders.orderSn
-          dataForm.userId = data.orders.userId
-          dataForm.totalAmount = data.orders.totalAmount
-          dataForm.payAmount = data.orders.payAmount
-          dataForm.freightAmount = data.orders.freightAmount
-          dataForm.promotionAmount = data.orders.promotionAmount
-          dataForm.couponAmount = data.orders.couponAmount
-          dataForm.payType = data.orders.payType
-          dataForm.status = data.orders.status
-          dataForm.receiverName = data.orders.receiverName
-          dataForm.receiverPhone = data.orders.receiverPhone
-          dataForm.receiverProvince = data.orders.receiverProvince
-          dataForm.receiverCity = data.orders.receiverCity
-          dataForm.receiverRegion = data.orders.receiverRegion
-          dataForm.receiverDetailAddress = data.orders.receiverDetailAddress
-          dataForm.paymentTime = data.orders.paymentTime
-          dataForm.deliveryTime = data.orders.deliveryTime
-          dataForm.receiveTime = data.orders.receiveTime
-          dataForm.createTime = data.orders.createTime
-          dataForm.updateTime = data.orders.updateTime
+      }).then((response: IHttpResponse) => {
+        if (response && response.code === 200) {
+          return response.data
         }
+      }).then((data: any) => {
+        const orders = data.orders
+        dataForm.orderSn = orders.orderSn
+        dataForm.userId = orders.userId
+        dataForm.totalAmount = orders.totalAmount
+        dataForm.payAmount = orders.payAmount
+        dataForm.freightAmount = orders.freightAmount
+        dataForm.promotionAmount = orders.promotionAmount
+        dataForm.couponAmount = orders.couponAmount
+        dataForm.payType = orders.payType
+        dataForm.status = orders.status
+        dataForm.receiverName = orders.receiverName
+        dataForm.receiverPhone = orders.receiverPhone
+        dataForm.receiverProvince = orders.receiverProvince
+        dataForm.receiverCity = orders.receiverCity
+        dataForm.receiverRegion = orders.receiverRegion
+        dataForm.receiverDetailAddress = orders.receiverDetailAddress
+        dataForm.paymentTime = orders.paymentTime
+        dataForm.deliveryTime = orders.deliveryTime
+        dataForm.receiveTime = orders.receiveTime
+        dataForm.createTime = orders.createTime
+        dataForm.updateTime = orders.updateTime
       })
     }
   })
@@ -242,8 +246,8 @@ const dataFormSubmit = () => {
           'createTime': dataForm.createTime,
           'updateTime': dataForm.updateTime
         })
-      }).then((data: any) => {
-        if (data && data.code === 0) {
+      }).then((response: IHttpResponse) => {
+        if (response && response.code === 200) {
           ElMessage({
             message: '操作成功',
             type: 'success',
@@ -254,7 +258,7 @@ const dataFormSubmit = () => {
             }
           })
         } else {
-          ElMessage.error(data.msg)
+          ElMessage.error(response.msg)
         }
       })
     }

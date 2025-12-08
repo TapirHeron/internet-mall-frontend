@@ -64,6 +64,7 @@ import { ref, reactive, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { useHttp } from '@shared/composables/useHttp'
+import { IHttpResponse } from '@/types/interface'
 
 const http = useHttp()
 const emit = defineEmits<{
@@ -149,24 +150,27 @@ const init = (id?: number) => {
       http.request({
         url: http.adornUrl(`/product/products/info/${dataForm.productId}`),
         method: 'get',
-      }).then((data: any) => {
-        if (data && data.code === 0) {
-          dataForm.productName = data.products.productName
-          dataForm.subTitle = data.products.subTitle
-          dataForm.categoryId = data.products.categoryId
-          dataForm.brandId = data.products.brandId
-          dataForm.price = data.products.price
-          dataForm.originalPrice = data.products.originalPrice
-          dataForm.stock = data.products.stock
-          dataForm.mainImage = data.products.mainImage
-          dataForm.imagesJson = data.products.imagesJson
-          dataForm.detailHtml = data.products.detailHtml
-          dataForm.saleCount = data.products.saleCount
-          dataForm.isPublished = data.products.isPublished
-          dataForm.auditStatus = data.products.auditStatus
-          dataForm.createTime = data.products.createTime
-          dataForm.updateTime = data.products.updateTime
+      }).then((response: IHttpResponse) => {
+        if (response && response.code === 200) {
+          return response.data
         }
+      }).then((data: any) => {
+        const products = data?.products
+        dataForm.productName = products.productName
+        dataForm.subTitle = products.subTitle
+        dataForm.categoryId = products.categoryId
+        dataForm.brandId = products.brandId
+        dataForm.price = products.price
+        dataForm.originalPrice = products.originalPrice
+        dataForm.stock = products.stock
+        dataForm.mainImage = products.mainImage
+        dataForm.imagesJson = products.imagesJson
+        dataForm.detailHtml = products.detailHtml
+        dataForm.saleCount = products.saleCount
+        dataForm.isPublished = products.isPublished
+        dataForm.auditStatus = products.auditStatus
+        dataForm.createTime = products.createTime
+        dataForm.updateTime = products.updateTime
       })
     }
   })
@@ -197,8 +201,8 @@ const dataFormSubmit = () => {
           'createTime': dataForm.createTime,
           'updateTime': dataForm.updateTime
         })
-      }).then((data: any) => {
-        if (data && data.code === 0) {
+      }).then((response: IHttpResponse) => {
+        if (response && response.code === 200) {
           ElMessage({
             message: '操作成功',
             type: 'success',
@@ -209,7 +213,7 @@ const dataFormSubmit = () => {
             }
           })
         } else {
-          ElMessage.error(data.msg)
+          ElMessage.error(response.msg)
         }
       })
     }

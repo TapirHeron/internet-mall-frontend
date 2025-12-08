@@ -34,6 +34,7 @@ import { ref, reactive, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { useHttp } from '@shared/composables/useHttp'
+import { IHttpResponse } from '@/types/interface'
 
 const http = useHttp()
 const emit = defineEmits<{
@@ -79,14 +80,17 @@ const init = (id?: number) => {
       http.request({
         url: http.adornUrl(`/secondkill/session/info/${dataForm.sessionId}`),
         method: 'get',
-      }).then((data: any) => {
-        if (data && data.code === 0) {
-          dataForm.sessionName = data.session.sessionName
-          dataForm.startTime = data.session.startTime
-          dataForm.endTime = data.session.endTime
-          dataForm.status = data.session.status
-          dataForm.createTime = data.session.createTime
+      }).then((response: IHttpResponse) => {
+        if (response && response.code === 200) {
+          return response.data
         }
+      }).then((data: any) => {
+        const session = data?.session
+        dataForm.sessionName = session.sessionName
+        dataForm.startTime = session.startTime
+        dataForm.endTime = session.endTime
+        dataForm.status = session.status
+        dataForm.createTime = session.createTime
       })
     }
   })
@@ -107,8 +111,8 @@ const dataFormSubmit = () => {
           'status': dataForm.status,
           'createTime': dataForm.createTime
         })
-      }).then((data: any) => {
-        if (data && data.code === 0) {
+      }).then((response: IHttpResponse) => {
+        if (response && response.code === 200) {
           ElMessage({
             message: '操作成功',
             type: 'success',
@@ -119,7 +123,7 @@ const dataFormSubmit = () => {
             }
           })
         } else {
-          ElMessage.error(data.msg)
+          ElMessage.error(response.msg)
         }
       })
     }

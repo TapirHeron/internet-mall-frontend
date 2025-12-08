@@ -46,6 +46,7 @@ import { ref, reactive, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { useHttp } from '@shared/composables/useHttp'
+import { IHttpResponse } from '@/types/interface'
 
 const http = useHttp()
 const emit = defineEmits<{
@@ -107,18 +108,21 @@ const init = (id?: number) => {
       http.request({
         url: http.adornUrl(`/secondkill/sku/info/${dataForm.seckillId}`),
         method: 'get',
-      }).then((data: any) => {
-        if (data && data.code === 0) {
-          dataForm.sessionId = data.sku.sessionId
-          dataForm.productId = data.sku.productId
-          dataForm.seckillPrice = data.sku.seckillPrice
-          dataForm.seckillCount = data.sku.seckillCount
-          dataForm.seckillLimit = data.sku.seckillLimit
-          dataForm.seckillStock = data.sku.seckillStock
-          dataForm.seckillSort = data.sku.seckillSort
-          dataForm.startTime = data.sku.startTime
-          dataForm.endTime = data.sku.endTime
+      }).then((response: IHttpResponse) => {
+        if (response && response.code === 200) {
+          return response.data
         }
+      }).then((data: any) => {
+        const sku = data?.sku
+        dataForm.sessionId = sku.sessionId
+        dataForm.productId = sku.productId
+        dataForm.seckillPrice = sku.seckillPrice
+        dataForm.seckillCount = sku.seckillCount
+        dataForm.seckillLimit = sku.seckillLimit
+        dataForm.seckillStock = sku.seckillStock
+        dataForm.seckillSort = sku.seckillSort
+        dataForm.startTime = sku.startTime
+        dataForm.endTime = sku.endTime
       })
     }
   })
@@ -143,8 +147,8 @@ const dataFormSubmit = () => {
           'startTime': dataForm.startTime,
           'endTime': dataForm.endTime
         })
-      }).then((data: any) => {
-        if (data && data.code === 0) {
+      }).then((response: IHttpResponse) => {
+        if (response && response.code === 200) {
           ElMessage({
             message: '操作成功',
             type: 'success',
@@ -155,7 +159,7 @@ const dataFormSubmit = () => {
             }
           })
         } else {
-          ElMessage.error(data.msg)
+          ElMessage.error(response.msg)
         }
       })
     }

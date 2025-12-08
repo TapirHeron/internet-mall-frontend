@@ -123,9 +123,10 @@
 import { ref, reactive, onActivated } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import AddOrUpdate from './cart-add-or-update.vue'
-import { isAuth } from '@shared/utils/auth'
+import { isAuth } from '@/shared/utils/auth'
 
-import { useHttp } from '@shared/composables/useHttp'
+import { useHttp } from '@/shared/composables/useHttp'
+import { IHttpResponse } from '@/types/interface'
 
 const http = useHttp()
 
@@ -147,21 +148,18 @@ const getDataList = () => {
   dataListLoading.value = true
   http.request({
     url: http.adornUrl('/cart/cart/list'),
-    method: 'get',
-    params: http.adornParams({
-      'page': pageIndex.value,
-      'limit': pageSize.value,
-      'key': dataForm.key
-    })
-  }).then((data: any) => {
-    if (data && data.code === 0) {
-      dataList.value = data.page.list
-      totalPage.value = data.page.totalCount
-    } else {
-      dataList.value = []
-      totalPage.value = 0
+    method: 'get'
+  }).then((response: IHttpResponse) => {
+    if (response && response.code === 200) {
+      return response.data
     }
-    dataListLoading.value = false
+    dataList.value = []
+    totalPage.value = 0
+  }).then((data: any) => {
+    dataList.value = data.page.list
+    totalPage.value = data.page.totalCount
+  }).finally(() => {
+      dataListLoading.value = false
   })
 }
 
@@ -209,19 +207,20 @@ const deleteHandle = (id?: number) => {
       url: http.adornUrl('/cart/cart/delete'),
       method: 'post',
       data: http.adornData(ids, false)
-    }).then((data: any) => {
-      if (data && data.code === 0) {
-        ElMessage({
-          message: '操作成功',
-          type: 'success',
-          duration: 1500,
-          onClose: () => {
-            getDataList()
-          }
-        })
-      } else {
-        ElMessage.error(data.msg)
+    }).then((response: IHttpResponse) => {
+      if (response && response.code === 200) {
+        return response.data
       }
+      ElMessage.error(response.msg)
+    }).then((data: any) => {
+      ElMessage({
+        message: '操作成功',
+        type: 'success',
+        duration: 1500,
+        onClose: () => {
+          getDataList()
+        }
+      })
     })
   })
 }

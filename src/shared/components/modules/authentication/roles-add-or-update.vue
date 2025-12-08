@@ -25,6 +25,7 @@ import { ref, reactive, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { useHttp } from '@shared/composables/useHttp'
+import { IHttpResponse } from '@/types/interface'
 
 const http = useHttp()
 
@@ -59,11 +60,14 @@ const init = (id?: number) => {
       http.request({
         url: http.adornUrl(`/authentication/roles/info/${dataForm.roleId}`),
         method: 'get',
-      }).then((data: any) => {
-        if (data && data.code === 0) {
-          dataForm.roleName = data.roles.roleName
-          dataForm.description = data.roles.description
+      }).then((response: IHttpResponse) => {
+        if (response && response.code === 200) {
+          return response.data
         }
+        ElMessage.error(response.msg)
+      }).then((data: any) => {
+        dataForm.roleName = data.roles.roleName
+        dataForm.description = data.roles.description
       })
     }
   })
@@ -81,20 +85,22 @@ const dataFormSubmit = () => {
           'roleName': dataForm.roleName,
           'description': dataForm.description
         })
-      }).then((data: any) => {
-        if (data && data.code === 0) {
-          ElMessage({
-            message: '操作成功',
-            type: 'success',
-            duration: 1500,
-            onClose: () => {
-              visible.value = false
-              emit('refreshDataList')
-            }
-          })
-        } else {
-          ElMessage.error(data.msg)
+      }).then((response: IHttpResponse) => {
+        if (response && response.code === 200) {
+          return response.data
         }
+        ElMessage.error(response.msg)
+      }).then((data: any) => {
+        ElMessage({
+          message: '操作成功',
+          type: 'success',
+          duration: 1500,
+          onClose: () => {
+            visible.value = false
+            emit('refreshDataList')
+          }
+        })
+
       })
     }
   })

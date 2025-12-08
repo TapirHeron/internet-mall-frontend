@@ -2,6 +2,8 @@ import axios from 'axios'
 import app from '@/constants/app'
 import router from '@/router/router'
 import { ElMessage } from 'element-plus'
+import { getCache } from '@shared/utils/cache'
+import { CacheToken } from '@/constants/cacheKey'
 
 declare module 'axios' {
   interface AxiosInstance {
@@ -18,7 +20,7 @@ const httpService = axios.create({
 
 httpService.interceptors.request.use(
   config => {
-    const token = localStorage.getItem('token')
+    const token = getCache(CacheToken)
     if (token) {
       config.headers.Authorization = `Bearer ${token}`
     }
@@ -52,7 +54,7 @@ httpService.interceptors.response.use(
           // 处理服务器内部错误
           break
         default:
-          ElMessage.error(error.response.data.message)
+          ElMessage.error(error.response.data?.msg)
           console.error('请求错误:', error)
       }
     } else {

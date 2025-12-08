@@ -34,6 +34,7 @@ import { ref, reactive, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { useHttp } from '@shared/composables/useHttp'
+import { IHttpResponse } from '@/types/interface'
 
 const http = useHttp()
 const emit = defineEmits<{
@@ -79,14 +80,17 @@ const init = (id?: number) => {
       http.request({
         url: http.adornUrl(`/product/productcategory/info/${dataForm.categoryId}`),
         method: 'get',
-      }).then((data: any) => {
-        if (data && data.code === 0) {
-          dataForm.categoryName = data.productCategory.categoryName
-          dataForm.parentId = data.productCategory.parentId
-          dataForm.level = data.productCategory.level
-          dataForm.sortOrder = data.productCategory.sortOrder
-          dataForm.createTime = data.productCategory.createTime
+      }).then((response: IHttpResponse) => {
+        if (response && response.code === 200) {
+          return response.data
         }
+      }).then((data: any) => {
+        const productCategory = data?.productCategory
+        dataForm.categoryName = productCategory.categoryName
+        dataForm.parentId = productCategory.parentId
+        dataForm.level = productCategory.level
+        dataForm.sortOrder = productCategory.sortOrder
+        dataForm.createTime = productCategory.createTime
       })
     }
   })
@@ -107,8 +111,8 @@ const dataFormSubmit = () => {
           'sortOrder': dataForm.sortOrder,
           'createTime': dataForm.createTime
         })
-      }).then((data: any) => {
-        if (data && data.code === 0) {
+      }).then((response: IHttpResponse) => {
+        if (response && response.code === 200) {
           ElMessage({
             message: '操作成功',
             type: 'success',
@@ -118,14 +122,12 @@ const dataFormSubmit = () => {
               emit('refreshDataList')
             }
           })
-        } else {
-          ElMessage.error(data.msg)
         }
+        ElMessage.error(response.msg)
       })
     }
   })
 }
-
 defineExpose({
   init
 })

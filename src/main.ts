@@ -21,4 +21,3 @@ app.use(createPinia())
   .use(router)
   .use(ElementPlus, { size: "default", locale: locale })
   .mount("#app");
-app.use(ElementPlus)

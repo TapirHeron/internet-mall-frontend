@@ -17,6 +17,7 @@ const cacheAdapter = (isSessionStorage?: boolean) => {
  * 取缓存值
  * @param {*} key
  * @param {*} options
+ * @param defaultValue
  */
 export const getCache = (key: string, options?: ICacheOptions, defaultValue?: unknown): any => {
   key = fix + key;
@@ -43,6 +44,7 @@ export const getCache = (key: string, options?: ICacheOptions, defaultValue?: un
  * 设置缓存值
  * @param {*} key
  * @param {*} value
+ * @param isSessionStorage
  */
 export const setCache = (
   key: string,

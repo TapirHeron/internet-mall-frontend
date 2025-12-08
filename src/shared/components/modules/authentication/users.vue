@@ -196,6 +196,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Refresh, Plus, Delete, Edit } from '@element-plus/icons-vue'
 import AddOrUpdate from './users-add-or-update.vue'
 import { useHttp } from '@shared/composables/useHttp'
+import { IHttpResponse } from '@/types/interface'
 
 const http = useHttp()
 
@@ -223,23 +224,22 @@ const getDataList = () => {
       'limit': pageSize.value,
       'key': dataForm.key
     })
-  }).then((data: any) => {
-    if (data && data.code === 0) {
-      dataList.value = data.page.list || []
-      totalPage.value = data.page.totalCount || 0
-    } else {
-      dataList.value = []
-      totalPage.value = 0
-      if (data?.msg) {
-        ElMessage.error(data.msg)
-      }
+  }).then((response: IHttpResponse) => {
+    if (response && response.code === 200) {
+      return response.data
     }
-    dataListLoading.value = false
+    dataList.value = []
+    totalPage.value = 0
+    ElMessage.error(response.msg)
+  }).then((data: any) => {
+    dataList.value = data.page.list || []
+    totalPage.value = data.page.totalCount || 0
   }).catch((error: any) => {
     console.error('获取数据失败:', error)
     ElMessage.error('获取数据失败，请检查网络连接或后端服务')
     dataList.value = []
     totalPage.value = 0
+  }).finally(() => {
     dataListLoading.value = false
   })
 }
@@ -302,8 +302,8 @@ const deleteHandle = (id?: number) => {
       url: http.adornUrl('/authentication/users/delete'),
       method: 'post',
       data: http.adornData(ids, false)
-    }).then((data: any) => {
-      if (data && data.code === 0) {
+    }).then((response: any) => {
+      if (response && response.code === 200) {
         ElMessage({
           message: '删除成功',
           type: 'success',
@@ -313,7 +313,7 @@ const deleteHandle = (id?: number) => {
           }
         })
       } else {
-        ElMessage.error(data?.msg || '删除失败')
+        ElMessage.error(response?.msg || '删除失败')
       }
     }).catch((error: any) => {
       console.error('删除失败:', error)

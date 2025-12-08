@@ -48,7 +48,7 @@ const routes: Array<RouteRecordRaw> = [
       {
         path: "",
         name: "ManagerHome",
-        component: () => import("@manager/views/Home.vue"),
+        component: () => import("@/apps/manager/views/Home.vue"),
         meta: { title: "管理端首页" }
       },
       // Authentication 模块

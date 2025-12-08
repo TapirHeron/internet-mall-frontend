@@ -114,7 +114,8 @@
 import { ref, reactive, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
-import { useHttp } from '@shared/composables/useHttp'
+import { useHttp } from '@/shared/composables/useHttp'
+import { IHttpResponse } from '@/types/interface'
 
 const http = useHttp()
 
@@ -203,21 +204,22 @@ const loadUserInfo = () => {
   http.request({
     url: http.adornUrl(`/authentication/users/info/${dataForm.userId}`),
     method: 'get',
-  }).then((data: any) => {
-    if (data && data.code === 0 && data.users) {
-      const user = data.users
-      dataForm.username = user.username || ''
-      dataForm.email = user.email || ''
-      dataForm.mobilePhone = user.mobilePhone || ''
-      dataForm.nickname = user.nickname || ''
-      dataForm.avatarUrl = user.avatarUrl || ''
-      dataForm.status = String(user.status || '1')
-      dataForm.lastLoginTime = user.lastLoginTime || ''
-      dataForm.createTime = user.createTime || ''
-      dataForm.updateTime = user.updateTime || ''
-    } else {
-      ElMessage.error(data?.msg || '获取用户信息失败')
+  }).then((response: IHttpResponse) => {
+    if (response && response.code === 200) {
+      return response.data
     }
+    ElMessage.error(response?.msg || '获取用户信息失败')
+  }).then((data: any) => {
+    const user = data?.users
+    dataForm.username = user.username || ''
+    dataForm.email = user.email || ''
+    dataForm.mobilePhone = user.mobilePhone || ''
+    dataForm.nickname = user.nickname || ''
+    dataForm.avatarUrl = user.avatarUrl || ''
+    dataForm.status = String(user.status || '1')
+    dataForm.lastLoginTime = user.lastLoginTime || ''
+    dataForm.createTime = user.createTime || ''
+    dataForm.updateTime = user.updateTime || ''
   }).catch((error: any) => {
     console.error('获取用户信息失败:', error)
     ElMessage.error('获取用户信息失败，请稍后重试')
@@ -253,9 +255,9 @@ const dataFormSubmit = () => {
         url: http.adornUrl(`/authentication/users/${!dataForm.userId ? 'save' : 'update'}`),
         method: 'post',
         data: http.adornData(submitData)
-      }).then((data: any) => {
+      }).then((response: any) => {
         submitLoading.value = false
-        if (data && data.code === 0) {
+        if (response && response.code === 200) {
           ElMessage({
             message: dataForm.userId ? '修改成功' : '新增成功',
             type: 'success',
@@ -265,9 +267,8 @@ const dataFormSubmit = () => {
               emit('refreshDataList')
             }
           })
-        } else {
-          ElMessage.error(data?.msg || '操作失败')
         }
+        ElMessage.error(response?.msg || '操作失败')
       }).catch((error: any) => {
         submitLoading.value = false
         console.error('提交失败:', error)

@@ -25,6 +25,7 @@ import { ref, reactive, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { useHttp } from '@shared/composables/useHttp'
+import { IHttpResponse } from '@/types/interface'
 
 const http = useHttp()
 
@@ -59,11 +60,13 @@ const init = (id?: number) => {
       http.request({
         url: http.adornUrl(`/authentication/userroles/info/${dataForm.id}`),
         method: 'get',
-      }).then((data: any) => {
-        if (data && data.code === 0) {
-          dataForm.userId = data.userRoles.userId
-          dataForm.roleId = data.userRoles.roleId
+      }).then((response: IHttpResponse) => {
+        if (response && response.code === 200) {
+          return response.data
         }
+      }).then((data: any) => {
+        dataForm.userId = data.userRoles.userId
+        dataForm.roleId = data.userRoles.roleId
       })
     }
   })
@@ -81,8 +84,8 @@ const dataFormSubmit = () => {
           'userId': dataForm.userId,
           'roleId': dataForm.roleId
         })
-      }).then((data: any) => {
-        if (data && data.code === 0) {
+      }).then((response: any) => {
+        if (response && response.code === 200) {
           ElMessage({
             message: '操作成功',
             type: 'success',
@@ -93,7 +96,7 @@ const dataFormSubmit = () => {
             }
           })
         } else {
-          ElMessage.error(data.msg)
+          ElMessage.error(response.msg)
         }
       })
     }

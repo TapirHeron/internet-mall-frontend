@@ -46,6 +46,8 @@ import { ref, reactive, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import httpService  from '@shared/config/http'
+import { IHttpResponse } from '@/types/interface'
+import { AxiosResponse } from 'axios'
 
 const http = httpService
 
@@ -108,18 +110,20 @@ const init = (id?: number) => {
       http.request({
         url: http.adornUrl(`/cart/cart/info/${dataForm.cartId}`),
         method: 'get',
-      }).then((data: any) => {
-        if (data && data.code === 0) {
-          dataForm.userId = data.cart.userId
-          dataForm.productId = data.cart.productId
-          dataForm.productName = data.cart.productName
-          dataForm.productImage = data.cart.productImage
-          dataForm.productPrice = data.cart.productPrice
-          dataForm.quantity = data.cart.quantity
-          dataForm.isChecked = data.cart.isChecked
-          dataForm.createTime = data.cart.createTime
-          dataForm.updateTime = data.cart.updateTime
+      }).then((response: IHttpResponse) => {
+        if (response && response.code === 200) {
+          return response.data
         }
+      }).then((data: any) => {
+        dataForm.userId = data.cart.userId
+        dataForm.productId = data.cart.productId
+        dataForm.productName = data.cart.productName
+        dataForm.productImage = data.cart.productImage
+        dataForm.productPrice = data.cart.productPrice
+        dataForm.quantity = data.cart.quantity
+        dataForm.isChecked = data.cart.isChecked
+        dataForm.createTime = data.cart.createTime
+        dataForm.updateTime = data.cart.updateTime
       })
     }
   })
@@ -144,8 +148,13 @@ const dataFormSubmit = () => {
           'createTime': dataForm.createTime,
           'updateTime': dataForm.updateTime
         })
+      }).then((response: any) => {
+        if (response && response.code === 200) {
+          return response.data
+        }
+        ElMessage.error(response.data.msg)
       }).then((data: any) => {
-        if (data && data.code === 0) {
+        if (data) {
           ElMessage({
             message: '操作成功',
             type: 'success',
@@ -155,8 +164,6 @@ const dataFormSubmit = () => {
               emit('refreshDataList')
             }
           })
-        } else {
-          ElMessage.error(data.msg)
         }
       })
     }
