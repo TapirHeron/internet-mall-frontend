@@ -1,4 +1,4 @@
-import Layout from "@shared/components/views/layout.vue";
+import Layout from "@shared/components/views/Layout.vue";
 import { RouteRecordRaw } from "vue-router";
 
 /**
@@ -25,7 +25,7 @@ const routes: Array<RouteRecordRaw> = [
   },
   {
     path: "/user",
-    component: () => import("@shared/components/views/layout.vue"),
+    component: () => import("@shared/components/views/Layout.vue"),
     meta: { title: "用户端", isNavigationMenu: false },
     children: [
       {
@@ -42,7 +42,7 @@ const routes: Array<RouteRecordRaw> = [
   },
   {
     path: "/manager",
-    component: () => import("@/apps/manager/views/Home.vue"),
+    component: () => import("@shared/components/views/NavLayout.vue"),
     meta: { title: "管理端", isNavigationMenu: false },
     children: [
       {

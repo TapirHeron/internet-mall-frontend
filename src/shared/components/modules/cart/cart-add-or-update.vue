@@ -45,11 +45,11 @@
 import { ref, reactive, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
-import httpService  from '@shared/config/http'
 import { IHttpResponse } from '@/types/interface'
-import { AxiosResponse } from 'axios'
+import { useHttp } from '@/shared/composables/useHttp'
 
-const http = httpService
+
+const http = useHttp()
 
 const emit = defineEmits<{
   refreshDataList: []
@@ -124,6 +124,8 @@ const init = (id?: number) => {
         dataForm.isChecked = data.cart.isChecked
         dataForm.createTime = data.cart.createTime
         dataForm.updateTime = data.cart.updateTime
+      }).catch((error) => {
+        ElMessage.error(error.msg)
       })
     }
   })

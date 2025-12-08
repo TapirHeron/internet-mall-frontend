@@ -7,6 +7,7 @@
 
       <div class="rr-login-right">
         <div class="rr-login-right-main">
+          <el-button type="primary" @click="handleReturnMain">返回主界面</el-button>
           <h4 class="rr-login-right-main-title">登录</h4>
           <el-form ref="formRef" label-width="80px" :status-icon="true" :model="login" :rules="rules" @keyup.enter="onLogin">
             <el-form-item label-width="0" prop="username">
@@ -29,7 +30,6 @@
       </div>
     </div>
     <div class="login-footer">
-      <p><a href="https://www.renren.io/enterprise" target="_blank">企业版</a> | <a href="https://www.renren.io/cloud" target="_blank">微服务版</a></p>
       <p>91商城 {{ state.year }}</p>
     </div>
   </div>
@@ -67,7 +67,9 @@ const rules = ref({
   password: [{ required: true, message: "必填项不能为空", trigger: "blur" }],
   captcha: [{ required: true, message: "必填项不能为空", trigger: "blur" }]
 });
-
+const handleReturnMain = () => {
+  router.push('/')
+};
 const getCaptchaUrl = () => {
   http.request({
       url: http.adornUrl("/authentication/admin/captchaImage"),
@@ -87,30 +89,31 @@ const onRefreshCode = () => {
 };
 
 const onLogin = () => {
-  formRef.value.validate((valid: boolean) => {
-    if (valid) {
-      state.loading = true;
-      http.request({
-        url: http.adornUrl("/authentication/admin/login"),
-        method: "post",
-        data: login
-      }).then((response: IHttpResponse) => {
-          state.loading = false;
-          if (response.code === 200) {
-            return response.data;
-          }
-          ElMessage.error(response.msg);
-          onRefreshCode();
-      }).then((data: any) => {
-        setCache(CacheToken, data?.token, false);
-        ElMessage.success(data?.message);
-        router.push('/manager')
-      }).catch(() => {
-          state.loading = false;
-          onRefreshCode();
-      });
-    }
-  });
+  // formRef.value.validate((valid: boolean) => {
+  //   if (valid) {
+  //     state.loading = true;
+  //     http.request({
+  //       url: http.adornUrl("/authentication/admin/login"),
+  //       method: "post",
+  //       data: login
+  //     }).then((response: IHttpResponse) => {
+  //         state.loading = false;
+  //         if (response.code === 200) {
+  //           return response.data;
+  //         }
+  //         ElMessage.error(response.msg);
+  //         onRefreshCode();
+  //     }).then((data: any) => {
+  //       setCache(CacheToken, data?.token, false);
+  //       ElMessage.success(data?.message);
+  //       router.push('/manager')
+  //     }).catch(() => {
+  //         state.loading = false;
+  //         onRefreshCode();
+  //     });
+  //   }
+  // });
+  router.push('/manager')
 };
 </script>
 
