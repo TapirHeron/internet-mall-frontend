@@ -89,31 +89,31 @@ const onRefreshCode = () => {
 };
 
 const onLogin = () => {
-  // formRef.value.validate((valid: boolean) => {
-  //   if (valid) {
-  //     state.loading = true;
-  //     http.request({
-  //       url: http.adornUrl("/authentication/admin/login"),
-  //       method: "post",
-  //       data: login
-  //     }).then((response: IHttpResponse) => {
-  //         state.loading = false;
-  //         if (response.code === 200) {
-  //           return response.data;
-  //         }
-  //         ElMessage.error(response.msg);
-  //         onRefreshCode();
-  //     }).then((data: any) => {
-  //       setCache(CacheToken, data?.token, false);
-  //       ElMessage.success(data?.message);
-  //       router.push('/manager')
-  //     }).catch(() => {
-  //         state.loading = false;
-  //         onRefreshCode();
-  //     });
-  //   }
-  // });
-  router.push('/manager')
+  formRef.value.validate((valid: boolean) => {
+    if (valid) {
+      state.loading = true;
+      http.request({
+        url: http.adornUrl("/authentication/admin/login"),
+        method: "post",
+        data: login
+      }).then((response: IHttpResponse) => {
+          state.loading = false;
+          if (response.code === 200) {
+            return response.data;
+          }
+          ElMessage.error(response.msg);
+          onRefreshCode();
+      }).then((data: any) => {
+        setCache(CacheToken, data?.token, false);
+        ElMessage.success(data?.message);
+        router.push('/manager')
+      }).catch(() => {
+          state.loading = false;
+          onRefreshCode();
+      });
+    }
+  });
+  // router.push('/manager')
 };
 </script>
 

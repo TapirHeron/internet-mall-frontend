@@ -1,74 +1,150 @@
 <template>
   <el-dialog
-    :title="!dataForm.orderId ? '新增' : '修改'"
+    :title="!dataForm.orderId ? '新增订单' : '编辑订单'"
     :close-on-click-modal="false"
-    v-model="visible">
-    <el-form :model="dataForm" :rules="dataRule" ref="dataFormRef" @keyup.enter="dataFormSubmit()" label-width="80px">
-    <el-form-item label="订单编号" prop="orderSn">
-      <el-input v-model="dataForm.orderSn" placeholder="订单编号"></el-input>
-    </el-form-item>
-    <el-form-item label="用户ID" prop="userId">
-      <el-input v-model="dataForm.userId" placeholder="用户ID"></el-input>
-    </el-form-item>
-    <el-form-item label="订单总金额" prop="totalAmount">
-      <el-input v-model="dataForm.totalAmount" placeholder="订单总金额"></el-input>
-    </el-form-item>
-    <el-form-item label="支付金额" prop="payAmount">
-      <el-input v-model="dataForm.payAmount" placeholder="支付金额"></el-input>
-    </el-form-item>
-    <el-form-item label="运费" prop="freightAmount">
-      <el-input v-model="dataForm.freightAmount" placeholder="运费"></el-input>
-    </el-form-item>
-    <el-form-item label="促销优惠" prop="promotionAmount">
-      <el-input v-model="dataForm.promotionAmount" placeholder="促销优惠"></el-input>
-    </el-form-item>
-    <el-form-item label="优惠券优惠" prop="couponAmount">
-      <el-input v-model="dataForm.couponAmount" placeholder="优惠券优惠"></el-input>
-    </el-form-item>
-    <el-form-item label="支付方式" prop="payType">
-      <el-input v-model="dataForm.payType" placeholder="支付方式"></el-input>
-    </el-form-item>
-    <el-form-item label="订单状态" prop="status">
-      <el-input v-model="dataForm.status" placeholder="订单状态"></el-input>
-    </el-form-item>
-    <el-form-item label="收货人" prop="receiverName">
-      <el-input v-model="dataForm.receiverName" placeholder="收货人"></el-input>
-    </el-form-item>
-    <el-form-item label="收货电话" prop="receiverPhone">
-      <el-input v-model="dataForm.receiverPhone" placeholder="收货电话"></el-input>
-    </el-form-item>
-    <el-form-item label="省" prop="receiverProvince">
-      <el-input v-model="dataForm.receiverProvince" placeholder="省"></el-input>
-    </el-form-item>
-    <el-form-item label="市" prop="receiverCity">
-      <el-input v-model="dataForm.receiverCity" placeholder="市"></el-input>
-    </el-form-item>
-    <el-form-item label="区" prop="receiverRegion">
-      <el-input v-model="dataForm.receiverRegion" placeholder="区"></el-input>
-    </el-form-item>
-    <el-form-item label="详细地址" prop="receiverDetailAddress">
-      <el-input v-model="dataForm.receiverDetailAddress" placeholder="详细地址"></el-input>
-    </el-form-item>
-    <el-form-item label="支付时间" prop="paymentTime">
-      <el-input v-model="dataForm.paymentTime" placeholder="支付时间"></el-input>
-    </el-form-item>
-    <el-form-item label="发货时间" prop="deliveryTime">
-      <el-input v-model="dataForm.deliveryTime" placeholder="发货时间"></el-input>
-    </el-form-item>
-    <el-form-item label="确认收货时间" prop="receiveTime">
-      <el-input v-model="dataForm.receiveTime" placeholder="确认收货时间"></el-input>
-    </el-form-item>
-    <el-form-item label="" prop="createTime">
-      <el-input v-model="dataForm.createTime" placeholder=""></el-input>
-    </el-form-item>
-    <el-form-item label="" prop="updateTime">
-      <el-input v-model="dataForm.updateTime" placeholder=""></el-input>
-    </el-form-item>
+    v-model="visible"
+    width="600px"
+    @close="handleClose">
+    <el-form
+      :model="dataForm"
+      :rules="dataRule"
+      ref="dataFormRef"
+      label-width="120px"
+      label-position="right">
+
+      <el-form-item label="订单号" prop="orderSn">
+        <el-input
+          v-model="dataForm.orderSn"
+          placeholder="请输入订单号"
+          clearable>
+        </el-input>
+      </el-form-item>
+
+      <el-form-item label="用户ID" prop="userId">
+        <el-input
+          v-model="dataForm.userId"
+          placeholder="请输入用户ID"
+          clearable>
+        </el-input>
+      </el-form-item>
+
+      <el-form-item label="总金额" prop="totalAmount">
+        <el-input
+          v-model="dataForm.totalAmount"
+          placeholder="请输入总金额"
+          clearable>
+        </el-input>
+      </el-form-item>
+
+      <el-form-item label="支付金额" prop="payAmount">
+        <el-input
+          v-model="dataForm.payAmount"
+          placeholder="请输入支付金额"
+          clearable>
+        </el-input>
+      </el-form-item>
+
+      <el-form-item label="运费金额" prop="freightAmount">
+        <el-input
+          v-model="dataForm.freightAmount"
+          placeholder="请输入运费金额"
+          clearable>
+        </el-input>
+      </el-form-item>
+
+      <el-form-item label="促销金额" prop="promotionAmount">
+        <el-input
+          v-model="dataForm.promotionAmount"
+          placeholder="请输入促销金额"
+          clearable>
+        </el-input>
+      </el-form-item>
+
+      <el-form-item label="优惠券金额" prop="couponAmount">
+        <el-input
+          v-model="dataForm.couponAmount"
+          placeholder="请输入优惠券金额"
+          clearable>
+        </el-input>
+      </el-form-item>
+
+      <el-form-item label="支付方式" prop="payType">
+        <el-select v-model="dataForm.payType" placeholder="请选择支付方式" clearable>
+          <el-option label="在线支付" value="1"></el-option>
+          <el-option label="货到付款" value="2"></el-option>
+        </el-select>
+      </el-form-item>
+
+      <el-form-item label="订单状态" prop="status">
+        <el-select v-model="dataForm.status" placeholder="请选择订单状态" clearable>
+          <el-option label="待付款" value="1"></el-option>
+          <el-option label="已付款" value="2"></el-option>
+          <el-option label="已发货" value="3"></el-option>
+          <el-option label="已完成" value="4"></el-option>
+          <el-option label="已关闭" value="5"></el-option>
+        </el-select>
+      </el-form-item>
+
+      <el-form-item label="收货人姓名" prop="receiverName">
+        <el-input
+          v-model="dataForm.receiverName"
+          placeholder="请输入收货人姓名"
+          clearable>
+        </el-input>
+      </el-form-item>
+
+      <el-form-item label="收货人电话" prop="receiverPhone">
+        <el-input
+          v-model="dataForm.receiverPhone"
+          placeholder="请输入收货人电话"
+          clearable>
+        </el-input>
+      </el-form-item>
+
+      <el-form-item label="收货省份" prop="receiverProvince">
+        <el-input
+          v-model="dataForm.receiverProvince"
+          placeholder="请输入收货省份"
+          clearable>
+        </el-input>
+      </el-form-item>
+
+      <el-form-item label="收货城市" prop="receiverCity">
+        <el-input
+          v-model="dataForm.receiverCity"
+          placeholder="请输入收货城市"
+          clearable>
+        </el-input>
+      </el-form-item>
+
+      <el-form-item label="收货区域" prop="receiverRegion">
+        <el-input
+          v-model="dataForm.receiverRegion"
+          placeholder="请输入收货区域"
+          clearable>
+        </el-input>
+      </el-form-item>
+
+      <el-form-item label="详细地址" prop="receiverDetailAddress">
+        <el-input
+          v-model="dataForm.receiverDetailAddress"
+          type="textarea"
+          placeholder="请输入详细地址"
+          clearable>
+        </el-input>
+      </el-form-item>
+
     </el-form>
+
     <template #footer>
       <span class="dialog-footer">
-        <el-button @click="visible = false">取消</el-button>
-        <el-button type="primary" @click="dataFormSubmit()">确定</el-button>
+        <el-button @click="handleClose">取消</el-button>
+        <el-button
+          type="primary"
+          @click="dataFormSubmit()"
+          :loading="submitLoading">
+          确定
+        </el-button>
       </span>
     </template>
   </el-dialog>
@@ -87,8 +163,10 @@ const emit = defineEmits<{
 }>()
 
 const visible = ref(false)
+const submitLoading = ref(false)
 const dataFormRef = ref<FormInstance>()
 
+// 表单数据
 const dataForm = reactive({
   orderId: 0,
   orderSn: '',
@@ -105,167 +183,120 @@ const dataForm = reactive({
   receiverProvince: '',
   receiverCity: '',
   receiverRegion: '',
-  receiverDetailAddress: '',
-  paymentTime: '',
-  deliveryTime: '',
-  receiveTime: '',
-  createTime: '',
-  updateTime: ''
+  receiverDetailAddress: ''
 })
 
+// 表单验证规则
 const dataRule: FormRules = {
   orderSn: [
-    { required: true, message: '订单编号不能为空', trigger: 'blur' }
+    { required: true, message: '订单号不能为空', trigger: 'blur' }
   ],
   userId: [
     { required: true, message: '用户ID不能为空', trigger: 'blur' }
   ],
   totalAmount: [
-    { required: true, message: '订单总金额不能为空', trigger: 'blur' }
+    { required: true, message: '总金额不能为空', trigger: 'blur' }
   ],
   payAmount: [
     { required: true, message: '支付金额不能为空', trigger: 'blur' }
   ],
-  freightAmount: [
-    { required: true, message: '运费不能为空', trigger: 'blur' }
-  ],
-  promotionAmount: [
-    { required: true, message: '促销优惠不能为空', trigger: 'blur' }
-  ],
-  couponAmount: [
-    { required: true, message: '优惠券优惠不能为空', trigger: 'blur' }
-  ],
-  payType: [
-    { required: true, message: '支付方式不能为空', trigger: 'blur' }
-  ],
   status: [
-    { required: true, message: '订单状态不能为空', trigger: 'blur' }
+    { required: true, message: '订单状态不能为空', trigger: 'change' }
   ],
   receiverName: [
-    { required: true, message: '收货人不能为空', trigger: 'blur' }
+    { required: true, message: '收货人姓名不能为空', trigger: 'blur' }
   ],
   receiverPhone: [
-    { required: true, message: '收货电话不能为空', trigger: 'blur' }
-  ],
-  receiverProvince: [
-    { required: true, message: '省不能为空', trigger: 'blur' }
-  ],
-  receiverCity: [
-    { required: true, message: '市不能为空', trigger: 'blur' }
-  ],
-  receiverRegion: [
-    { required: true, message: '区不能为空', trigger: 'blur' }
-  ],
-  receiverDetailAddress: [
-    { required: true, message: '详细地址不能为空', trigger: 'blur' }
-  ],
-  paymentTime: [
-    { required: true, message: '支付时间不能为空', trigger: 'blur' }
-  ],
-  deliveryTime: [
-    { required: true, message: '发货时间不能为空', trigger: 'blur' }
-  ],
-  receiveTime: [
-    { required: true, message: '确认收货时间不能为空', trigger: 'blur' }
-  ],
-  createTime: [
-    { required: true, message: '不能为空', trigger: 'blur' }
-  ],
-  updateTime: [
-    { required: true, message: '不能为空', trigger: 'blur' }
+    { required: true, message: '收货人电话不能为空', trigger: 'blur' }
   ]
 }
 
+// 关闭弹窗
+const handleClose = () => {
+  visible.value = false
+}
+
+// 提交表单
+const dataFormSubmit = () => {
+  dataFormRef.value?.validate((valid: boolean) => {
+    if (valid) {
+      submitLoading.value = true
+      const requestMethod = dataForm.orderId ? 'put' : 'post'
+      const url = dataForm.orderId
+        ? http.adornUrl(`/order/orders/update`)
+        : http.adornUrl('/order/orders/save')
+
+      http.request({
+        url: url,
+        method: requestMethod,
+        data: http.adornData(dataForm)
+      }).then((response: IHttpResponse) => {
+        if (response && response.code === 200) {
+          ElMessage.success('操作成功')
+          handleClose()
+          emit('refreshDataList')
+        } else {
+          ElMessage.error(response.msg || '操作失败')
+        }
+      }).finally(() => {
+        submitLoading.value = false
+      })
+    }
+  })
+}
+
+// 初始化
 const init = (id?: number) => {
   dataForm.orderId = id || 0
   visible.value = true
+
   nextTick(() => {
     dataFormRef.value?.resetFields()
+
     if (dataForm.orderId) {
+      // 编辑模式：加载数据
       http.request({
         url: http.adornUrl(`/order/orders/info/${dataForm.orderId}`),
-        method: 'get',
+        method: 'get'
       }).then((response: IHttpResponse) => {
         if (response && response.code === 200) {
-          return response.data
+          Object.assign(dataForm, response.data.orders)
         }
-      }).then((data: any) => {
-        const orders = data.orders
-        dataForm.orderSn = orders.orderSn
-        dataForm.userId = orders.userId
-        dataForm.totalAmount = orders.totalAmount
-        dataForm.payAmount = orders.payAmount
-        dataForm.freightAmount = orders.freightAmount
-        dataForm.promotionAmount = orders.promotionAmount
-        dataForm.couponAmount = orders.couponAmount
-        dataForm.payType = orders.payType
-        dataForm.status = orders.status
-        dataForm.receiverName = orders.receiverName
-        dataForm.receiverPhone = orders.receiverPhone
-        dataForm.receiverProvince = orders.receiverProvince
-        dataForm.receiverCity = orders.receiverCity
-        dataForm.receiverRegion = orders.receiverRegion
-        dataForm.receiverDetailAddress = orders.receiverDetailAddress
-        dataForm.paymentTime = orders.paymentTime
-        dataForm.deliveryTime = orders.deliveryTime
-        dataForm.receiveTime = orders.receiveTime
-        dataForm.createTime = orders.createTime
-        dataForm.updateTime = orders.updateTime
+      })
+    } else {
+      // 新增模式：设置默认值
+      Object.assign(dataForm, {
+        orderId: 0,
+        orderSn: '',
+        userId: '',
+        totalAmount: '',
+        payAmount: '',
+        freightAmount: '',
+        promotionAmount: '',
+        couponAmount: '',
+        payType: '',
+        status: '',
+        receiverName: '',
+        receiverPhone: '',
+        receiverProvince: '',
+        receiverCity: '',
+        receiverRegion: '',
+        receiverDetailAddress: ''
       })
     }
   })
 }
 
-// 表单提交
-const dataFormSubmit = () => {
-  dataFormRef.value?.validate((valid) => {
-    if (valid) {
-      http.request({
-        url: http.adornUrl(`/order/orders/${!dataForm.orderId ? 'save' : 'update'}`),
-        method: 'post',
-        data: http.adornData({
-          'orderId': dataForm.orderId || undefined,
-          'orderSn': dataForm.orderSn,
-          'userId': dataForm.userId,
-          'totalAmount': dataForm.totalAmount,
-          'payAmount': dataForm.payAmount,
-          'freightAmount': dataForm.freightAmount,
-          'promotionAmount': dataForm.promotionAmount,
-          'couponAmount': dataForm.couponAmount,
-          'payType': dataForm.payType,
-          'status': dataForm.status,
-          'receiverName': dataForm.receiverName,
-          'receiverPhone': dataForm.receiverPhone,
-          'receiverProvince': dataForm.receiverProvince,
-          'receiverCity': dataForm.receiverCity,
-          'receiverRegion': dataForm.receiverRegion,
-          'receiverDetailAddress': dataForm.receiverDetailAddress,
-          'paymentTime': dataForm.paymentTime,
-          'deliveryTime': dataForm.deliveryTime,
-          'receiveTime': dataForm.receiveTime,
-          'createTime': dataForm.createTime,
-          'updateTime': dataForm.updateTime
-        })
-      }).then((response: IHttpResponse) => {
-        if (response && response.code === 200) {
-          ElMessage({
-            message: '操作成功',
-            type: 'success',
-            duration: 1500,
-            onClose: () => {
-              visible.value = false
-              emit('refreshDataList')
-            }
-          })
-        } else {
-          ElMessage.error(response.msg)
-        }
-      })
-    }
-  })
-}
-
+// 暴露方法给父组件
 defineExpose({
   init
 })
 </script>
+
+<style scoped>
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+}
+</style>

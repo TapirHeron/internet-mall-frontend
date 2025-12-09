@@ -1,29 +1,65 @@
 <template>
   <el-dialog
-    :title="!dataForm.sessionId ? '新增' : '修改'"
+    :title="!dataForm.sessionId ? '新增秒杀场次' : '编辑秒杀场次'"
     :close-on-click-modal="false"
-    v-model="visible">
-    <el-form :model="dataForm" :rules="dataRule" ref="dataFormRef" @keyup.enter="dataFormSubmit()" label-width="80px">
-    <el-form-item label="场次名称" prop="sessionName">
-      <el-input v-model="dataForm.sessionName" placeholder="场次名称"></el-input>
-    </el-form-item>
-    <el-form-item label="开始时间" prop="startTime">
-      <el-input v-model="dataForm.startTime" placeholder="开始时间"></el-input>
-    </el-form-item>
-    <el-form-item label="结束时间" prop="endTime">
-      <el-input v-model="dataForm.endTime" placeholder="结束时间"></el-input>
-    </el-form-item>
-    <el-form-item label="场次状态" prop="status">
-      <el-input v-model="dataForm.status" placeholder="场次状态"></el-input>
-    </el-form-item>
-    <el-form-item label="" prop="createTime">
-      <el-input v-model="dataForm.createTime" placeholder=""></el-input>
-    </el-form-item>
+    v-model="visible"
+    width="600px"
+    @close="handleClose">
+    <el-form
+      :model="dataForm"
+      :rules="dataRule"
+      ref="dataFormRef"
+      label-width="100px"
+      label-position="right">
+
+      <el-form-item label="场次名称" prop="sessionName">
+        <el-input
+          v-model="dataForm.sessionName"
+          placeholder="请输入场次名称"
+          clearable>
+        </el-input>
+      </el-form-item>
+
+      <el-form-item label="开始时间" prop="startTime">
+        <el-date-picker
+          v-model="dataForm.startTime"
+          type="datetime"
+          placeholder="请选择开始时间"
+          format="YYYY-MM-DD HH:mm:ss"
+          value-format="YYYY-MM-DD HH:mm:ss"
+          style="width: 100%">
+        </el-date-picker>
+      </el-form-item>
+
+      <el-form-item label="结束时间" prop="endTime">
+        <el-date-picker
+          v-model="dataForm.endTime"
+          type="datetime"
+          placeholder="请选择结束时间"
+          format="YYYY-MM-DD HH:mm:ss"
+          value-format="YYYY-MM-DD HH:mm:ss"
+          style="width: 100%">
+        </el-date-picker>
+      </el-form-item>
+
+      <el-form-item label="场次状态" prop="status">
+        <el-radio-group v-model="dataForm.status">
+          <el-radio :label="1">启用</el-radio>
+          <el-radio :label="0">禁用</el-radio>
+        </el-radio-group>
+      </el-form-item>
+
     </el-form>
+
     <template #footer>
       <span class="dialog-footer">
-        <el-button @click="visible = false">取消</el-button>
-        <el-button type="primary" @click="dataFormSubmit()">确定</el-button>
+        <el-button @click="handleClose">取消</el-button>
+        <el-button
+          type="primary"
+          @click="dataFormSubmit()"
+          :loading="submitLoading">
+          确定
+        </el-button>
       </span>
     </template>
   </el-dialog>
@@ -42,95 +78,109 @@ const emit = defineEmits<{
 }>()
 
 const visible = ref(false)
+const submitLoading = ref(false)
 const dataFormRef = ref<FormInstance>()
 
+// 表单数据
 const dataForm = reactive({
   sessionId: 0,
   sessionName: '',
   startTime: '',
   endTime: '',
-  status: '',
-  createTime: ''
+  status: 1
 })
 
+// 表单验证规则
 const dataRule: FormRules = {
   sessionName: [
     { required: true, message: '场次名称不能为空', trigger: 'blur' }
   ],
   startTime: [
-    { required: true, message: '开始时间不能为空', trigger: 'blur' }
+    { required: true, message: '开始时间不能为空', trigger: 'change' }
   ],
   endTime: [
-    { required: true, message: '结束时间不能为空', trigger: 'blur' }
+    { required: true, message: '结束时间不能为空', trigger: 'change' }
   ],
   status: [
-    { required: true, message: '场次状态不能为空', trigger: 'blur' }
-  ],
-  createTime: [
-    { required: true, message: '不能为空', trigger: 'blur' }
+    { required: true, message: '场次状态不能为空', trigger: 'change' }
   ]
 }
 
+// 关闭弹窗
+const handleClose = () => {
+  visible.value = false
+}
+
+// 提交表单
+const dataFormSubmit = () => {
+  dataFormRef.value?.validate((valid: boolean) => {
+    if (valid) {
+      submitLoading.value = true
+      const requestMethod = dataForm.sessionId ? 'put' : 'post'
+      const url = dataForm.sessionId
+        ? http.adornUrl(`/secondkill/session/update`)
+        : http.adornUrl('/secondkill/session/save')
+
+      http.request({
+        url: url,
+        method: requestMethod,
+        data: http.adornData(dataForm)
+      }).then((response: IHttpResponse) => {
+        if (response && response.code === 200) {
+          ElMessage.success('操作成功')
+          handleClose()
+          emit('refreshDataList')
+        } else {
+          ElMessage.error(response.msg || '操作失败')
+        }
+      }).finally(() => {
+        submitLoading.value = false
+      })
+    }
+  })
+}
+
+// 初始化
 const init = (id?: number) => {
   dataForm.sessionId = id || 0
   visible.value = true
+
   nextTick(() => {
     dataFormRef.value?.resetFields()
+
     if (dataForm.sessionId) {
+      // 编辑模式：加载数据
       http.request({
         url: http.adornUrl(`/secondkill/session/info/${dataForm.sessionId}`),
-        method: 'get',
+        method: 'get'
       }).then((response: IHttpResponse) => {
         if (response && response.code === 200) {
-          return response.data
+          Object.assign(dataForm, response.data.session)
         }
-      }).then((data: any) => {
-        const session = data?.session
-        dataForm.sessionName = session.sessionName
-        dataForm.startTime = session.startTime
-        dataForm.endTime = session.endTime
-        dataForm.status = session.status
-        dataForm.createTime = session.createTime
+      })
+    } else {
+      // 新增模式：设置默认值
+      Object.assign(dataForm, {
+        sessionId: 0,
+        sessionName: '',
+        startTime: '',
+        endTime: '',
+        status: 1
       })
     }
   })
 }
 
-// 表单提交
-const dataFormSubmit = () => {
-  dataFormRef.value?.validate((valid) => {
-    if (valid) {
-      http.request({
-        url: http.adornUrl(`/secondkill/session/${!dataForm.sessionId ? 'save' : 'update'}`),
-        method: 'post',
-        data: http.adornData({
-          'sessionId': dataForm.sessionId || undefined,
-          'sessionName': dataForm.sessionName,
-          'startTime': dataForm.startTime,
-          'endTime': dataForm.endTime,
-          'status': dataForm.status,
-          'createTime': dataForm.createTime
-        })
-      }).then((response: IHttpResponse) => {
-        if (response && response.code === 200) {
-          ElMessage({
-            message: '操作成功',
-            type: 'success',
-            duration: 1500,
-            onClose: () => {
-              visible.value = false
-              emit('refreshDataList')
-            }
-          })
-        } else {
-          ElMessage.error(response.msg)
-        }
-      })
-    }
-  })
-}
-
+// 暴露方法给父组件
 defineExpose({
   init
 })
 </script>
+
+<style scoped>
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+}
+</style>

@@ -13,6 +13,14 @@ const cacheAdapter = (isSessionStorage?: boolean) => {
   return isSessionStorage ? sessionStorage : localStorage;
 };
 
+function tryParseJson(value: string) {
+  try {
+    return JSON.parse(value);
+  } catch (error) {
+    return value;
+  }
+}
+
 /**
  * 取缓存值
  * @param {*} key
@@ -31,7 +39,7 @@ export const getCache = (key: string, options?: ICacheOptions, defaultValue?: un
       ? defaultValue
       : options.isParse
       ? value
-        ? JSON.parse(value)
+        ? tryParseJson(value)
         : defaultValue
       : value;
   } catch (error) {

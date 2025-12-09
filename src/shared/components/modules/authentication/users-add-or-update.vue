@@ -68,8 +68,8 @@
 
       <el-form-item label="状态" prop="status">
         <el-radio-group v-model="dataForm.status">
-          <el-radio label="1">正常</el-radio>
-          <el-radio label="0">禁用</el-radio>
+          <el-radio :label="1">正常</el-radio>
+          <el-radio :label="0">禁用</el-radio>
         </el-radio-group>
       </el-form-item>
 
@@ -135,7 +135,7 @@ const dataForm = reactive({
   mobilePhone: '',
   nickname: '',
   avatarUrl: '',
-  status: '1',
+  status: 1,
   lastLoginTime: '',
   createTime: '',
   updateTime: ''
@@ -190,7 +190,7 @@ const init = (id?: number) => {
         mobilePhone: '',
         nickname: '',
         avatarUrl: '',
-        status: '1',
+        status: 1,
         lastLoginTime: '',
         createTime: '',
         updateTime: ''
@@ -216,7 +216,7 @@ const loadUserInfo = () => {
     dataForm.mobilePhone = user.mobilePhone || ''
     dataForm.nickname = user.nickname || ''
     dataForm.avatarUrl = user.avatarUrl || ''
-    dataForm.status = String(user.status || '1')
+    dataForm.status = user.status == null ? 1 : user.status
     dataForm.lastLoginTime = user.lastLoginTime || ''
     dataForm.createTime = user.createTime || ''
     dataForm.updateTime = user.updateTime || ''
@@ -268,11 +268,8 @@ const dataFormSubmit = () => {
             }
           })
         }
-        ElMessage.error(response?.msg || '操作失败')
       }).catch((error: any) => {
         submitLoading.value = false
-        console.error('提交失败:', error)
-        ElMessage.error('操作失败，请稍后重试')
       })
     } else {
       ElMessage.warning('请完善表单信息')
@@ -282,7 +279,7 @@ const dataFormSubmit = () => {
 
 // 关闭对话框
 const handleClose = () => {
-  dataFormRef.value?.resetFields()
+  emit('refreshDataList')
   submitLoading.value = false
 }
 

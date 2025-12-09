@@ -30,7 +30,16 @@ export interface IServerMenus {
   redirect?: string;
   children?: IServerMenus[];
 }
-
+export interface IPageResponseBody {
+  page: IPage;
+}
+export interface IPage {
+  current: number;
+  pages: number;
+  records: any[];
+  size: number;
+  total: number;
+}
 export interface ICacheOptions {
   /**
    * 是否取值后立即删除缓存

@@ -1,35 +1,84 @@
 <template>
   <el-dialog
-    :title="!dataForm.id ? '新增' : '修改'"
+    :title="!dataForm.id ? '新增订单项' : '编辑订单项'"
     :close-on-click-modal="false"
-    v-model="visible">
-    <el-form :model="dataForm" :rules="dataRule" ref="dataFormRef" @keyup.enter="dataFormSubmit()" label-width="80px">
-    <el-form-item label="" prop="orderId">
-      <el-input v-model="dataForm.orderId" placeholder=""></el-input>
-    </el-form-item>
-    <el-form-item label="" prop="productId">
-      <el-input v-model="dataForm.productId" placeholder=""></el-input>
-    </el-form-item>
-    <el-form-item label="商品快照名称" prop="productName">
-      <el-input v-model="dataForm.productName" placeholder="商品快照名称"></el-input>
-    </el-form-item>
-    <el-form-item label="商品快照图片" prop="productImage">
-      <el-input v-model="dataForm.productImage" placeholder="商品快照图片"></el-input>
-    </el-form-item>
-    <el-form-item label="下单时单价" prop="productPrice">
-      <el-input v-model="dataForm.productPrice" placeholder="下单时单价"></el-input>
-    </el-form-item>
-    <el-form-item label="购买数量" prop="quantity">
-      <el-input v-model="dataForm.quantity" placeholder="购买数量"></el-input>
-    </el-form-item>
-    <el-form-item label="优惠后金额" prop="realAmount">
-      <el-input v-model="dataForm.realAmount" placeholder="优惠后金额"></el-input>
-    </el-form-item>
+    v-model="visible"
+    width="600px"
+    @close="handleClose">
+    <el-form
+      :model="dataForm"
+      :rules="dataRule"
+      ref="dataFormRef"
+      label-width="120px"
+      label-position="right">
+
+      <el-form-item label="订单ID" prop="orderId">
+        <el-input
+          v-model="dataForm.orderId"
+          placeholder="请输入订单ID"
+          clearable>
+        </el-input>
+      </el-form-item>
+
+      <el-form-item label="商品ID" prop="productId">
+        <el-input
+          v-model="dataForm.productId"
+          placeholder="请输入商品ID"
+          clearable>
+        </el-input>
+      </el-form-item>
+
+      <el-form-item label="商品名称" prop="productName">
+        <el-input
+          v-model="dataForm.productName"
+          placeholder="请输入商品名称"
+          clearable>
+        </el-input>
+      </el-form-item>
+
+      <el-form-item label="商品图片" prop="productImage">
+        <el-input
+          v-model="dataForm.productImage"
+          placeholder="请输入商品图片URL"
+          clearable>
+        </el-input>
+      </el-form-item>
+
+      <el-form-item label="商品价格" prop="productPrice">
+        <el-input
+          v-model="dataForm.productPrice"
+          placeholder="请输入商品价格"
+          clearable>
+        </el-input>
+      </el-form-item>
+
+      <el-form-item label="购买数量" prop="quantity">
+        <el-input-number
+          v-model="dataForm.quantity"
+          :min="1"
+          controls-position="right">
+        </el-input-number>
+      </el-form-item>
+
+      <el-form-item label="实际金额" prop="realAmount">
+        <el-input
+          v-model="dataForm.realAmount"
+          placeholder="请输入实际金额"
+          clearable>
+        </el-input>
+      </el-form-item>
+
     </el-form>
+
     <template #footer>
       <span class="dialog-footer">
-        <el-button @click="visible = false">取消</el-button>
-        <el-button type="primary" @click="dataFormSubmit()">确定</el-button>
+        <el-button @click="handleClose">取消</el-button>
+        <el-button
+          type="primary"
+          @click="dataFormSubmit()"
+          :loading="submitLoading">
+          确定
+        </el-button>
       </span>
     </template>
   </el-dialog>
@@ -48,8 +97,10 @@ const emit = defineEmits<{
 }>()
 
 const visible = ref(false)
+const submitLoading = ref(false)
 const dataFormRef = ref<FormInstance>()
 
+// 表单数据
 const dataForm = reactive({
   id: 0,
   orderId: '',
@@ -57,98 +108,113 @@ const dataForm = reactive({
   productName: '',
   productImage: '',
   productPrice: '',
-  quantity: '',
+  quantity: 1,
   realAmount: ''
 })
 
+// 表单验证规则
 const dataRule: FormRules = {
   orderId: [
-    { required: true, message: '不能为空', trigger: 'blur' }
+    { required: true, message: '订单ID不能为空', trigger: 'blur' }
   ],
   productId: [
-    { required: true, message: '不能为空', trigger: 'blur' }
+    { required: true, message: '商品ID不能为空', trigger: 'blur' }
   ],
   productName: [
-    { required: true, message: '商品快照名称不能为空', trigger: 'blur' }
+    { required: true, message: '商品名称不能为空', trigger: 'blur' }
   ],
   productImage: [
-    { required: true, message: '商品快照图片不能为空', trigger: 'blur' }
+    { required: true, message: '商品图片不能为空', trigger: 'blur' }
   ],
   productPrice: [
-    { required: true, message: '下单时单价不能为空', trigger: 'blur' }
+    { required: true, message: '商品价格不能为空', trigger: 'blur' }
   ],
   quantity: [
     { required: true, message: '购买数量不能为空', trigger: 'blur' }
   ],
   realAmount: [
-    { required: true, message: '优惠后金额不能为空', trigger: 'blur' }
+    { required: true, message: '实际金额不能为空', trigger: 'blur' }
   ]
 }
 
+// 关闭弹窗
+const handleClose = () => {
+  visible.value = false
+}
+
+// 提交表单
+const dataFormSubmit = () => {
+  dataFormRef.value?.validate((valid: boolean) => {
+    if (valid) {
+      submitLoading.value = true
+      const requestMethod = dataForm.id ? 'put' : 'post'
+      const url = dataForm.id
+        ? http.adornUrl(`/order/orderitems/update`)
+        : http.adornUrl('/order/orderitems/save')
+
+      http.request({
+        url: url,
+        method: requestMethod,
+        data: http.adornData(dataForm)
+      }).then((response: IHttpResponse) => {
+        if (response && response.code === 200) {
+          ElMessage.success('操作成功')
+          handleClose()
+          emit('refreshDataList')
+        } else {
+          ElMessage.error(response.msg || '操作失败')
+        }
+      }).finally(() => {
+        submitLoading.value = false
+      })
+    }
+  })
+}
+
+// 初始化
 const init = (id?: number) => {
   dataForm.id = id || 0
   visible.value = true
+
   nextTick(() => {
     dataFormRef.value?.resetFields()
+
     if (dataForm.id) {
+      // 编辑模式：加载数据
       http.request({
         url: http.adornUrl(`/order/orderitems/info/${dataForm.id}`),
-        method: 'get',
+        method: 'get'
       }).then((response: IHttpResponse) => {
         if (response && response.code === 200) {
-          return response.data
+          Object.assign(dataForm, response.data.orderitems)
         }
-      }).then((data: any) => {
-        dataForm.orderId = data.orderItems.orderId
-        dataForm.productId = data.orderItems.productId
-        dataForm.productName = data.orderItems.productName
-        dataForm.productImage = data.orderItems.productImage
-        dataForm.productPrice = data.orderItems.productPrice
-        dataForm.quantity = data.orderItems.quantity
-        dataForm.realAmount = data.orderItems.realAmount
+      })
+    } else {
+      // 新增模式：设置默认值
+      Object.assign(dataForm, {
+        id: 0,
+        orderId: '',
+        productId: '',
+        productName: '',
+        productImage: '',
+        productPrice: '',
+        quantity: 1,
+        realAmount: ''
       })
     }
   })
 }
 
-// 表单提交
-const dataFormSubmit = () => {
-  dataFormRef.value?.validate((valid) => {
-    if (valid) {
-      http.request({
-        url: http.adornUrl(`/order/orderitems/${!dataForm.id ? 'save' : 'update'}`),
-        method: 'post',
-        data: http.adornData({
-          'id': dataForm.id || undefined,
-          'orderId': dataForm.orderId,
-          'productId': dataForm.productId,
-          'productName': dataForm.productName,
-          'productImage': dataForm.productImage,
-          'productPrice': dataForm.productPrice,
-          'quantity': dataForm.quantity,
-          'realAmount': dataForm.realAmount
-        })
-      }).then((response: IHttpResponse) => {
-        if (response && response.code === 200) {
-          return response.data
-        }
-        ElMessage.error(response.msg)
-      }).then((data: any) => {
-        ElMessage({
-          message: '操作成功',
-          type: 'success',
-          duration: 1500,
-          onClose: () => {
-            visible.value = false
-            emit('refreshDataList')
-          }
-        })
-      })
-    }
-  })
-}
-
+// 暴露方法给父组件
 defineExpose({
   init
 })
 </script>
+
+<style scoped>
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+}
+</style>

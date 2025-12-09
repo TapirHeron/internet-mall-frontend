@@ -2,7 +2,7 @@ import axios from 'axios'
 import app from '@/constants/app'
 import router from '@/router/router'
 import { ElMessage } from 'element-plus'
-import { getCache } from '@shared/utils/cache'
+import { getCache } from '@/shared/utils/cache'
 import { CacheToken } from '@/constants/cacheKey'
 
 declare module 'axios' {

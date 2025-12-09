@@ -115,8 +115,8 @@
           label="状态"
           width="100">
           <template #default="scope">
-            <el-tag :type="scope.row.status === '1' ? 'success' : 'danger'">
-              {{ scope.row.status === '1' ? '正常' : '禁用' }}
+            <el-tag :type="scope.row.status === 1 ? 'success' : 'danger'">
+              {{ scope.row.status === 1 ? '正常' : '禁用' }}
             </el-tag>
           </template>
         </el-table-column>
@@ -196,12 +196,12 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Refresh, Plus, Delete, Edit } from '@element-plus/icons-vue'
 import AddOrUpdate from './users-add-or-update.vue'
 import { useHttp } from '@shared/composables/useHttp'
-import { IHttpResponse } from '@/types/interface'
+import { IHttpResponse, IPageResponseBody } from '@/types/interface'
 
 const http = useHttp()
 
 const dataForm = reactive({
-  key: ''
+    key: ''
 })
 
 const dataList = ref<any[]>([])
@@ -219,11 +219,11 @@ const getDataList = () => {
   http.request({
     url: http.adornUrl('/authentication/users/list'),
     method: 'get',
-    params: http.adornParams({
-      'page': pageIndex.value,
-      'limit': pageSize.value,
-      'key': dataForm.key
-    })
+    params: {
+      page: pageIndex.value,
+      limit: pageSize.value,
+      key: dataForm.key
+    }
   }).then((response: IHttpResponse) => {
     if (response && response.code === 200) {
       return response.data
@@ -231,9 +231,9 @@ const getDataList = () => {
     dataList.value = []
     totalPage.value = 0
     ElMessage.error(response.msg)
-  }).then((data: any) => {
-    dataList.value = data.page.list || []
-    totalPage.value = data.page.totalCount || 0
+  }).then((data: IPageResponseBody) => {
+    dataList.value = data.page.records || []
+    totalPage.value = data.page.total == null ? 0 : data.page.total
   }).catch((error: any) => {
     console.error('获取数据失败:', error)
     ElMessage.error('获取数据失败，请检查网络连接或后端服务')
@@ -301,7 +301,7 @@ const deleteHandle = (id?: number) => {
     http.request({
       url: http.adornUrl('/authentication/users/delete'),
       method: 'post',
-      data: http.adornData(ids, false)
+      data: ids
     }).then((response: any) => {
       if (response && response.code === 200) {
         ElMessage({
@@ -319,8 +319,6 @@ const deleteHandle = (id?: number) => {
       console.error('删除失败:', error)
       ElMessage.error('删除失败，请稍后重试')
     })
-  }).catch(() => {
-    // 用户取消删除
   })
 }
 
@@ -334,6 +332,12 @@ onActivated(() => {
 </script>
 
 <style scoped>
+.pagination-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.5rem;
+  flex-wrap: wrap;
+}
 .crud-container {
   padding: 1.5rem;
   background: white;
