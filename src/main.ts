@@ -11,7 +11,6 @@ import "virtual:svg-icons-register";
 import App from './App.vue'
 import router from './router/router'
 
-
 const app = createApp(App);
 Object.keys(ElementPlusIcons).forEach((iconName) => {
   app.component(iconName, ElementPlusIcons[iconName as keyof typeof ElementPlusIcons]);
