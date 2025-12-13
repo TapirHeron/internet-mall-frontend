@@ -1,416 +1,241 @@
 <template>
   <div class="home">
-    <!-- 头部标题 -->
-    <header class="header">
-      <h1>商城管理系统 - 数据统计</h1>
-      <p>实时监控系统核心指标</p>
-    </header>
-
-    <!-- 图表区域 -->
-    <div class="charts-container">
-      <!-- 横向条形图 -->
-      <div class="chart-item">
-        <h3>核心数据概览</h3>
-        <div ref="barChartRef" class="chart"></div>
+    <h1>商城管理系统 - 模块测试页面</h1>
+    <div class="module-list">
+      <div class="module-section">
+        <h2>认证模块 (Authentication)</h2>
+        <div class="link-group">
+          <RouterLink to="/manager/authentication/users" class="module-link">用户管理</RouterLink>
+          <RouterLink to="/manager/authentication/roles" class="module-link">角色管理</RouterLink>
+          <RouterLink to="/manager/authentication/userroles" class="module-link">用户角色管理</RouterLink>
+        </div>
       </div>
 
-      <!-- 折线图 -->
-      <div class="chart-item">
-        <h3>订单趋势（近7天）</h3>
-        <div ref="lineChartRef" class="chart"></div>
+      <div class="module-section">
+        <h2>商品模块 (Product)</h2>
+        <div class="link-group">
+          <RouterLink to="/manager/product/products" class="module-link">商品管理</RouterLink>
+          <RouterLink to="/manager/product/brands" class="module-link">品牌管理</RouterLink>
+          <RouterLink to="/manager/product/productcategory" class="module-link">商品分类管理</RouterLink>
+        </div>
       </div>
 
-      <!-- 饼图 -->
-      <div class="chart-item">
-        <h3>用户角色分布</h3>
-        <div ref="pieChartRef" class="chart"></div>
+      <div class="module-section">
+        <h2>订单模块 (Order)</h2>
+        <div class="link-group">
+          <RouterLink to="/manager/order/orders" class="module-link">订单管理</RouterLink>
+          <RouterLink to="/manager/order/orderitems" class="module-link">订单项管理</RouterLink>
+        </div>
+      </div>
+
+      <div class="module-section">
+        <h2>购物车模块 (Cart)</h2>
+        <div class="link-group">
+          <RouterLink to="/manager/cart" class="module-link">购物车管理</RouterLink>
+        </div>
+      </div>
+
+      <div class="module-section">
+        <h2>秒杀模块 (Secondkill)</h2>
+        <div class="link-group">
+          <RouterLink to="/manager/secondkill/session" class="module-link">秒杀场次管理</RouterLink>
+          <RouterLink to="/manager/secondkill/sku" class="module-link">秒杀商品管理</RouterLink>
+        </div>
       </div>
     </div>
 
-    <!-- 功能模块入口 -->
-    <div class="modules-section">
-      <h2>功能模块</h2>
-      <div class="module-grid">
-        <div class="module-item" @click="handleAdminLogin">
-          <div class="module-icon">🔐</div>
-          <div class="module-title">认证模块</div>
-          <div class="module-desc">用户/角色管理</div>
-        </div>
-
-        <div class="module-item" @click="navigateTo('/product/products')">
-          <div class="module-icon">🛍️</div>
-          <div class="module-title">商品模块</div>
-          <div class="module-desc">商品与分类</div>
-        </div>
-
-        <div class="module-item" @click="navigateTo('/order/orders')">
-          <div class="module-icon">📋</div>
-          <div class="module-title">订单模块</div>
-          <div class="module-desc">订单与详情</div>
-        </div>
-
-        <div class="module-item" @click="navigateTo('/cart')">
-          <div class="module-icon">🛒</div>
-          <div class="module-title">购物车模块</div>
-          <div class="module-desc">购物车管理</div>
-        </div>
-
-        <div class="module-item" @click="navigateTo('/secondkill/session')">
-          <div class="module-icon">⏰</div>
-          <div class="module-title">秒杀模块</div>
-          <div class="module-desc">秒杀活动管理</div>
-        </div>
-      </div>
+    <div class="info-box">
+      <h3>使用说明</h3>
+      <p>点击上方链接进入对应的模块页面进行测试</p>
+      <p><strong>注意：</strong>请确保后端服务已启动（端口：8080 或 8083）</p>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { useRouter } from 'vue-router'
-import { getToken } from '@/shared/utils/cache'
-import * as echarts from 'echarts'
-import { onMounted, ref, watch } from 'vue'
-
-const router = useRouter()
-
-// 模拟统计数据
-const userCount = 1247
-const productCount = 892
-const orderCount = 2345
-const secondkillCount = 15
-
-// 模拟订单趋势数据（近7天）
-const orderTrend = [
-  { day: '周一', value: 120 },
-  { day: '周二', value: 150 },
-  { day: '周三', value: 130 },
-  { day: '周四', value: 180 },
-  { day: '周五', value: 200 },
-  { day: '周六', value: 250 },
-  { day: '周日', value: 300 }
-]
-
-// 模拟用户角色分布
-const roleDistribution = [
-  { name: '普通用户', value: 850 },
-  { name: 'VIP用户', value: 300 },
-  { name: '管理员', value: 47 }
-]
-
-// 初始化图表
-const barChartRef = ref<HTMLDivElement | null>(null)
-const lineChartRef = ref<HTMLDivElement | null>(null)
-const pieChartRef = ref<HTMLDivElement | null>(null)
-
-let barInstance: any = null
-let lineInstance: any = null
-let pieInstance: any = null
-
-onMounted(() => {
-  initBarChart()
-  initLineChart()
-  initPieChart()
-})
-
-watch(
-  () => [userCount, productCount, orderCount, secondkillCount],
-  () => {
-    if (barInstance) barInstance.setOption(getBarOptions())
-  }
-)
-
-watch(
-  () => orderTrend,
-  () => {
-    if (lineInstance) lineInstance.setOption(getLineOptions())
-  }
-)
-
-watch(
-  () => roleDistribution,
-  () => {
-    if (pieInstance) pieInstance.setOption(getPieOptions())
-  }
-)
-
-function initBarChart() {
-  if (!barChartRef.value) return
-  barInstance = echarts.init(barChartRef.value)
-  barInstance.setOption(getBarOptions())
-}
-
-function initLineChart() {
-  if (!lineChartRef.value) return
-  lineInstance = echarts.init(lineChartRef.value)
-  lineInstance.setOption(getLineOptions())
-}
-
-function initPieChart() {
-  if (!pieChartRef.value) return
-  pieInstance = echarts.init(pieChartRef.value)
-  pieInstance.setOption(getPieOptions())
-}
-
-function getBarOptions() {
-  return {
-    tooltip: {
-      trigger: 'axis',
-      axisPointer: {
-        type: 'shadow'
-      }
-    },
-    grid: {
-      left: '10%',
-      right: '10%',
-      bottom: '15%',
-      containLabel: true
-    },
-    xAxis: {
-      type: 'value',
-      axisLabel: {
-        formatter: '{value}'
-      },
-      splitLine: {
-        show: false
-      }
-    },
-    yAxis: {
-      type: 'category',
-      data: ['用户总数', '商品总数', '订单总数', '秒杀活动'],
-      axisLabel: {
-        color: '#333'
-      }
-    },
-    series: [
-      {
-        name: '数量',
-        type: 'bar',
-        barWidth: '30%',
-        data: [userCount, productCount, orderCount, secondkillCount],
-        itemStyle: {
-          color: '#667eea'
-        },
-        emphasis: {
-          itemStyle: {
-            color: '#764ba2'
-          }
-        }
-      }
-    ]
-  }
-}
-
-function getLineOptions() {
-  return {
-    tooltip: {
-      trigger: 'axis',
-      axisPointer: {
-        type: 'shadow'
-      }
-    },
-    grid: {
-      left: '10%',
-      right: '10%',
-      bottom: '15%'
-    },
-    xAxis: {
-      type: 'category',
-      data: orderTrend.map(item => item.day),
-      axisLabel: {
-        color: '#333'
-      }
-    },
-    yAxis: {
-      type: 'value',
-      axisLabel: {
-        formatter: '{value}'
-      }
-    },
-    series: [
-      {
-        name: '订单数',
-        type: 'line',
-        smooth: true,
-        data: orderTrend.map(item => item.value),
-        lineStyle: {
-          color: '#667eea'
-        },
-        areaStyle: {
-          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: '#667eea' },
-            { offset: 1, color: '#b3d8ff' }
-          ])
-        }
-      }
-    ]
-  }
-}
-
-function getPieOptions() {
-  return {
-    tooltip: {
-      trigger: 'item',
-      formatter: '{a} <br/>{b}: {c} ({d}%)'
-    },
-    legend: {
-      top: '5%',
-      left: 'center',
-      data: roleDistribution.map(item => item.name)
-    },
-    series: [
-      {
-        name: '用户角色',
-        type: 'pie',
-        radius: ['40%', '70%'],
-        avoidLabelOverlap: false,
-        label: {
-          show: false,
-          position: 'center'
-        },
-        emphasis: {
-          label: {
-            show: true,
-            fontSize: '14',
-            fontWeight: 'bold'
-          }
-        },
-        labelLine: {
-          show: false
-        },
-        data: roleDistribution
-      }
-    ]
-  }
-}
-
-// 跳转到对应模块
-const navigateTo = (path: string) => {
-    router.push(`/manager${path}`)
-}
-
-// 管理员登录处理
-const handleAdminLogin = () => {
-  router.push('/manager/authentication/users')
-}
+import { RouterLink } from 'vue-router'
 </script>
 
 <style scoped>
 .home {
-  padding: 2rem;
   max-width: 1400px;
   margin: 0 auto;
-  background-color: #f9fafa;
-  min-height: 100vh;
+  padding: 0;
 }
 
-.header {
-  text-align: center;
-  margin-bottom: 2.5rem;
-}
-
-.header h1 {
+h1 {
+  text-align: left;
   color: #131921;
-  font-size: 2.2rem;
-  margin: 0;
+  margin-bottom: 1.5rem;
+  font-size: 1.75rem;
+  font-weight: 600;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid #ff9900;
 }
 
-.header p {
-  color: #666;
-  font-size: 1.1rem;
-}
-
-.charts-container {
+.module-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 1.5rem;
-  margin-bottom: 3rem;
+  margin-bottom: 2rem;
 }
 
-.chart-item {
+.module-section {
   background: white;
-  border-radius: 12px;
   padding: 1.5rem;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  border-radius: 4px;
+  border: 1px solid #ddd;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
 }
 
-.chart-item h3 {
+.module-section:hover {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  transform: translateY(-2px);
+}
+
+.module-section h2 {
+  color: #131921;
+  margin-bottom: 1rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  border-bottom: 1px solid #e6e6e6;
+  padding-bottom: 0.75rem;
+}
+
+.link-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.module-link {
+  display: inline-block;
+  padding: 0.75rem 1rem;
+  background: #ff9900;
+  color: white;
+  text-decoration: none;
+  border-radius: 3px;
+  transition: all 0.2s ease;
+  font-weight: 500;
+  font-size: 0.9rem;
+  text-align: center;
+  border: 1px solid #ff9900;
+}
+
+.module-link:hover {
+  background: #e68900;
+  border-color: #e68900;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(255, 153, 0, 0.3);
+}
+
+.module-link.router-link-active {
+  background: #131921;
+  border-color: #131921;
+}
+
+.info-box {
+  background: white;
+  border: 1px solid #ddd;
+  border-left: 4px solid #ff9900;
+  border-radius: 4px;
+  padding: 1.5rem;
+  margin-top: 2rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.info-box h3 {
   color: #131921;
   margin-top: 0;
   margin-bottom: 1rem;
-  font-size: 1.2rem;
-}
-
-.chart {
-  width: 100%;
-  height: 250px;
-}
-
-.modules-section {
-  margin-top: 2rem;
-}
-
-.modules-section h2 {
-  color: #131921;
-  margin-bottom: 1.5rem;
-  font-size: 1.5rem;
-}
-
-.module-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1.2rem;
-}
-
-.module-item {
-  background: white;
-  border: 1px solid #eaeaea;
-  border-radius: 10px;
-  padding: 1.2rem;
-  text-align: center;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-}
-
-.module-item:hover {
-  transform: scale(1.02);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
-  background: #f8f9fa;
-}
-
-.module-icon {
-  font-size: 2rem;
-  margin-bottom: 0.8rem;
-}
-
-.module-title {
   font-size: 1.1rem;
   font-weight: 600;
-  color: #131921;
-  margin: 0;
 }
 
-.module-desc {
+.info-box p {
+  color: #565959;
+  margin: 0.5rem 0;
+  line-height: 1.6;
   font-size: 0.9rem;
-  color: #666;
-  margin-top: 0.3rem;
 }
 
+.info-box strong {
+  color: #c45500;
+  font-weight: 600;
+}
+
+/* 移动端样式 */
 @media (max-width: 768px) {
   .home {
+    padding: 0;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .module-list {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .module-section {
+    padding: 1.25rem;
+  }
+
+  .module-section h2 {
+    font-size: 1rem;
+  }
+
+  .link-group {
+    gap: 0.625rem;
+  }
+
+  .module-link {
+    padding: 0.625rem 0.875rem;
+    font-size: 0.875rem;
+  }
+
+  .info-box {
+    padding: 1.25rem;
+    margin-top: 1.5rem;
+  }
+
+  .info-box h3 {
+    font-size: 1rem;
+  }
+
+  .info-box p {
+    font-size: 0.875rem;
+  }
+}
+
+@media (max-width: 480px) {
+  h1 {
+    font-size: 1.25rem;
+  }
+
+  .module-section {
     padding: 1rem;
   }
+}
 
-  .header h1 {
-    font-size: 1.8rem;
+/* 平板样式 */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .module-list {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.25rem;
   }
+}
 
-  .charts-container {
-    grid-template-columns: 1fr;
-  }
-
-  .chart {
-    height: 200px;
+/* 大屏幕样式 */
+@media (min-width: 1400px) {
+  .module-list {
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   }
 }
 </style>
+

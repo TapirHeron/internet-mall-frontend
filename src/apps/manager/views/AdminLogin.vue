@@ -7,6 +7,7 @@
 
       <div class="rr-login-right">
         <div class="rr-login-right-main">
+          <el-button type="primary" @click="handleReturnMain">返回主界面</el-button>
           <h4 class="rr-login-right-main-title">登录</h4>
           <el-form ref="formRef" label-width="80px" :status-icon="true" :model="login" :rules="rules" @keyup.enter="onLogin">
             <el-form-item label-width="0" prop="username">
@@ -25,7 +26,6 @@
               <el-button type="primary" size="small" :disabled="state.loading" @click="onLogin" class="rr-login-right-main-btn"> 登录 </el-button>
             </el-form-item>
           </el-form>
-          <el-button id="back-button" type="primary" @click="handleReturnMain">返回主界面</el-button>
         </div>
       </div>
     </div>
@@ -118,19 +118,6 @@ const onLogin = () => {
 </script>
 
 <style lang="less" scoped>
-.rr-login-right-main #back-button {
-  background-color: white;
-  border-color: white;
-  color: black;
-  margin-top: 20px;
-  text-align: center;
-  margin-left: 230px;
-  opacity: 0.3;
-}
-.rr-login-right-main #back-button:hover {
-  opacity: 1;
-  color: #019ec4;
-}
 @import url("@/assets/theme/base.less");
 .rr-login {
   width: 100vw;

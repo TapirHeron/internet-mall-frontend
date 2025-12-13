@@ -1,196 +1,78 @@
-<template>
-  <div class="app-container">
-    <!-- 固定导航栏 -->
-    <nav class="navbar">
-      <div class="navbar-content">
-        <div class="navbar-left">
-          <el-button type="primary" @click="goHome" color="#ffffff">首页</el-button>
-        </div>
-        <div class="navbar-right">
-          <el-dropdown trigger="hover" @command="handleCommand">
-            <span class="el-dropdown-link">
-              认证模块 <el-icon class="el-icon--right"><ArrowDown /></el-icon>
-            </span>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item command="/authentication/users">用户管理</el-dropdown-item>
-                <el-dropdown-item command="/authentication/roles">角色管理</el-dropdown-item>
-                <el-dropdown-item command="/authentication/userroles">用户角色管理</el-dropdown-item>
-              </el-dropdown-menu>
-            </template>
-          </el-dropdown>
-
-          <el-dropdown trigger="hover" @command="handleCommand">
-            <span class="el-dropdown-link">
-              商品模块 <el-icon class="el-icon--right"><ArrowDown /></el-icon>
-            </span>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item command="/product/products">商品管理</el-dropdown-item>
-                <el-dropdown-item command="/product/brands">品牌管理</el-dropdown-item>
-                <el-dropdown-item command="/product/productcategory">商品分类管理</el-dropdown-item>
-              </el-dropdown-menu>
-            </template>
-          </el-dropdown>
-
-          <el-dropdown trigger="hover" @command="handleCommand">
-            <span class="el-dropdown-link">
-              订单模块 <el-icon class="el-icon--right"><ArrowDown /></el-icon>
-            </span>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item command="/order/orders">订单管理</el-dropdown-item>
-                <el-dropdown-item command="/order/orderitems">订单项管理</el-dropdown-item>
-              </el-dropdown-menu>
-            </template>
-          </el-dropdown>
-
-          <el-dropdown trigger="hover" @command="handleCommand">
-            <span class="el-dropdown-link">
-              购物车模块 <el-icon class="el-icon--right"><ArrowDown /></el-icon>
-            </span>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item command="/cart">购物车管理</el-dropdown-item>
-              </el-dropdown-menu>
-            </template>
-          </el-dropdown>
-
-          <el-dropdown trigger="hover" @command="handleCommand">
-            <span class="el-dropdown-link">
-              秒杀模块 <el-icon class="el-icon--right"><ArrowDown /></el-icon>
-            </span>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item command="/secondkill/session">秒杀场次管理</el-dropdown-item>
-                <el-dropdown-item command="/secondkill/sku">秒杀商品管理</el-dropdown-item>
-              </el-dropdown-menu>
-            </template>
-          </el-dropdown>
-        </div>
-      </div>
-    </nav>
-
-    <!-- 主内容区域 -->
-    <main class="main-content">
-      <router-view />
-    </main>
+template>
+<div class="home">
+<h1>商城管理系统 - 模块测试页面</h1>
+<div class="module-list">
+  <div class="module-section">
+    <h2>认证模块 (Authentication)</h2>
+    <div class="link-group">
+      <RouterLink to="/manager/authentication/users" class="module-link">用户管理</RouterLink>
+      <RouterLink to="/manager/authentication/roles" class="module-link">角色管理</RouterLink>
+      <RouterLink to="/manager/authentication/userroles" class="module-link">用户角色管理</RouterLink>
+    </div>
   </div>
-</template>
 
+  <div class="module-section">
+    <h2>商品模块 (Product)</h2>
+    <div class="link-group">
+      <RouterLink to="/manager/product/products" class="module-link">商品管理</RouterLink>
+      <RouterLink to="/manager/product/brands" class="module-link">品牌管理</RouterLink>
+      <RouterLink to="/manager/product/productcategory" class="module-link">商品分类管理</RouterLink>
+    </div>
+  </div>
+
+  <div class="module-section">
+    <h2>订单模块 (Order)</h2>
+    <div class="link-group">
+      <RouterLink to="/manager/order/orders" class="module-link">订单管理</RouterLink>
+      <RouterLink to="/manager/order/orderitems" class="module-link">订单项管理</RouterLink>
+    </div>
+  </div>
+
+  <div class="module-section">
+    <h2>购物车模块 (Cart)</h2>
+    <div class="link-group">
+      <RouterLink to="/manager/cart" class="module-link">购物车管理</RouterLink>
+    </div>
+  </div>
+
+  <div class="module-section">
+    <h2>秒杀模块 (Secondkill)</h2>
+    <div class="link-group">
+      <RouterLink to="/manager/secondkill/session" class="module-link">秒杀场次管理</RouterLink>
+      <RouterLink to="/manager/secondkill/sku" class="module-link">秒杀商品管理</RouterLink>
+    </div>
+  </div>
+</div>
+
+</div>
 <script setup lang="ts">
-import { useRouter } from 'vue-router'
-import { ArrowDown } from '@element-plus/icons-vue'
 
-const router = useRouter()
 
-// 返回首页
-const goHome = () => {
-  router.push('/manager')
+// 处理菜单打开和关闭事件
+const handleOpen = (key: string) => {
+  console.log('opened', key)
 }
 
-// 处理下拉菜单命令
-const handleCommand = (command: string) => {
-  router.push(`/manager${command}`)
+const handleClose = (key: string) => {
+  console.log('closed', key)
 }
 </script>
 
 <style scoped>
-.app-container {
-  min-height: 100vh;
-  background-color: #f5f5f5;
-  position: relative;
-}
-
-/* 固定导航栏 - 占满屏幕全长 */
-.navbar {
-  background-color: #ffffff;
-  color: black;
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 1000;
-  height: 60px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  width: 100%; /* 确保宽度100% */
-}
-.navbar-left .el-button {
-  color: black;
-}
-
-/* 导航栏内容容器 */
-.navbar-content {
+.nav-layout {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  height: 100%;
-  padding: 0 20px;
-  max-width: 1400px; /* 内容最大宽度 */
-  margin: 0 auto; /* 居中 */
-  width: 100%; /* 容器宽度100% */
+  flex-direction: column;
+  height: 100vh;
 }
 
-.navbar-right {
-  display: flex;
-  align-items: center;
-  height: 100%;
-  color: black;
+.el-menu--horizontal {
+  border-bottom: none;
+  min-height: 60px;
 }
 
-.navbar-right {
-  gap: 20px;
-}
-
-/* 下拉菜单样式 */
-.el-dropdown-link {
-  display: flex;
-  align-items: center;
-  color: black;
-  font-size: 14px;
-  cursor: pointer;
-  height: 100%;
-  padding: 0 10px;
-  transition: background-color 0.3s;
-}
-
-.el-dropdown-link:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-}
-
-/* 主内容区域 */
 .main-content {
-  padding-top: 60px; /* 等于导航栏高度 */
-  min-height: calc(100vh - 60px);
-  background-color: #f5f5f5;
-}
-
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .navbar-content {
-    padding: 0 10px;
-  }
-
-  .navbar-right {
-    gap: 10px;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-  }
-
-  .el-dropdown-link {
-    font-size: 12px;
-    padding: 0 5px;
-  }
-}
-
-@media (max-width: 480px) {
-  .navbar-right {
-    gap: 5px;
-  }
-
-  .el-dropdown-link {
-    font-size: 11px;
-    padding: 0 3px;
-  }
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
 }
 </style>
