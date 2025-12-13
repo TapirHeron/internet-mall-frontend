@@ -23,7 +23,7 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
-import { getToken } from '@shared/utils/cache'
+import { getToken } from '@/shared/utils/cache'
 
 const router = useRouter()
 const handleUserLogin = () => {
@@ -46,8 +46,8 @@ const handleAdminLogin = () => {
     // 已有账号，直接跳转到管理端
     router.push('/manager')
   } else {
-    // 未登录，跳转到登录页面
-    router.push('/admin-login')
+    // 未登录，跳转到管理员登录页面
+    router.push('/login')
   }
 }
 </script>
