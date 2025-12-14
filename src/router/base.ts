@@ -37,6 +37,16 @@ const routes: Array<RouteRecordRaw> = [
         path: "register",
         component: () => import("@/apps/user/views/Register.vue"),
         meta: { title: "用户注册", isNavigationMenu: false }
+      },
+      {
+        path: "product/products",
+        component: () => import("@/apps/mall/views/products.vue"),
+        meta: { title: "商品列表", isNavigationMenu: false }
+      },
+      {
+        path: "cart",
+        component: () => import("@/apps/mall/views/cart.vue"),
+        meta: { title: "购物车", isNavigationMenu: false }
       }
     ]
   },
@@ -68,6 +78,7 @@ const routes: Array<RouteRecordRaw> = [
         component: () => import("@/shared/components/modules/authentication/userroles.vue")
       },
       // Product 模块
+      
       {
         path: "product/products",
         name: "Products",
