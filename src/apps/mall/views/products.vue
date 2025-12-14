@@ -162,10 +162,31 @@ const getDataList = () => {
     dataListLoading.value = false
   })
 }
-
 // 模拟加入购物车,未实现实际逻辑
 const addToCart = (item: any) => {
-  ElMessage.success(`已将 "${item.productName}" 加入购物车`)
+
+  const cartItem = {
+    productId: item.productId,
+    productName: item.productName,
+    productImage: item.picUrl || `https://via.placeholder.com/220x220/f4f4f4/666?text=Product-${item.productId}`,
+    productPrice: item.price,
+    quantity: 1, // 默认添加数量为1
+    isChecked: 1 // 默认选中状态
+  }
+
+  http.request({
+    url: http.adornUrl('/cart/cart/saveByUserId'),
+    method: 'post',
+    data: http.adornData(cartItem)
+  }).then((response: IHttpResponse) => {
+    if (response && response.code === 200) {
+      ElMessage.success(`已将 "${item.productName}" 加入购物车`)
+    } else {
+      ElMessage.error(response?.msg || '添加失败')
+    }
+  }).catch(() => {
+    ElMessage.error('网络异常，请稍后再试')
+  })
 }
 
 // 关键词高亮辅助函数
