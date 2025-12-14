@@ -268,7 +268,7 @@ const currentChangeHandle = (val: number) => {
 const updateQuantity = (row: any) => {
   http
     .request({
-      url: '/cart/cart/update',
+      url: http.adornUrl('/cart/cart/update'),
       method: 'post',
       data: {
         cartId: row.cartId,
@@ -287,6 +287,7 @@ const updateQuantity = (row: any) => {
 
 // 删除单个
 const deleteHandle = (id: number) => {
+  console.log('删除', id)
   ElMessageBox.confirm('确定要删除该项吗？', '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
@@ -294,7 +295,7 @@ const deleteHandle = (id: number) => {
   }).then(() => {
     http
       .request({
-        url: '/cart/cart/delete',
+        url: http.adornUrl('/cart/cart/delete'),
         method: 'post',
         data: [id]
       })
