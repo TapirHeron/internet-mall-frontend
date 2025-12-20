@@ -116,6 +116,7 @@ import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { useHttp } from '@/shared/composables/useHttp'
 import { IHttpResponse } from '@/types/interface'
+import { BusinessCode } from '@/constants/response'
 
 const http = useHttp()
 
@@ -205,7 +206,7 @@ const loadUserInfo = () => {
     url: http.adornUrl(`/authentication/users/info/${dataForm.userId}`),
     method: 'get',
   }).then((response: IHttpResponse) => {
-    if (response && response.code === 200) {
+    if (response && response.code === BusinessCode.SUCCESS) {
       return response.data
     }
     ElMessage.error(response?.msg || '获取用户信息失败')
@@ -257,7 +258,7 @@ const dataFormSubmit = () => {
         data: http.adornData(submitData)
       }).then((response: any) => {
         submitLoading.value = false
-        if (response && response.code === 200) {
+        if (response && response.code === BusinessCode.SUCCESS) {
           ElMessage({
             message: dataForm.userId ? '修改成功' : '新增成功',
             type: 'success',

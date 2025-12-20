@@ -182,6 +182,7 @@ import AddOrUpdate from './productcategory-add-or-update.vue'
 import { isAuth } from '@shared/utils/auth'
 import { useHttp } from '@shared/composables/useHttp'
 import { IHttpResponse, IPageResponseBody } from '@/types/interface'
+import { BusinessCode } from '@/constants/response'
 
 const http = useHttp()
 
@@ -214,7 +215,7 @@ const getDataList = () => {
       'key': dataForm.key
     })
   }).then((response: IHttpResponse) => {
-    if (response && response.code === 200) {
+    if (response && response.code === BusinessCode.SUCCESS) {
       return response.data
     }
     dataList.value = []
@@ -277,7 +278,7 @@ const deleteHandle = (id?: number) => {
       method: 'post',
       data: ids
     }).then((response: IHttpResponse) => {
-      if (response && response.code === 200) {
+      if (response && response.code === BusinessCode.SUCCESS) {
         ElMessage.success('删除成功')
         getDataList()
       } else {

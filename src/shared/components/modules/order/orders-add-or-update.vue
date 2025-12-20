@@ -156,6 +156,7 @@ import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { useHttp } from '@shared/composables/useHttp'
 import { IHttpResponse } from '@/types/interface'
+import { BusinessCode } from '@/constants/response'
 
 const http = useHttp()
 const emit = defineEmits<{
@@ -231,7 +232,7 @@ const dataFormSubmit = () => {
         method: requestMethod,
         data: http.adornData(dataForm)
       }).then((response: IHttpResponse) => {
-        if (response && response.code === 200) {
+        if (response && response.code === BusinessCode.SUCCESS) {
           ElMessage.success('操作成功')
           handleClose()
           emit('refreshDataList')
@@ -259,7 +260,7 @@ const init = (id?: number) => {
         url: http.adornUrl(`/order/orders/info/${dataForm.orderId}`),
         method: 'get'
       }).then((response: IHttpResponse) => {
-        if (response && response.code === 200) {
+        if (response && response.code === BusinessCode.SUCCESS) {
           Object.assign(dataForm, response.data.orders)
         }
       })

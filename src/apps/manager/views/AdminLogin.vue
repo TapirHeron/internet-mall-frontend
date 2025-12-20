@@ -44,6 +44,7 @@ import { useAppStore } from "@/stores/stores";
 import { useRouter } from "vue-router";
 import { useHttp } from "@/shared/composables/useHttp";
 import { IHttpResponse } from '@/types/interface'
+import { BusinessCode } from '@/constants/response'
 
 const store = useAppStore();
 const router = useRouter();
@@ -75,7 +76,7 @@ const getCaptchaUrl = () => {
       url: http.adornUrl("/authentication/admin/captchaImage"),
       method: "get",
     }).then((response: IHttpResponse) => {
-    if (response.code === 200) {
+    if (response.code === BusinessCode.SUCCESS) {
       return response.data;
     }
   }).then((data: any) => {
@@ -98,7 +99,7 @@ const onLogin = () => {
         data: login
       }).then((response: IHttpResponse) => {
           state.loading = false;
-          if (response.code === 200) {
+          if (response.code === BusinessCode.SUCCESS) {
             return response.data;
           }
           ElMessage.error(response.msg);

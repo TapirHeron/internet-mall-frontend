@@ -197,6 +197,7 @@ import { Search, Refresh, Plus, Delete, Edit } from '@element-plus/icons-vue'
 import AddOrUpdate from './users-add-or-update.vue'
 import { useHttp } from '@shared/composables/useHttp'
 import { IHttpResponse, IPageResponseBody } from '@/types/interface'
+import { BusinessCode } from '@/constants/response'
 
 const http = useHttp()
 
@@ -225,7 +226,7 @@ const getDataList = () => {
       key: dataForm.key
     }
   }).then((response: IHttpResponse) => {
-    if (response && response.code === 200) {
+    if (response && response.code === BusinessCode.SUCCESS) {
       return response.data
     }
     dataList.value = []
@@ -303,7 +304,7 @@ const deleteHandle = (id?: number) => {
       method: 'post',
       data: ids
     }).then((response: any) => {
-      if (response && response.code === 200) {
+      if (response && response.code === BusinessCode.SUCCESS) {
         ElMessage({
           message: '删除成功',
           type: 'success',
