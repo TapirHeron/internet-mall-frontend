@@ -3,12 +3,12 @@
     <!-- 1. 顶部搜索与工具栏 (仿京东头部) -->
     <div class="jd-header-bar">
       <div class="w-1200 search-row">
-        <div class="logo-text">商城</div>
+        <div class="logo-text">91商城</div>
         <div class="search-input-group">
-          <input 
-            v-model="dataForm.key" 
+          <input
+            v-model="dataForm.key"
             @keyup.enter="getDataList()"
-            placeholder="请输入商品名称" 
+            placeholder="请输入商品名称"
             class="jd-input"
           />
           <button @click="getDataList()" class="jd-search-btn">
@@ -18,6 +18,31 @@
         <div class="cart-btn" @click="goToCart">
           <el-icon><ShoppingCart /></el-icon> 我的购物车
         </div>
+
+          <!-- 用户头像和下拉菜单 -->
+          <el-dropdown class="user-dropdown" trigger="click" @command="handleUserCommand">
+            <div class="user-avatar-wrapper">
+              <el-avatar :size="36" :src="userAvatar" class="user-avatar" />
+              <el-icon class="arrow-down"><ArrowDown /></el-icon>
+            </div>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item command="userInfo">
+                  <el-icon><User /></el-icon> 用户信息
+                </el-dropdown-item>
+                <el-dropdown-item command="myOrders">
+                  <el-icon><Document /></el-icon> 我的订单
+                </el-dropdown-item>
+                <el-dropdown-item command="logout" divided>
+                  <el-icon><SwitchButton /></el-icon> 退出登录
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+
+
+
+
       </div>
     </div>
 
@@ -43,9 +68,9 @@
       <el-empty v-if="dataList.length === 0 && !dataListLoading" description="暂无商品"></el-empty>
 
       <!-- 商品卡片循环 -->
-      <div 
-        v-for="item in dataList" 
-        :key="item.productId" 
+      <div
+        v-for="item in dataList"
+        :key="item.productId"
         class="gl-item"
       >
         <div class="gl-i-wrap">
@@ -55,12 +80,12 @@
               <img :src="item.picUrl || `https://via.placeholder.com/220x220/f4f4f4/666?text=Product-${item.productId}`" :alt="item.productName" />
             </a>
           </div>
-          
+
           <!-- 价格 -->
           <div class="p-price">
             <strong><em>¥</em><i>{{ item.price }}</i></strong>
           </div>
-          
+
           <!-- 标题 -->
           <div class="p-name">
             <a href="javascript:;" :title="item.productName">
@@ -68,17 +93,17 @@
               <span v-html="highlightKeyword(item.productName)"></span>
             </a>
           </div>
-          
+
           <!-- 评价/销量 -->
           <div class="p-commit">
             <strong>{{ item.saleCount || 0 }}+</strong> 条评价
           </div>
-          
+
           <!-- 店铺/品牌 -->
           <div class="p-shop">
             <span class="shop-name">品牌ID: {{ item.brandId }} 旗舰店</span>
           </div>
-          
+
           <!-- 底部图标 -->
           <div class="p-icons">
             <i class="goods-icons">京东物流</i>
@@ -117,7 +142,7 @@ import { ref, reactive, onActivated, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Search, ShoppingCart } from '@element-plus/icons-vue'
 // 假设这些是你项目中的工具，为了演示我保留了引用结构，实际运行时请确保路径正确
-import { useHttp } from '@shared/composables/useHttp' 
+import { useHttp } from '@/shared/composables/useHttp'
 import { IHttpResponse, IPageResponseBody } from '@/types/interface'
 import { useRouter } from 'vue-router'
 const http = useHttp()
@@ -127,6 +152,9 @@ const router = useRouter()
 const dataForm = reactive({
   key: ''
 })
+
+// 用户头像
+const userAvatar = ref('/images/user.png')
 
 // 数据列表相关
 const dataList = ref<any[]>([])
@@ -162,7 +190,7 @@ const getDataList = () => {
     dataListLoading.value = false
   })
 }
-// 模拟加入购物车,未实现实际逻辑
+// 模拟加入购物车
 const addToCart = (item: any) => {
 
   const cartItem = {
@@ -217,6 +245,28 @@ const goToCart = () => {
 onMounted(() => {
   getDataList()
 })
+
+
+// 处理用户下拉菜单命令
+const handleUserCommand = (command: string) => {
+  switch (command) {
+    case 'userInfo':
+      router.push('/user/info')
+      break
+    case 'myOrders':
+      // 这里可以跳转到订单页面，暂时用购物车页面代替
+      router.push('/user/cart')
+      break
+    case 'logout':
+      ElMessage.info('退出登录功能待实现')
+      // 实际项目中这里应该清除用户认证信息并跳转到登录页
+      break
+    default:
+      break
+  }
+}
+
+
 </script>
 
 <style scoped>
@@ -239,6 +289,38 @@ onMounted(() => {
 .jd-input { flex: 1; border: none; padding: 8px 10px; outline: none; height: 36px; }
 .jd-search-btn { background: #e4393c; color: #fff; border: none; width: 80px; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px;}
 .cart-btn { margin-left: 40px; border: 1px solid #eee; padding: 8px 20px; color: #e4393c; background: #fff; cursor: pointer; display: flex; align-items: center; gap: 5px; font-size: 12px;}
+
+
+.user-dropdown { display: flex;
+  align-items: center;
+   gap: 20px;
+  position: absolute;
+  top: 30px;
+  right: calc((100% - 1200px) / 2);
+}
+
+
+
+/* 用户头像和下拉菜单样式 */
+.user-dropdown {
+  cursor: pointer;
+}
+
+.user-avatar-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.user-avatar {
+  border: 2px solid #e4393c;
+}
+
+.arrow-down {
+  color: #999;
+  font-size: 14px;
+}
+
 
 /* --- 筛选条 --- */
 .filter-bar { background: #fff; padding: 10px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #eee; }
@@ -300,9 +382,9 @@ onMounted(() => {
 .icon-new { border-color: #41b035; color: #41b035; }
 
 /* 悬浮按钮区 */
-.p-operate { 
+.p-operate {
   display: none; /* 默认隐藏 */
-  width: 100%; 
+  width: 100%;
   margin-top: 10px;
   justify-content: space-between;
 }
