@@ -40,9 +40,6 @@
             </template>
           </el-dropdown>
 
-
-
-
       </div>
     </div>
 
@@ -142,7 +139,7 @@ import { ref, reactive, onActivated, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Search, ShoppingCart } from '@element-plus/icons-vue'
 // 假设这些是你项目中的工具，为了演示我保留了引用结构，实际运行时请确保路径正确
-import { useHttp } from '@/shared/composables/useHttp'
+import { useHttp } from '@shared/composables/useHttp'
 import { IHttpResponse, IPageResponseBody } from '@/types/interface'
 import { useRouter } from 'vue-router'
 import { BusinessCode } from '@/constants/response'
@@ -252,6 +249,7 @@ onMounted(() => {
 const handleUserCommand = (command: string) => {
   switch (command) {
     case 'userInfo':
+      //TODO 跳转到用户信息页面(未实现)
       router.push('/user/info')
       break
     case 'myOrders':

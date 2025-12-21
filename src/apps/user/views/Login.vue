@@ -33,6 +33,7 @@ import { setCache } from '@/shared/utils/cache'
 import { useHttp } from '@/shared/composables/useHttp'
 import { BusinessCode } from '@/constants/response'
 import { validateTokenThenRedirect } from '@/shared/utils/utils'
+import { IHttpResponse } from "@/types/interface";
 
 const http = useHttp();
 const router = useRouter();
@@ -50,11 +51,15 @@ const getCaptchaUrl = () => {
   http.request({
     url: http.adornUrl("/authentication/authenticate/captchaImage"),
     method: "get",
-  }).then((res: any) => {
+  }).then((res: IHttpResponse) => {
     if (res.code === BusinessCode.SUCCESS) {
-      loginForm.uuid = res.uuid;
-      state.captchaUrl = `data:image/jpeg;base64,${res.img}`;
+      return res.data;
     }
+  }).then((data: any) => {
+    loginForm.uuid = data.uuid;
+    state.captchaUrl = `data:image/png;base64,${data.img}`;
+  }).catch(() => {
+    ElMessage.error("获取验证码失败");
   });
 };
 
@@ -74,7 +79,7 @@ const onLogin = () => {
           setCache(CacheToken, res.data, true);
           ElMessage.success("登录成功");
           // 登录成功后，通常跳转回主应用的首页，或者用户中心的首页
-          router.push("/");
+          router.push("/user/product/products");
         } else {
           ElMessage.error(res.msg);
           onRefreshCode();

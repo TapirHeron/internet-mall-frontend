@@ -11,6 +11,9 @@
       <el-form-item label="手机号" prop="mobile">
         <el-input v-model="registerForm.mobile" placeholder="请输入手机号" />
       </el-form-item>
+      <el-form-item label="邮箱" prop="email">
+        <el-input v-model="registerForm.email" placeholder="请输入邮箱" />
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" :loading="loading" class="w-100" @click="onRegister">注册</el-button>
       </el-form-item>
@@ -25,19 +28,20 @@
 import { reactive, ref } from "vue";
 import { ElMessage } from "element-plus";
 import { useRouter } from "vue-router";
-import { useHttp} from '@shared/composables/useHttp'
+import { useHttp} from '@/shared/composables/useHttp'
 import { BusinessCode } from '@/constants/response'
 
 const http = useHttp();
 const router = useRouter();
 const formRef = ref();
 const loading = ref(false);
-const registerForm = reactive({ username: "", password: "", mobile: "" });
+const registerForm = reactive({ username: "", password: "", mobile: "", email: "" });
 
 const rules = {
   username: [{ required: true, message: "必填", trigger: "blur" }],
   password: [{ required: true, message: "必填", trigger: "blur" }],
-  mobile: [{ required: true, message: "必填", trigger: "blur" }]
+  mobile: [{ required: true, message: "必填", trigger: "blur" }],
+  email: [{ required: true, message: "必填", trigger: "blur" }]
 };
 
 const onRegister = () => {

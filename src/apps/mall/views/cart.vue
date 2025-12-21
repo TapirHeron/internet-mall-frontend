@@ -169,7 +169,7 @@ import { get } from 'lodash'
 onMounted(() => {
   // 初始化
   getDataList()
-  
+
 })
 const http = useHttp()
 
@@ -340,7 +340,9 @@ const deleteSelected = () => {
 // 去结算（模拟）
 const goToCheckout = () => {
   if (selectedCount.value === 0) return
-  // 这里可跳转到订单确认页，或调用结算接口
+  // 这里可跳转到订单确认页，或调用结算接口，向/order/common/createOrder发送请求
+
+
   ElMessage.success('跳转结算（功能待实现）')
 }
 
