@@ -77,16 +77,17 @@ const onLogin = () => {
       }).then((res: IHttpResponse) => {
         state.loading = false;
         if (res.code === BusinessCode.SUCCESS) {
-          setCache(CacheToken, res.data?.token, false);
-          ElMessage.success("登录成功");
-          // 登录成功后，通常跳转回主应用的首页，或者用户中心的首页
-          router.push("/user/product/products");
-        } else {
-          onRefreshCode();
-          throw new Error("登录失败");
+          return res.data;
         }
+        onRefreshCode();
+        throw new Error("登录失败");
+      }).then((data: any) => {
+        setCache(CacheToken, data.token, false);
+        ElMessage.success("登录成功");
+        // 登录成功后，通常跳转回主应用的首页，或者用户中心的首页
+        router.push("/user/product/products");
       }).catch((err: Error) => {
-        ElMessage.error(err.message);
+        ElMessage.error(err.message || "登录失败");
         state.loading = false;
         onRefreshCode();
       });

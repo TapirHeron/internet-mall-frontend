@@ -86,7 +86,7 @@ const getCaptchaUrl = () => {
     login.uuid = data.uuid;
     state.captchaUrl = `data:image/jpeg;base64,${data.img}`;
   }).catch((err: Error) => {
-    ElMessage.error(err.message);
+    ElMessage.error(err.message || "登录失败");
   });
 };
 
