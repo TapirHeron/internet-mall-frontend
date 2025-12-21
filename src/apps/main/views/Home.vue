@@ -27,15 +27,7 @@ import { getToken } from '@/shared/utils/cache'
 
 const router = useRouter()
 const handleUserLogin = () => {
-  const token = getToken()
-
-  if (token) {
-    // 已有账号，直接跳转到用户端首页
-    router.push('/user/home')
-  } else {
-    // 未登录，跳转到登录页面
-    router.push('/user/login')
-  }
+  router.push('/user/login')
 }
 // 处理管理员登录跳转
 const handleAdminLogin = () => {

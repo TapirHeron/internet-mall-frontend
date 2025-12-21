@@ -1,6 +1,10 @@
-import { IFunction, IObject } from "@/types/interface";
-import { debounce, DebouncedFunc, DebounceSettings } from "lodash";
+import { IFunction, IHttpResponse, IObject } from '@/types/interface'
+import { debounce, DebouncedFunc, DebounceSettings} from 'lodash'
 import type { App, Plugin } from "vue";
+import { getToken } from '@shared/utils/cache'
+import { useHttp } from '@shared/composables/useHttp'
+import { BusinessCode } from '@/constants/response'
+import router from '@/router/router'
 
 /**
  * 获取对象下的字段值
@@ -241,3 +245,30 @@ export const useDebounce = (
     ...options
   });
 };
+export const validateTokenThenRedirect = async (path: string): Promise<boolean> => {
+  const token = getToken();
+  if (!token) {
+    return false;
+  }
+
+  const http = useHttp();
+  try {
+    const res: IHttpResponse = await http.request({
+      url: http.adornUrl('authentication/authenticate/validate'),
+      method: 'get',
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+
+    if (res.code === BusinessCode.SUCCESS) {
+      await router.push(path);
+      return true;
+    }
+    return false;
+  } catch (err) {
+    // 可根据需要添加日志上报或提示
+    return false;
+  }
+};
+

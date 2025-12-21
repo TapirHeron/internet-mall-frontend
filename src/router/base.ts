@@ -25,7 +25,7 @@ const routes: Array<RouteRecordRaw> = [
   },
   {
     path: "/user",
-    component: () => import("@shared/components/views/Layout.vue"),
+    component: () => import("@/shared/components/views/Layout.vue"),
     meta: { title: "用户端", isNavigationMenu: false },
     children: [
       {
@@ -78,7 +78,7 @@ const routes: Array<RouteRecordRaw> = [
         component: () => import("@/shared/components/modules/authentication/userroles.vue")
       },
       // Product 模块
-      
+
       {
         path: "product/products",
         name: "Products",

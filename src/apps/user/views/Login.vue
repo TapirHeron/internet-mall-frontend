@@ -29,8 +29,10 @@ import { onMounted, reactive, ref } from "vue";
 import { ElMessage } from "element-plus";
 import { useRouter } from "vue-router";
 import { CacheToken } from "@/constants/cacheKey";
-import { setCache } from "@/shared/utils/cache";
-import { useHttp } from '@shared/composables/useHttp'
+import { setCache } from '@/shared/utils/cache'
+import { useHttp } from '@/shared/composables/useHttp'
+import { BusinessCode } from '@/constants/response'
+import { validateTokenThenRedirect } from '@/shared/utils/utils'
 
 const http = useHttp();
 const router = useRouter();
@@ -49,7 +51,7 @@ const getCaptchaUrl = () => {
     url: http.adornUrl("/authentication/authenticate/captchaImage"),
     method: "get",
   }).then((res: any) => {
-    if (res.code === 0) {
+    if (res.code === BusinessCode.SUCCESS) {
       loginForm.uuid = res.uuid;
       state.captchaUrl = `data:image/jpeg;base64,${res.img}`;
     }
@@ -68,7 +70,7 @@ const onLogin = () => {
         data: loginForm
       }).then((res: any) => {
         state.loading = false;
-        if (res.code === 0) {
+        if (res.code === BusinessCode.SUCCESS) {
           setCache(CacheToken, res.data, true);
           ElMessage.success("登录成功");
           // 登录成功后，通常跳转回主应用的首页，或者用户中心的首页
@@ -77,12 +79,18 @@ const onLogin = () => {
           ElMessage.error(res.msg);
           onRefreshCode();
         }
-      }).catch(() => { state.loading = false; onRefreshCode(); });
+      }).catch(() => {
+        state.loading = false;
+        onRefreshCode();
+      });
     }
   });
 };
 
-onMounted(() => getCaptchaUrl());
+onMounted(() => {
+  validateTokenThenRedirect("/user/product/products");
+  getCaptchaUrl()
+});
 </script>
 
 <style scoped>

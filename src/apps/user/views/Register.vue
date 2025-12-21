@@ -26,6 +26,7 @@ import { reactive, ref } from "vue";
 import { ElMessage } from "element-plus";
 import { useRouter } from "vue-router";
 import { useHttp} from '@shared/composables/useHttp'
+import { BusinessCode } from '@/constants/response'
 
 const http = useHttp();
 const router = useRouter();
@@ -49,7 +50,7 @@ const onRegister = () => {
         data: registerForm
       }).then((res: any) => {
         loading.value = false;
-        if (res.code === 0) {
+        if (res.code === BusinessCode.SUCCESS) {
           ElMessage.success("注册成功");
           router.push("/user/login");
         } else {

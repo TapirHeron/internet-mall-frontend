@@ -145,6 +145,7 @@ import { Search, ShoppingCart } from '@element-plus/icons-vue'
 import { useHttp } from '@/shared/composables/useHttp'
 import { IHttpResponse, IPageResponseBody } from '@/types/interface'
 import { useRouter } from 'vue-router'
+import { BusinessCode } from '@/constants/response'
 const http = useHttp()
 const router = useRouter()
 
@@ -175,7 +176,7 @@ const getDataList = () => {
       'key': dataForm.key
     })
   }).then((response: IHttpResponse) => {
-    if (response && response.code === 200) {
+    if (response && response.code === BusinessCode.SUCCESS) {
       return response.data
     }
     // 模拟空数据或错误处理
@@ -207,7 +208,7 @@ const addToCart = (item: any) => {
     method: 'post',
     data: http.adornData(cartItem)
   }).then((response: IHttpResponse) => {
-    if (response && response.code === 200) {
+    if (response && response.code === BusinessCode.SUCCESS) {
       ElMessage.success(`已将 "${item.productName}" 加入购物车`)
     } else {
       ElMessage.error(response?.msg || '添加失败')
