@@ -67,7 +67,6 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
-import { getToken } from '@/shared/utils/cache'
 import * as echarts from 'echarts'
 import { onMounted, ref, watch } from 'vue'
 

@@ -164,6 +164,7 @@ import { isAuth } from '@shared/utils/auth'
 import { useHttp } from '@shared/composables/useHttp'
 import type { IHttpResponse, IPageResponseBody } from '@/types/interface'
 import { get } from 'lodash'
+import { BusinessCode } from '@/constants/response'
 
 
 onMounted(() => {
@@ -230,7 +231,7 @@ const getDataList = () => {
       })
     })
     .then((response: IHttpResponse) => {
-      if (response && response.code === 200) {
+      if (response && response.code === BusinessCode.SUCCESS) {
         return response.data
       }
       return { page: { records: [], total: 0 } }
@@ -241,8 +242,7 @@ const getDataList = () => {
       // 重置全选状态
       allSelected.value = false
       dataListSelections.value = []
-    })
-    .finally(() => {
+    }).finally(() => {
       dataListLoading.value = false
     })
 }
@@ -274,14 +274,13 @@ const updateQuantity = (row: any) => {
         cartId: row.cartId,
         quantity: row.quantity
       }
-    })
-    .then((res) => {
-      if (res.code !== 200) {
-        ElMessage.error(res.msg || '更新失败')
+    }).then((res) => {
+      if (res.code === BusinessCode.SUCCESS) {
+        return
       }
-    })
-    .catch(() => {
-      ElMessage.error('网络错误')
+      throw new Error(res.msg || '更新失败')
+  }).catch((err: Error) => {
+      ElMessage.error(err.message)
     })
 }
 
@@ -293,20 +292,20 @@ const deleteHandle = (id: number) => {
     cancelButtonText: '取消',
     type: 'warning'
   }).then(() => {
-    http
-      .request({
+    http.request({
         url: http.adornUrl('/cart/cart/delete'),
         method: 'post',
         data: [id]
-      })
-      .then((res) => {
-        if (res.code === 200) {
+      }).then((res) => {
+        if (res.code === BusinessCode.SUCCESS) {
           ElMessage.success('删除成功')
           getDataList()
-        } else {
-          ElMessage.error(res.msg || '删除失败')
+          return
         }
-      })
+        throw new Error(res.msg || '删除失败')
+      }).catch((error: Error) => {
+        ElMessage.error(error.message || '删除失败')
+    })
   })
 }
 
@@ -320,20 +319,20 @@ const deleteSelected = () => {
     cancelButtonText: '取消',
     type: 'warning'
   }).then(() => {
-    http
-      .request({
+    http.request({
         url: http.adornUrl('/cart/cart/delete'),
         method: 'post',
         data: ids
-      })
-      .then((res) => {
-        if (res.code === 200) {
+      }).then((res: IHttpResponse) => {
+        if (res.code === BusinessCode.SUCCESS) {
           ElMessage.success('删除成功')
           getDataList()
-        } else {
-          ElMessage.error(res.msg || '删除失败')
+          return
         }
-      })
+        throw new Error(res.msg || '删除失败')
+      }).catch((error: Error) => {
+        ElMessage.error(error.message || '删除失败')
+    })
   })
 }
 

@@ -55,11 +55,12 @@ const getCaptchaUrl = () => {
     if (res.code === BusinessCode.SUCCESS) {
       return res.data;
     }
+    throw new Error("获取验证码失败");
   }).then((data: any) => {
     loginForm.uuid = data.uuid;
     state.captchaUrl = `data:image/png;base64,${data.img}`;
-  }).catch(() => {
-    ElMessage.error("获取验证码失败");
+  }).catch((err: Error) => {
+    ElMessage.error(err.message);
   });
 };
 
@@ -73,18 +74,19 @@ const onLogin = () => {
         url: http.adornUrl("/api/authentication/authenticate/login"),
         method: "post",
         data: loginForm
-      }).then((res: any) => {
+      }).then((res: IHttpResponse) => {
         state.loading = false;
         if (res.code === BusinessCode.SUCCESS) {
-          setCache(CacheToken, res.data, true);
+          setCache(CacheToken, res.data?.token, false);
           ElMessage.success("登录成功");
           // 登录成功后，通常跳转回主应用的首页，或者用户中心的首页
           router.push("/user/product/products");
         } else {
-          ElMessage.error(res.msg);
           onRefreshCode();
+          throw new Error("登录失败");
         }
-      }).catch(() => {
+      }).catch((err: Error) => {
+        ElMessage.error(err.message);
         state.loading = false;
         onRefreshCode();
       });

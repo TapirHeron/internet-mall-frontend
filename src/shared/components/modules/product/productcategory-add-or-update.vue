@@ -126,9 +126,11 @@ const dataFormSubmit = () => {
           ElMessage.success('操作成功')
           handleClose()
           emit('refreshDataList')
-        } else {
-          ElMessage.error(response.msg || '操作失败')
+          return
         }
+        throw new Error(response.msg || '操作失败')
+      }).catch((err: Error) => {
+        ElMessage.error(err.message)
       }).finally(() => {
         submitLoading.value = false
       })

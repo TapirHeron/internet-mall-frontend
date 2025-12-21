@@ -245,9 +245,12 @@ const getDataList = () => {
     }
     dataList.value = []
     totalPage.value = 0
+    throw new Error('获取数据失败')
   }).then((data: IPageResponseBody) => {
     dataList.value = data.page.records || []
     totalPage.value = data.page.total == null ? 0 : data.page.total
+  }).catch((error: Error) => {
+    ElMessage.error(error.message)
   }).finally(() => {
     dataListLoading.value = false
   })
@@ -306,11 +309,12 @@ const deleteHandle = (id?: number) => {
       if (response && response.code === BusinessCode.SUCCESS) {
         ElMessage.success('删除成功')
         getDataList()
-      } else {
-        ElMessage.error(response.msg || '删除失败')
+        return
       }
+      throw new Error(response.msg || '删除失败')
     })
-  }).catch(() => {
+  }).catch((error: Error) => {
+    ElMessage.error(error.message || '删除失败')
     // 取消删除
   })
 }

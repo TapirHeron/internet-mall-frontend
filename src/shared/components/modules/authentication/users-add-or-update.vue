@@ -209,7 +209,7 @@ const loadUserInfo = () => {
     if (response && response.code === BusinessCode.SUCCESS) {
       return response.data
     }
-    ElMessage.error(response?.msg || '获取用户信息失败')
+    throw new Error(response?.msg || '获取用户信息失败')
   }).then((data: any) => {
     const user = data?.users
     dataForm.username = user.username || ''
@@ -222,7 +222,6 @@ const loadUserInfo = () => {
     dataForm.createTime = user.createTime || ''
     dataForm.updateTime = user.updateTime || ''
   }).catch((error: any) => {
-    console.error('获取用户信息失败:', error)
     ElMessage.error('获取用户信息失败，请稍后重试')
   })
 }
@@ -269,7 +268,8 @@ const dataFormSubmit = () => {
             }
           })
         }
-      }).catch((error: any) => {
+      }).catch((error: Error) => {
+        ElMessage.error(error.message)
         submitLoading.value = false
       })
     } else {

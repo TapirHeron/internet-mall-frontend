@@ -78,12 +78,15 @@ const getCaptchaUrl = () => {
       url: http.adornUrl("/authentication/admin/captchaImage"),
       method: "get",
     }).then((response: IHttpResponse) => {
-    if (response.code === BusinessCode.SUCCESS) {
-      return response.data;
+    if (response.code !== BusinessCode.SUCCESS) {
+      throw new Error(response.msg);
     }
+    return response.data;
   }).then((data: any) => {
     login.uuid = data.uuid;
     state.captchaUrl = `data:image/jpeg;base64,${data.img}`;
+  }).catch((err: Error) => {
+    ElMessage.error(err.message);
   });
 };
 
@@ -100,23 +103,23 @@ const onLogin = () => {
         method: "post",
         data: login
       }).then((response: IHttpResponse) => {
-          state.loading = false;
-          if (response.code === BusinessCode.SUCCESS) {
-            return response.data;
-          }
-          ElMessage.error(response.msg);
-          onRefreshCode();
+        state.loading = false;
+        if (response.code === BusinessCode.SUCCESS) {
+          return response.data;
+        }
+        onRefreshCode();
+        throw new Error(response.msg);
       }).then((data: any) => {
         setCache(CacheToken, data?.token, false);
         ElMessage.success(data?.message);
         router.push('/manager')
-      }).catch(() => {
-          state.loading = false;
-          onRefreshCode();
+      }).catch((err: Error) => {
+        state.loading = false;
+        ElMessage.error(err.message);
+        onRefreshCode();
       });
     }
   });
-  // router.push('/manager')
 };
 </script>
 

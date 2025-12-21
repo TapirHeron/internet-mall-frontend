@@ -74,7 +74,7 @@
           <!-- 图片 (由于接口未提供图片，这里使用占位符，实际请替换为 item.picUrl) -->
           <div class="p-img">
             <a href="javascript:;" target="_blank">
-              <img :src="item.picUrl || `https://via.placeholder.com/220x220/f4f4f4/666?text=Product-${item.productId}`" :alt="item.productName" />
+              <img :src="item.picUrl || `https://m.360buyimg.com/babel/jfs/t20280615/318148/22/9216/14627/684fdc85Fa154b4e0/0742847dfed41e81.png`" :alt="item.productName" />
             </a>
           </div>
 
@@ -179,11 +179,14 @@ const getDataList = () => {
     // 模拟空数据或错误处理
     dataList.value = []
     totalPage.value = 0
+    throw new Error('获取数据失败')
   }).then((data: IPageResponseBody) => {
     if(data && data.page) {
       dataList.value = data.page.records || []
       totalPage.value = data.page.total == null ? 0 : data.page.total
     }
+  }).catch((error: Error) => {
+    ElMessage.error(error.message)
   }).finally(() => {
     dataListLoading.value = false
   })
@@ -207,11 +210,11 @@ const addToCart = (item: any) => {
   }).then((response: IHttpResponse) => {
     if (response && response.code === BusinessCode.SUCCESS) {
       ElMessage.success(`已将 "${item.productName}" 加入购物车`)
-    } else {
-      ElMessage.error(response?.msg || '添加失败')
+      return
     }
-  }).catch(() => {
-    ElMessage.error('网络异常，请稍后再试')
+    throw new Error(response?.msg || '添加失败')
+  }).catch((err: Error) => {
+    ElMessage.error(err.message || '网络异常，请稍后再试')
   })
 }
 

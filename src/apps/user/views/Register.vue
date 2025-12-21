@@ -30,6 +30,7 @@ import { ElMessage } from "element-plus";
 import { useRouter } from "vue-router";
 import { useHttp} from '@/shared/composables/useHttp'
 import { BusinessCode } from '@/constants/response'
+import { IHttpResponse } from '@/types/interface'
 
 const http = useHttp();
 const router = useRouter();
@@ -52,15 +53,18 @@ const onRegister = () => {
         url: http.adornUrl('/authentication/authenticate/register'),
         method: "post",
         data: registerForm
-      }).then((res: any) => {
+      }).then((res: IHttpResponse) => {
         loading.value = false;
         if (res.code === BusinessCode.SUCCESS) {
           ElMessage.success("注册成功");
           router.push("/user/login");
-        } else {
-          ElMessage.error(res.msg);
+          return;
         }
-      }).catch(() => loading.value = false);
+        throw new Error(res.msg);
+      }).catch((err: Error) => {
+        ElMessage.error(err.message)
+        loading.value = false
+      });
     }
   });
 };

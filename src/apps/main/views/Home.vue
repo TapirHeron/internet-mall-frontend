@@ -31,16 +31,7 @@ const handleUserLogin = () => {
 }
 // 处理管理员登录跳转
 const handleAdminLogin = () => {
-  // 检查是否已登录（检查 token）
-  const token = getToken()
-
-  if (token) {
-    // 已有账号，直接跳转到管理端
-    router.push('/manager')
-  } else {
-    // 未登录，跳转到登录页面
-    router.push('/admin-login')
-  }
+  router.push('/admin-login')
 }
 </script>
 

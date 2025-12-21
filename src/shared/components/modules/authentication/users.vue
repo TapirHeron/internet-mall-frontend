@@ -231,13 +231,12 @@ const getDataList = () => {
     }
     dataList.value = []
     totalPage.value = 0
-    ElMessage.error(response.msg)
+    throw new Error(response.msg || '获取数据列表失败')
   }).then((data: IPageResponseBody) => {
     dataList.value = data.page.records || []
     totalPage.value = data.page.total == null ? 0 : data.page.total
-  }).catch((error: any) => {
-    console.error('获取数据失败:', error)
-    ElMessage.error('获取数据失败，请检查网络连接或后端服务')
+  }).catch((error: Error) => {
+    ElMessage.error(error.message || '获取数据失败，请检查网络连接或后端服务')
     dataList.value = []
     totalPage.value = 0
   }).finally(() => {
@@ -303,7 +302,7 @@ const deleteHandle = (id?: number) => {
       url: http.adornUrl('/authentication/users/delete'),
       method: 'post',
       data: ids
-    }).then((response: any) => {
+    }).then((response: IHttpResponse) => {
       if (response && response.code === BusinessCode.SUCCESS) {
         ElMessage({
           message: '删除成功',
@@ -313,12 +312,11 @@ const deleteHandle = (id?: number) => {
             getDataList()
           }
         })
-      } else {
-        ElMessage.error(response?.msg || '删除失败')
+        return
       }
-    }).catch((error: any) => {
-      console.error('删除失败:', error)
-      ElMessage.error('删除失败，请稍后重试')
+      throw new Error(response?.msg || '删除失败')
+    }).catch((error: Error) => {
+      ElMessage.error(error.message || '删除失败，请稍后重试')
     })
   })
 }
