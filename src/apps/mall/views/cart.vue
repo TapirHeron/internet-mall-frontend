@@ -159,13 +159,14 @@
 <script setup lang="ts">
 import { ref, reactive, computed, nextTick, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Refresh, Delete } from '@element-plus/icons-vue'
-import { isAuth } from '@shared/utils/auth'
-import { useHttp } from '@shared/composables/useHttp'
+import { Search, Refresh, Delete, Loading } from '@element-plus/icons-vue'
+import { useHttp } from '@/shared/composables/useHttp'
 import type { IHttpResponse, IPageResponseBody } from '@/types/interface'
 import { get } from 'lodash'
+import { useRouter } from 'vue-router'
 import { BusinessCode } from '@/constants/response'
 
+const router = useRouter()
 
 onMounted(() => {
   // 初始化
@@ -337,12 +338,94 @@ const deleteSelected = () => {
 }
 
 // 去结算（模拟）
-const goToCheckout = () => {
-  if (selectedCount.value === 0) return
+const goToCheckout = (row : any) => {
+  if (dataListSelections.value.length === 0) {
+    ElMessage.warning('请先选择要结算的商品')
+    return
+  }
   // 这里可跳转到订单确认页，或调用结算接口，向/order/common/createOrder发送请求
 
+  // http.request({
+  //   url: http.adornUrl('/order/common/createOrder'),
+  //   method: 'post',
+  //   data: {
+  //     cartIds: dataListSelections.value.map(item => item.cartId)
+  //   }
+  // }).then((res) => {
+  //   if (res.code === 200) {
+  //     ElMessage.success('订单创建成功，订单ID：' + get(res, 'data.orderId', ''))
+  //     // 跳转到订单详情页等
+  //   } else {
+  //     ElMessage.error(res.msg || '订单创建失败')
+  //   }
+  // }).catch(() => {
+  //   ElMessage.error('网络错误，订单创建失败')
+  // })
 
-  ElMessage.success('跳转结算（功能待实现）')
+  const orderReqVO  = {
+    totalAmount: totalPrice.value,
+    payAmount: totalPrice.value ,// 暂不考虑优惠,未来优惠情况可能需要后端去再实现
+    payType: 0,//假设默认执行方式
+    status:0,//待支付
+    orderItemList: dataListSelections.value.map(item => ({
+      productId: item.productId,
+      productName: item.productName,
+      productPic: item.productPic,
+      productPrice: item.productPrice,
+      skuId: item.skuId,
+      skuDesc: item.skuDesc,
+      quantity: item.quantity
+    }))
+  }
+
+  http.request ({
+    url: http.adornUrl('/order/common/createOrder'),
+    method: 'post',
+    data: orderReqVO
+  }).then((res: IHttpResponse) => {
+
+    if (res.code === 200) {
+      ElMessage.success('订单创建成功，订单ID：' + get(res, 'data.orderId', ''))
+      //这个是回复来的数据
+      const orderRespVO = res.data
+
+      // 跳转到订单详情页等
+      // 显示订单信息
+      ElMessageBox.alert(
+        `<div>订单ID: ${orderRespVO.orderId}</div>
+         <div>订单号: ${orderRespVO.orderSn}</div>
+         <div>总金额: ¥${orderRespVO.totalAmount.toFixed(2)}</div>
+         <div>需支付金额: ¥${orderRespVO.payAmount.toFixed(2)}</div>
+         <div>订单状态: ${orderRespVO.status === 0 ? '待支付' : '已支付'}</div>`,
+        '订单创建成功',
+        {
+          confirmButtonText: '查看订单',
+          type: 'success',
+          dangerouslyUseHTMLString: true
+        }
+      ).then(() => {
+        // 跳转到订单列表或订单详情页
+        router.push('/user/views/orderDetail') //TODO 这个页面还没实现
+      })
+
+      // 清空购物车中已结算的商品
+      const cartIds = dataListSelections.value.map(item => item.cartId)
+      return http.request({
+        url: http.adornUrl('/cart/cart/delete'),
+        method: 'post',
+        data: cartIds
+      })
+    } else {
+      ElMessage.error(res.msg || '订单创建失败')
+    }
+  }).then((deleteRes?: IHttpResponse) => {
+    // 如果清空购物车成功，刷新购物车数据
+    if (deleteRes && deleteRes.code === 200) {
+      getDataList()
+    }
+  }).catch(() => {
+    ElMessage.error('网络错误，订单创建失败')
+  })
 }
 
 

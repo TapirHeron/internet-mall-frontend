@@ -59,6 +59,35 @@
       </div>
     </div>
 
+
+
+
+    <template>
+  <el-input
+    v-model="filterText"
+    class="w-60 mb-2"
+    placeholder="Filter keyword"
+  />
+
+  <!-- 增加加载状态提示 -->
+  <div v-if="loading" style="line-height: 40px; padding-left: 10px;">
+    分类数据加载中...
+  </div>
+
+  <el-tree
+    v-else
+    ref="treeRef"
+    style="max-width: 600px"
+    class="filter-tree"
+    :data="treeData"
+    :props="defaultProps"
+    default-expand-all
+    :filter-node-method="filterNode"
+  />
+</template>
+
+
+
     <!-- 3. 商品列表展示区域 (核心改造点：Table -> Grid) -->
     <div class="w-1200 goods-list" v-loading="dataListLoading">
       <!-- 如果没有数据 -->
@@ -135,11 +164,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onActivated, onMounted } from 'vue'
+import { ref,  watch, reactive, onActivated, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
+import type { FilterNodeMethodFunction, TreeInstance } from 'element-plus'
 import { Search, ShoppingCart } from '@element-plus/icons-vue'
 // 假设这些是你项目中的工具，为了演示我保留了引用结构，实际运行时请确保路径正确
-import { useHttp } from '@shared/composables/useHttp'
+import { useHttp } from '@/shared/composables/useHttp'
 import { IHttpResponse, IPageResponseBody } from '@/types/interface'
 import { useRouter } from 'vue-router'
 import { BusinessCode } from '@/constants/response'
@@ -160,6 +190,75 @@ const pageIndex = ref(1)
 const pageSize = ref(20) // 电商页面通常每页展示更多
 const totalPage = ref(0)
 const dataListLoading = ref(false)
+
+
+
+// 定义分类节点类型
+interface CategoryNode {
+  categoryId: number
+  categoryName: string
+  parentId: number
+  level: number
+  sortOrder: number
+  createTime: string
+  children: CategoryNode[]
+  isDelete: number
+}
+
+// 响应式数据
+const filterText = ref('')
+const treeRef = ref<TreeInstance>()
+const treeData = ref<CategoryNode[]>([])
+const loading = ref(false) // 加载状态
+
+// 树形组件字段映射
+const defaultProps = {
+  children: 'children',
+  label: 'categoryName',
+  value: 'categoryId'
+}
+
+// 监听搜索文本触发筛选
+watch(filterText, (val) => {
+  treeRef.value?.filter(val)
+})
+
+// 筛选节点方法
+const filterNode = (value: string, data: CategoryNode) => {
+  if (!value) return true
+  return data.categoryName.toLowerCase().includes(value.toLowerCase())
+}
+
+// 页面挂载后请求数据
+onMounted(async () => {
+  await fetchCategoryTree()
+})
+
+// 请求后端/list/tree接口
+const fetchCategoryTree = async () => {
+  try {
+    // 使用项目统一的http请求方式，保持代码风格一致
+    const res = await http.request({
+      url: http.adornUrl('/product/productcategory/list/tree'),
+      method: 'get'
+    })
+    
+    // 检查响应是否成功
+    if (res && res.code === BusinessCode.SUCCESS) {
+      treeData.value = res.data?.tree || [] // 赋值树形数据
+    } else {
+      console.error('接口请求失败：', res?.msg || '未知错误')
+      treeData.value = []
+    }
+  } catch (error) {
+    console.error('请求分类树接口出错：', error)
+    treeData.value = []
+    ElMessage.error('获取分类数据失败')
+  }
+}
+
+
+
 
 // 获取数据列表 (逻辑保持不变)
 const getDataList = () => {
