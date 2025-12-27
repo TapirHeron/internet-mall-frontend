@@ -39,6 +39,11 @@ const routes: Array<RouteRecordRaw> = [
         meta: { title: "用户注册", isNavigationMenu: false }
       },
       {
+        path: "profile",
+        component: () => import("@/apps/user/views/UserProfile.vue"),
+        meta: { title: "个人中心", isNavigationMenu: false }
+      },
+      {
         path: "product/products",
         component: () => import("@/apps/mall/views/products.vue"),
         meta: { title: "商品列表", isNavigationMenu: false }
