@@ -253,7 +253,7 @@ const handleUserCommand = (command: string) => {
   switch (command) {
     case 'userInfo':
       //TODO 跳转到用户信息页面(未实现)
-      router.push('/user/info')
+      router.push('/user/profile')
       break
     case 'myOrders':
       // 这里可以跳转到订单页面，暂时用购物车页面代替
