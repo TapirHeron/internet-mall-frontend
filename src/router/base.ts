@@ -1,5 +1,7 @@
-import Layout from "@shared/components/views/Layout.vue";
+import Layout from "@/shared/components/views/Layout.vue";
+import Error from "@/shared/components/views/Error.vue";
 import { RouteRecordRaw } from "vue-router";
+import Login from "@/apps/manager/views/AdminLogin.vue";
 
 /**
  * 框架基础路由
@@ -47,6 +49,12 @@ const routes: Array<RouteRecordRaw> = [
         path: "cart",
         component: () => import("@/apps/mall/views/cart.vue"),
         meta: { title: "购物车", isNavigationMenu: false }
+      },
+      {
+        path: "mall/detail/:id",
+        name: "ProductDetail",
+        component: () => import("@/apps/mall/detail/ProductDetail.vue"),
+        meta: { title: "商品详情", isNavigationMenu: false }
       }
     ]
   },

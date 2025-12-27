@@ -284,7 +284,7 @@ const deleteHandle = (id?: number) => {
     http.request({
       url: http.adornUrl('/secondkill/session/delete'),
       method: 'post',
-      data: ids,
+      data: ids
     }).then((response: IHttpResponse) => {
       if (response && response.code === BusinessCode.SUCCESS) {
         ElMessage.success('删除成功')
