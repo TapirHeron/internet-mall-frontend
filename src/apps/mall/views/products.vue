@@ -137,7 +137,7 @@
 <script setup lang="ts">
 import { ref, reactive, onActivated, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Search, ShoppingCart } from '@element-plus/icons-vue'
+import { ArrowDown, Document, Search, ShoppingCart, SwitchButton } from '@element-plus/icons-vue'
 // 假设这些是你项目中的工具，为了演示我保留了引用结构，实际运行时请确保路径正确
 import { useHttp } from '@shared/composables/useHttp'
 import { IHttpResponse, IPageResponseBody } from '@/types/interface'
@@ -260,8 +260,21 @@ const handleUserCommand = (command: string) => {
       router.push('/user/cart')
       break
     case 'logout':
-      ElMessage.info('退出登录功能待实现')
-      // 实际项目中这里应该清除用户认证信息并跳转到登录页
+      http.request({
+        url: http.adornUrl('/authentication/authenticate/logout'),
+        method: 'post',
+        data: {}
+      }).then((response: IHttpResponse) => {
+        if (response && response.code === BusinessCode.SUCCESS) {
+          ElMessage.success('退出登录成功')
+          // 模拟注销成功，这里应该清除用户认证信息并跳转到登录页
+          router.push('/user/login')
+          return
+        }
+        throw new Error('退出登录失败')
+      }).catch((error: Error) => {
+        ElMessage.error(error.message)
+      })
       break
     default:
       break
