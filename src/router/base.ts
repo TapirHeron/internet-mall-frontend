@@ -51,7 +51,7 @@ const routes: Array<RouteRecordRaw> = [
         meta: { title: "购物车", isNavigationMenu: false }
       },
       {
-        path: "mall/detail/:id",
+        path: "mall/detail/:productId",
         name: "ProductDetail",
         component: () => import("@/apps/mall/detail/ProductDetail.vue"),
         meta: { title: "商品详情", isNavigationMenu: false }

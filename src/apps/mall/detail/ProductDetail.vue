@@ -1,13 +1,13 @@
-<template>
+<template xmlns="http://www.w3.org/1999/html">
   <div class="product-detail">
     <!-- 商品详情头部 -->
     <div class="detail-header">
       <div class="breadcrumb">
-        <RouterLink to="/user/mall/explore">商城</RouterLink>
+        <RouterLink to="/user/product/products">商城</RouterLink>
         <span class="separator">/</span>
         <span>{{ product?.categoryName || '商品详情' }}</span>
         <span class="separator">/</span>
-        <span>{{ product?.name || '加载中...' }}</span>
+        <span>{{ product?.productName || '加载中...' }}</span>
       </div>
     </div>
 
@@ -16,25 +16,25 @@
       <!-- 左侧商品图片 -->
       <div class="product-images">
         <div class="main-image">
-          <img :src="currentImage || product.mainImage || '/placeholder.jpg'" :alt="product.name" />
+          <img :src="currentImage || product.mainImage || '/placeholder.jpg'" :alt="product.productName" />
         </div>
-        <div class="thumbnail-list" v-if="product.images && product.images.length > 0">
+        <div class="thumbnail-list" v-if="product.imagesJson && product.imagesJson.length > 0">
           <div
-            v-for="(img, index) in product.images"
+            v-for="(img, index) in product.imagesJson"
             :key="index"
             class="thumbnail"
             :class="{ active: currentImage === img }"
             @click="currentImage = img"
           >
-            <img :src="img" :alt="`${product.name} - 图片${index + 1}`" />
+            <img :src="img" :alt="`${product.productName} - 图片${index + 1}`" />
           </div>
         </div>
       </div>
 
       <!-- 右侧商品信息 -->
       <div class="product-info">
-        <h1 class="product-title">{{ product.name }}</h1>
-        <div class="product-subtitle" v-if="product.subtitle">{{ product.subtitle }}</div>
+        <h1 class="product-title">{{ product.productName }}</h1>
+        <div class="product-subtitle" v-if="product.subTitle">{{ product.subTitle }}</div>
 
         <!-- 价格信息 -->
         <div class="price-section">
@@ -50,9 +50,9 @@
 
         <!-- 商品属性 -->
         <div class="product-attributes">
-          <div class="attribute-item" v-if="product.brand">
+          <div class="attribute-item" v-if="product.brandName">
             <span class="label">品牌：</span>
-            <span class="value">{{ product.brand }}</span>
+            <span class="value">{{ product.brandName }}</span>
           </div>
           <div class="attribute-item" v-if="product.categoryName">
             <span class="label">分类：</span>
@@ -123,37 +123,134 @@
           <div class="detail-description" v-html="product.description || '暂无商品详情'"></div>
         </div>
 
-        <!-- 规格参数 -->
-        <div v-show="activeTab === 'specs'" class="tab-panel">
-          <div class="specs-table" v-if="product.specs && product.specs.length > 0">
-            <table>
-              <tr v-for="(spec, index) in product.specs" :key="index">
-                <td class="spec-label">{{ spec.name }}</td>
-                <td class="spec-value">{{ spec.value }}</td>
-              </tr>
-            </table>
-          </div>
-          <div v-else class="no-specs">暂无规格参数</div>
-        </div>
-
         <!-- 用户评价 -->
         <div v-show="activeTab === 'reviews'" class="tab-panel">
           <div class="reviews-section">
-            <div class="reviews-summary">
-              <div class="rating-overview">
-                <div class="rating-score">{{ product.rating || 0 }}</div>
-                <div class="rating-stars">★★★★★</div>
-                <div class="rating-count">共{{ product.reviewCount || 0 }}条评价</div>
+            <!-- 新增评论表单 -->
+            <div class="add-review-section">
+              <h3>发表评价</h3>
+              <div class="review-form">
+                <div class="rating-selector">
+                  <label>评分：</label>
+                  <div class="stars">
+                    <span
+                      v-for="star in 5"
+                      :key="star"
+                      class="star"
+                      :class="{ active: star <= newReviewRating }"
+                      @click="newReviewRating = star"
+                    >
+                      ★
+                    </span>
+                    <span class="rating-text">{{ newReviewRating }}星</span>
+                  </div>
+                </div>
+                <textarea
+                  v-model="newReviewContent"
+                  placeholder="请分享您的购买体验，对商品的评价等..."
+                  class="review-textarea"
+                  :maxlength="500"
+                ></textarea>
+                <div class="review-form-footer">
+                  <span class="char-count">{{ newReviewContent.length }}/500</span>
+                  <button
+                    class="submit-review-btn"
+                    @click="submitReview"
+                    :disabled="!newReviewContent.trim() || submittingReview"
+                  >
+                    {{ submittingReview ? '提交中...' : '提交评价' }}
+                  </button>
+                </div>
               </div>
             </div>
+
+            <div class="reviews-summary">
+              <div class="rating-overview">
+                <div class="rating-score">{{ (product?.rating || 0).toFixed(1) }}</div>
+                <div class="rating-stars">
+                  <span v-for="star in 5" :key="star" class="star">
+                    {{ star <= product?.rating ? '★' : '☆' }}
+                  </span>
+                </div>
+                <div class="rating-count">共{{ product?.reviewCount || 0 }}条评价</div>
+              </div>
+            </div>
+
             <div class="reviews-list" v-if="reviews && reviews.length > 0">
-              <div v-for="review in reviews" :key="review.id" class="review-item">
+              <div v-for="review in reviews" :key="review.reviewId" class="review-item">
                 <div class="review-header">
                   <span class="reviewer-name">{{ review.userName || '匿名用户' }}</span>
                   <span class="review-date">{{ formatDate(review.createTime) }}</span>
+
+                  <!-- 评论操作按钮（仅对自己创建的评论显示） -->
+                  <div class="review-actions" v-if="review.selfCreated">
+                    <button
+                      class="action-btn edit-btn"
+                      @click="startEditReview(review)"
+                      v-if="!isEditing || editingReviewId !== review.reviewId"
+                    >
+                      编辑
+                    </button>
+                    <button
+                      class="action-btn delete-btn"
+                      @click="confirmDeleteReview(review.reviewId)"
+                      v-if="!isEditing || editingReviewId !== review.reviewId"
+                    >
+                      删除
+                    </button>
+                    <button
+                      class="action-btn save-btn"
+                      @click="saveEditedReview(review)"
+                      v-if="isEditing && editingReviewId === review.reviewId"
+                    >
+                      保存
+                    </button>
+                    <button
+                      class="action-btn cancel-btn"
+                      @click="cancelEditReview"
+                      v-if="isEditing && editingReviewId === review.reviewId"
+                    >
+                      取消
+                    </button>
+                  </div>
                 </div>
-                <div class="review-rating">★★★★★</div>
-                <div class="review-content">{{ review.content }}</div>
+
+                <!-- 评论内容区域（编辑状态/显示状态） -->
+                <div v-if="!isEditing || editingReviewId !== review.reviewId" class="review-content">
+                  {{ review.content }}
+                </div>
+
+                <!-- 编辑区域 -->
+                <div v-if="isEditing && editingReviewId === review.reviewId" class="review-edit-form">
+                  <div class="rating-selector">
+                    <label>评分：</label>
+                    <div class="stars">
+                      <span
+                        v-for="star in 5"
+                        :key="star"
+                        class="star"
+                        :class="{ active: star <= editingRating }"
+                        @click="editingRating = star"
+                      >
+                        ★
+                      </span>
+                      <span class="rating-text">{{ editingRating }}星</span>
+                    </div>
+                  </div>
+                  <textarea
+                    v-model="editingContent"
+                    class="edit-textarea"
+                    :maxlength="500"
+                  ></textarea>
+                  <div class="edit-char-count">{{ editingContent.length }}/500</div>
+                </div>
+
+                <div class="review-rating">
+                  <span v-for="star in 5" :key="star" class="star">
+                    {{ star <= review.rating ? '★' : '☆' }}
+                  </span>
+                  <span class="rating-value">({{ review.rating || 0 }}星)</span>
+                </div>
               </div>
             </div>
             <div v-else class="no-reviews">暂无评价</div>
@@ -167,118 +264,229 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
+import { IHttpResponse } from '@/types/interface'
+import { BusinessCode } from '@/constants/response'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { useHttp } from '@/shared/composables/useHttp'
 
 interface Product {
-  id: number
-  name: string
-  subtitle?: string
+  productId: number
+  productName: string
+  subTitle?: string
   price: number
   originalPrice?: number
   mainImage?: string
-  images?: string[]
+  imagesJson?: string[]
   description?: string
-  brand?: string
+  brandName?: string
   categoryName?: string
   stock: number
-  rating?: number
+  rating: number
   reviewCount?: number
-  specs?: Array<{ name: string; value: string }>
 }
 
-interface Review {
-  id: number
+interface ReviewVo {
+  reviewId: number
+  productId: number
   userName: string
   content: string
   createTime: string
+  selfCreated: boolean
+  rating: number  // 添加评分字段
 }
 
 const route = useRoute()
+const http = useHttp()
 const product = ref<Product | null>(null)
 const quantity = ref(1)
 const currentImage = ref<string>('')
 const activeTab = ref('detail')
-const reviews = ref<Review[]>([])
+const reviews = ref<ReviewVo[]>([])
+const newReviewContent = ref('')
+const submittingReview = ref(false)
+// 评论编辑相关变量
+const isEditing = ref(false)
+const editingReviewId = ref<number | null>(null)
+const editingContent = ref('')
+
+// 评分相关变量
+const newReviewRating = ref(5) // 新评价的默认评分
+const editingRating = ref(5)   // 编辑时的评分
 
 const tabs = [
   { key: 'detail', label: '商品详情' },
-  { key: 'specs', label: '规格参数' },
-  { key: 'reviews', label: '用户评价' }
+  { key: 'reviews', label: `用户评价${product.value?.reviewCount}` }
 ]
 
 // 加载商品详情
-const loadProductDetail = async () => {
-  const productId = route.params.id
+const loadProductDetail = () => {
+  const productId = route.params.productId as string
   if (!productId) {
     console.error('商品ID不存在')
     return
   }
 
-  try {
-    // TODO: 调用实际的API获取商品详情
-    // const response = await fetch(`/api/products/${productId}`)
-    // product.value = await response.json()
-
-    // 模拟数据
-    product.value = {
-      id: Number(productId),
-      name: '示例商品名称',
-      subtitle: '这是商品的副标题描述',
-      price: 299.00,
-      originalPrice: 399.00,
-      mainImage: '/placeholder.jpg',
-      images: ['/placeholder.jpg', '/placeholder.jpg', '/placeholder.jpg'],
-      description: '<p>这是商品的详细描述内容，可以包含HTML格式的富文本。</p>',
-      brand: '示例品牌',
-      categoryName: '电子产品',
-      stock: 100,
-      rating: 4.5,
-      reviewCount: 128,
-      specs: [
-        { name: '品牌', value: '示例品牌' },
-        { name: '型号', value: 'XXX-123' },
-        { name: '颜色', value: '黑色' },
-        { name: '尺寸', value: '标准尺寸' }
-      ]
+  http.request({
+    url: http.adornUrl(`/product/products/info/${productId}`)
+  }).then((response: IHttpResponse) => {
+    if (response && response.code === BusinessCode.SUCCESS) {
+      return response.data
     }
-
+    throw new Error('请求失败')
+  }).then((data: any) => {
+    if (!data.product) {
+      throw new Error('商品信息不存在')
+    }
+    product.value = data.product as Product
     if (product.value.mainImage) {
       currentImage.value = product.value.mainImage
-    } else if (product.value.images && product.value.images.length > 0) {
-      currentImage.value = product.value.images[0]
+    } else if (product.value.imagesJson && product.value.imagesJson.length > 0) {
+      currentImage.value = product.value.imagesJson[0]
     }
-
     // 加载评价数据
     loadReviews()
-  } catch (error) {
-    console.error('加载商品详情失败:', error)
+  }).catch((error: Error) => {
+    ElMessage.error(error.message)
+  })
+}
+
+// 提交评论方法
+const submitReview = () => {
+  if (!newReviewContent.value.trim()) {
+    ElMessage.warning('请输入评价内容')
+    return
   }
+
+  if (!product.value) {
+    ElMessage.error('商品信息加载中，请稍后再试')
+    return
+  }
+
+  submittingReview.value = true
+
+  http.request({
+    url: http.adornUrl('/product/reviews/submit'),
+    method: 'post',
+    data: {
+      productId: product.value.productId,
+      content: newReviewContent.value.trim(),
+      rating: newReviewRating.value  // 添加评分
+    }
+  }).then((response: IHttpResponse) => {
+    if (response && response.code === BusinessCode.SUCCESS) {
+      ElMessage.success('评价提交成功')
+      // 重置表单
+      newReviewContent.value = ''
+      newReviewRating.value = 5  // 重置为默认评分
+      // 重新加载评价列表
+      loadReviews()
+      // 重新加载商品信息
+      loadProductDetail()
+      return
+    }
+    throw new Error(response?.msg || '提交失败')
+  }).catch((err: Error) => {
+    ElMessage.error(err.message || '网络异常，请稍后再试')
+  }).finally(() => {
+    submittingReview.value = false
+  })
+}
+
+// 开始编辑评论
+const startEditReview = (review: ReviewVo) => {
+  isEditing.value = true
+  editingReviewId.value = review.reviewId
+  editingContent.value = review.content
+  editingRating.value = review.rating || 5  // 设置编辑时的评分
+}
+
+// 保存编辑的评论
+const saveEditedReview = (review: ReviewVo) => {
+  if (!editingContent.value.trim()) {
+    ElMessage.warning('评论内容不能为空')
+    return
+  }
+
+  http.request({
+    url: http.adornUrl('/product/reviews/update'),
+    method: 'put',
+    data: {
+      reviewId: review.reviewId,
+      content: editingContent.value.trim(),
+      rating: editingRating.value  // 添加评分
+    }
+  }).then((response: IHttpResponse) => {
+    if (response && response.code === BusinessCode.SUCCESS) {
+      ElMessage.success('评论更新成功')
+      // 退出编辑状态
+      cancelEditReview()
+      // 重新加载评论列表
+      loadReviews()
+      return
+    }
+    throw new Error(response?.msg || '更新失败')
+  }).catch((err: Error) => {
+    ElMessage.error(err.message || '网络异常，请稍后再试')
+  })
+}
+
+// 取消编辑
+const cancelEditReview = () => {
+  isEditing.value = false
+  editingReviewId.value = null
+  editingContent.value = ''
+}
+
+// 确认删除评论
+const confirmDeleteReview = (reviewId: number) => {
+  ElMessageBox.confirm(
+    '确定要删除这条评论吗？',
+    '删除确认',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    }
+  ).then(() => {
+    deleteReview(reviewId)
+  }).catch(() => {
+    // 用户取消删除
+    ElMessage.info('已取消删除')
+  })
+}
+
+// 删除评论
+const deleteReview = (reviewId: number) => {
+  http.request({
+    url: http.adornUrl(`/product/reviews/delete/${reviewId}`),
+    method: 'delete'
+  }).then((response: IHttpResponse) => {
+    if (response && response.code === BusinessCode.SUCCESS) {
+      ElMessage.success('评论删除成功')
+      // 重新加载评论列表
+      loadReviews()
+      return
+    }
+    throw new Error(response?.msg || '删除失败')
+  }).catch((err: Error) => {
+    ElMessage.error(err.message || '网络异常，请稍后再试')
+  })
 }
 
 // 加载评价数据
-const loadReviews = async () => {
-  try {
-    // TODO: 调用实际的API获取评价
-    // const response = await fetch(`/api/products/${route.params.id}/reviews`)
-    // reviews.value = await response.json()
-
-    // 模拟数据
-    reviews.value = [
-      {
-        id: 1,
-        userName: '用户1',
-        content: '商品质量很好，物流也很快，非常满意！',
-        createTime: new Date().toISOString()
-      },
-      {
-        id: 2,
-        userName: '用户2',
-        content: '性价比很高，推荐购买。',
-        createTime: new Date().toISOString()
-      }
-    ]
-  } catch (error) {
-    console.error('加载评价失败:', error)
-  }
+const loadReviews = () => {
+  http.request({
+    url: http.adornUrl(`/product/reviews/list/${route.params.productId}`)
+  }).then((response: IHttpResponse) => {
+    if (response && response.code === BusinessCode.SUCCESS) {
+      return response.data
+    }
+    throw new Error('请求失败')
+  }).then((data: any) => {
+    reviews.value = data.data as ReviewVo[]
+  }).catch((error: Error) => {
+    ElMessage.error(error.message)
+  })
 }
 
 // 增加数量
@@ -296,16 +504,29 @@ const decreaseQuantity = () => {
 }
 
 // 加入购物车
-const addToCart = () => {
-  if (!product.value) return
+const addToCart = (item: any) => {
+  const cartItem = {
+    productId: item.productId,
+    productName: item.productName,
+    productImage: item.picUrl || `https://via.placeholder.com/220x220/f4f4f4/666?text=Product-${item.productId}`,
+    productPrice: item.price,
+    quantity: 1, // 默认添加数量为1
+    isChecked: 1 // 默认选中状态
+  }
 
-  // TODO: 调用实际的API添加到购物车
-  console.log('添加到购物车:', {
-    productId: product.value.id,
-    quantity: quantity.value
+  http.request({
+    url: http.adornUrl('/cart/cart/save'),
+    method: 'post',
+    data: http.adornData(cartItem)
+  }).then((response: IHttpResponse) => {
+    if (response && response.code === BusinessCode.SUCCESS) {
+      ElMessage.success(`已将 "${item.productName}" 加入购物车`)
+      return
+    }
+    throw new Error(response?.msg || '添加失败')
+  }).catch((err: Error) => {
+    ElMessage.error(err.message || '网络异常，请稍后再试')
   })
-
-  alert(`已将 ${quantity.value} 件商品加入购物车`)
 }
 
 // 立即购买
@@ -314,7 +535,7 @@ const buyNow = () => {
 
   // TODO: 跳转到支付页面
   console.log('立即购买:', {
-    productId: product.value.id,
+    productId: product.value.productId,
     quantity: quantity.value
   })
 
@@ -334,6 +555,111 @@ onMounted(() => {
 </script>
 
 <style scoped>
+/* 新增评论表单样式 */
+.add-review-section {
+  margin-bottom: 30px;
+  padding: 20px;
+  background: #f9f9f9;
+  border-radius: 8px;
+}
+
+.add-review-section h3 {
+  margin: 0 0 15px 0;
+  font-size: 18px;
+  color: #333;
+}
+
+.review-form {
+  position: relative;
+}
+
+.review-textarea {
+  width: 100%;
+  height: 120px;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  resize: vertical;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+
+.review-textarea:focus {
+  outline: none;
+  border-color: #1890ff;
+  box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+}
+
+.review-form-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.char-count {
+  font-size: 12px;
+  color: #999;
+}
+
+.submit-review-btn {
+  padding: 8px 20px;
+  background: #1890ff;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background 0.3s;
+}
+
+.submit-review-btn:hover:not(:disabled) {
+  background: #40a9ff;
+}
+
+.submit-review-btn:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+.rating-selector {
+  margin-bottom: 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rating-selector label {
+  font-weight: 600;
+  color: #333;
+}
+
+.stars {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.star {
+  font-size: 24px;
+  color: #ddd;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.star:hover,
+.star.active {
+  color: #ffc107;
+}
+
+.rating-text {
+  margin-left: 10px;
+  color: #666;
+  font-size: 14px;
+}
+
 .product-detail {
   max-width: 1200px;
   margin: 0 auto;
@@ -671,10 +997,6 @@ onMounted(() => {
   color: #333;
 }
 
-.specs-table {
-  width: 100%;
-}
-
 .specs-table table {
   width: 100%;
   border-collapse: collapse;
@@ -688,17 +1010,6 @@ onMounted(() => {
   padding: 12px;
 }
 
-.spec-label {
-  width: 150px;
-  color: #666;
-  background: #f9f9f9;
-}
-
-.spec-value {
-  color: #333;
-}
-
-.no-specs,
 .no-reviews {
   text-align: center;
   padding: 40px;
@@ -745,11 +1056,13 @@ onMounted(() => {
 .review-item {
   padding: 20px;
   border-bottom: 1px solid #f0f0f0;
+  position: relative;
 }
 
 .review-header {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   margin-bottom: 10px;
 }
 
@@ -764,13 +1077,102 @@ onMounted(() => {
 }
 
 .review-rating {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 10px;
+}
+
+.review-rating .star {
+  font-size: 16px;
+  color: #ddd;
+}
+
+.review-rating .star.active {
   color: #ffc107;
-  margin-bottom: 10px;
+}
+
+.rating-value {
+  margin-left: 5px;
+  color: #666;
+  font-size: 14px;
 }
 
 .review-content {
   color: #666;
   line-height: 1.6;
+}
+
+/* 评论操作按钮样式 */
+.review-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.action-btn {
+  padding: 4px 8px;
+  border: 1px solid #ddd;
+  background: #fff;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.action-btn:hover {
+  border-color: #1890ff;
+  color: #1890ff;
+}
+
+.edit-btn {
+  color: #1890ff;
+  border-color: #1890ff;
+}
+
+.delete-btn {
+  color: #ff4d4f;
+  border-color: #ff4d4f;
+}
+
+.save-btn {
+  color: #52c41a;
+  border-color: #52c41a;
+}
+
+.cancel-btn {
+  color: #666;
+  border-color: #ccc;
+}
+
+/* 评论编辑表单样式 */
+.review-edit-form {
+  margin-bottom: 15px;
+}
+
+.edit-textarea {
+  width: 100%;
+  height: 100px;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  resize: vertical;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+
+.edit-textarea:focus {
+  outline: none;
+  border-color: #1890ff;
+  box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+}
+
+.edit-char-count {
+  text-align: right;
+  font-size: 12px;
+  color: #999;
+  margin-top: 5px;
 }
 
 @media (max-width: 768px) {
@@ -791,4 +1193,3 @@ onMounted(() => {
   }
 }
 </style>
-

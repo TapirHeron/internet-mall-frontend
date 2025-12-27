@@ -69,6 +69,7 @@
         v-for="item in dataList"
         :key="item.productId"
         class="gl-item"
+        @click="goToDetail(item)"
       >
         <div class="gl-i-wrap">
           <!-- 图片 (由于接口未提供图片，这里使用占位符，实际请替换为 item.picUrl) -->
@@ -138,7 +139,6 @@
 import { ref, reactive, onActivated, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { ArrowDown, Document, Search, ShoppingCart, SwitchButton } from '@element-plus/icons-vue'
-// 假设这些是你项目中的工具，为了演示我保留了引用结构，实际运行时请确保路径正确
 import { useHttp } from '@shared/composables/useHttp'
 import { IHttpResponse, IPageResponseBody } from '@/types/interface'
 import { useRouter } from 'vue-router'
@@ -161,6 +161,15 @@ const pageSize = ref(20) // 电商页面通常每页展示更多
 const totalPage = ref(0)
 const dataListLoading = ref(false)
 
+
+const goToDetail = (item: any) => {
+  router.push({
+    name: 'ProductDetail',
+    params: {
+      productId: item.productId
+    }
+  })
+}
 // 获取数据列表 (逻辑保持不变)
 const getDataList = () => {
   dataListLoading.value = true
@@ -191,7 +200,7 @@ const getDataList = () => {
     dataListLoading.value = false
   })
 }
-// 模拟加入购物车
+// 加入购物车
 const addToCart = (item: any) => {
 
   const cartItem = {
@@ -204,7 +213,7 @@ const addToCart = (item: any) => {
   }
 
   http.request({
-    url: http.adornUrl('/cart/cart/saveByUserId'),
+    url: http.adornUrl('/cart/cart/save'),
     method: 'post',
     data: http.adornData(cartItem)
   }).then((response: IHttpResponse) => {
