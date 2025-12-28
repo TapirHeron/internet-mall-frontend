@@ -15,62 +15,60 @@
             <el-icon><Search /></el-icon> 搜索
           </button>
         </div>
+      </div>
+      <div class="user-avatar-container">
         <UserAvatar></UserAvatar>
-
       </div>
     </div>
     <!-- 2. 分类导航栏 -->
     <div class="category-nav">
       <div class="w-1200">
-        <div @click="toggleAllCategoryPanel" class="all-category-title">全部商品分类</div>
+        <div @click="toggleAllCategoryPanel" class="all-category-title">
+          <span>全部商品分类</span>
+          <el-icon class="arrow-icon" :class="{ 'arrow-up': showAllCategoryPanel }">
+            <ArrowDown />
+          </el-icon>
+        </div>
         <div class="category-list">
           <div
             v-for="category in categoryTree"
             :key="category.categoryId"
             class="category-item"
-            @mouseenter="showSubCategory(category.categoryId)"
-            @mouseleave="hideSubCategory"
+            :class="{ 'active': expandedCategory === category.categoryId }"
           >
-            <div class="category-name" @click="filterByCategory(category.categoryId)">
-              <span>{{ category.categoryName }}</span>
-              <el-icon><ArrowRight /></el-icon>
+            <div class="category-name">
+              <span @click.stop="filterByCategory(category.categoryId)">{{ category.categoryName }}</span>
+              <el-icon 
+                class="arrow-icon" 
+                :class="{ 'arrow-up': expandedCategory === category.categoryId }"
+                @click.stop="toggleCategory(category.categoryId)"
+              >
+                <ArrowDown />
+              </el-icon>
             </div>
 
-            <!-- 二级分类悬浮层 -->
+            <!-- 二级分类下拉展开层 -->
             <div
               class="sub-category-panel"
-              v-show="showSubCategoryPanel && currentHoverCategory === category.categoryId"
+              v-show="expandedCategory === category.categoryId"
             >
               <div class="sub-category-wrapper">
                 <div
-                  v-for="subCategory in category.children"
+                  v-for="(subCategory, index) in getDisplayedSubCategories(category.children)"
                   :key="subCategory.categoryId"
                   class="sub-category-item"
-                  @mouseenter="showThirdCategory(subCategory.categoryId)"
-                  @mouseleave="hideThirdCategory"
+                  @click.stop="filterByCategory(subCategory.categoryId)"
                 >
-                  <div class="sub-category-name" @click="filterByCategory(subCategory.categoryId)">
-                    <span>{{ subCategory.categoryName }}</span>
-                    <el-icon v-if="subCategory.children && subCategory.children.length > 0"><ArrowRight /></el-icon>
-                  </div>
-
-                  <!-- 三级分类悬浮层 -->
-                  <div
-                    class="third-category-panel"
-                    v-if="subCategory.children && subCategory.children.length > 0"
-                    v-show="showThirdCategoryPanel && currentHoverSubCategory === subCategory.categoryId"
-                  >
-                    <div class="third-category-wrapper">
-                      <div
-                        v-for="thirdCategory in subCategory.children"
-                        :key="thirdCategory.categoryId"
-                        class="third-category-item"
-                        @click="filterByCategory(thirdCategory.categoryId)"
-                      >
-                        {{ thirdCategory.categoryName }}
-                      </div>
-                    </div>
-                  </div>
+                  <span>{{ subCategory.categoryName }}</span>
+                </div>
+                <!-- 显示"更多"选项 -->
+                <div
+                  v-if="category.children && category.children.length > 10"
+                  class="sub-category-item more-item"
+                  @click.stop="showMoreCategories(category)"
+                >
+                  <span>更多</span>
+                  <el-icon><ArrowRight /></el-icon>
                 </div>
               </div>
             </div>
@@ -191,6 +189,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import {
   ArrowRight,
+  ArrowDown,
   Search,
 } from '@element-plus/icons-vue'
 import { useHttp } from '@shared/composables/useHttp'
@@ -222,10 +221,8 @@ const totalPage = ref(0)
 const dataListLoading = ref(false)
 // 分类数据
 const categoryTree = ref<Category[]>([])
-const showSubCategoryPanel = ref(false)
-const showThirdCategoryPanel = ref(false)
-const currentHoverCategory = ref<number | null>(null)
-const currentHoverSubCategory = ref<number | null>(null)
+const expandedCategory = ref<number | null>(null)
+const showAllCategoryPanel = ref(false)
 
 
 // 分类接口定义
@@ -286,38 +283,42 @@ const getCategoryTree = () => {
   })
 }
 
-// 显示二级分类
-const showSubCategory = (categoryId: number) => {
-  currentHoverCategory.value = categoryId
-  showSubCategoryPanel.value = true
+// 切换分类展开/收起
+const toggleCategory = (categoryId: number) => {
+  if (expandedCategory.value === categoryId) {
+    expandedCategory.value = null
+  } else {
+    expandedCategory.value = categoryId
+  }
 }
 
-// 隐藏二级分类
-const hideSubCategory = () => {
-  showSubCategoryPanel.value = false
-  hideThirdCategory()
+// 获取要显示的子分类（最多10个）
+const getDisplayedSubCategories = (children?: Category[]) => {
+  if (!children || children.length === 0) return []
+  return children.slice(0, 10)
 }
 
-// 显示三级分类
-const showThirdCategory = (categoryId: number) => {
-  currentHoverSubCategory.value = categoryId
-  showThirdCategoryPanel.value = true
+// 显示更多分类
+const showMoreCategories = (category: Category) => {
+  if (!category.children || category.children.length <= 10) return
+  // 可以在这里实现显示所有分类的逻辑，比如弹窗或展开更多
+  ElMessage.info(`该分类共有 ${category.children.length} 个子分类`)
 }
 
-// 隐藏三级分类
-const hideThirdCategory = () => {
-  showThirdCategoryPanel.value = false
-  currentHoverSubCategory.value = null
-}
 const toggleAllCategoryPanel = () => {
-  dataForm.categoryId = null
-  pageIndex.value = 1
-  getDataList()
+  showAllCategoryPanel.value = !showAllCategoryPanel.value
+  if (!showAllCategoryPanel.value) {
+    expandedCategory.value = null
+    dataForm.categoryId = null
+    pageIndex.value = 1
+    getDataList()
+  }
 }
 // 根据分类筛选商品
 const filterByCategory = (categoryId: number) => {
   dataForm.categoryId = categoryId
   pageIndex.value = 1
+  expandedCategory.value = null // 选择后收起分类
   getDataList()
 }
 
@@ -418,15 +419,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* 修改用户下拉菜单位置样式 */
-.user-dropdown {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  position: absolute;
-  top: 30px;
-  right: calc((100% - 1200px) / 2);
-}
 
 /* 分类导航栏 */
 .category-nav {
@@ -449,12 +441,32 @@ onMounted(() => {
   background: #cd2a2c;
   font-weight: bold;
   font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background 0.3s;
+}
+
+.all-category-title:hover {
+  background: #b82528;
+}
+
+.arrow-icon {
+  transition: transform 0.3s;
+  font-size: 12px;
+}
+
+.arrow-icon.arrow-up {
+  transform: rotate(180deg);
 }
 
 .category-list {
   flex: 1;
   display: flex;
   flex-wrap: wrap;
+  position: relative;
 }
 
 .category-item {
@@ -463,10 +475,14 @@ onMounted(() => {
   height: 40px;
   line-height: 40px;
   cursor: pointer;
-  transition: background 0.3s;
+  transition: all 0.3s;
 }
 
 .category-item:hover {
+  background: #cd2a2c;
+}
+
+.category-item.active {
   background: #cd2a2c;
 }
 
@@ -475,72 +491,84 @@ onMounted(() => {
   align-items: center;
   justify-content: space-between;
   font-size: 14px;
+  gap: 8px;
 }
-
 
 .sub-category-panel {
   position: absolute;
   top: 40px;
   left: 0;
-  width: 600px;
+  right: 0;
   background: #fff;
   border: 1px solid #e3393c;
-  border-top: none;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  border-top: 2px solid #e3393c;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
   z-index: 1000;
-  padding: 10px 0;
+  padding: 15px 20px;
+  animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .sub-category-wrapper {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
+@media (max-width: 1200px) {
+  .sub-category-wrapper {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .sub-category-wrapper {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 .sub-category-item {
-  position: relative;
-  padding: 8px 20px;
+  padding: 10px 15px;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: all 0.2s;
+  color: #333;
+  border-radius: 4px;
+  text-align: center;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
 }
 
 .sub-category-item:hover {
-  background: #f5f5f5;
-}
-
-.sub-category-name {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  color: #333;
-}
-
-.third-category-panel {
-  position: absolute;
-  top: 0;
-  left: 100%;
-  width: 200px;
-  background: #fff;
-  border: 1px solid #e3393c;
-  box-shadow: 2px 2px 10px rgba(0,0,0,0.1);
-  z-index: 1001;
-  padding: 10px 0;
-}
-
-.third-category-wrapper {
-  display: flex;
-  flex-direction: column;
-}
-
-.third-category-item {
-  padding: 8px 20px;
-  cursor: pointer;
-  transition: background 0.2s;
-  color: #333;
-}
-
-.third-category-item:hover {
-  background: #f5f5f5;
+  background: #fff5f5;
   color: #e4393c;
+  transform: translateY(-2px);
+  box-shadow: 0 2px 8px rgba(227, 57, 60, 0.2);
+}
+
+.sub-category-item.more-item {
+  background: #f8f8f8;
+  color: #e4393c;
+  font-weight: 600;
+  border: 1px dashed #e4393c;
+}
+
+.sub-category-item.more-item:hover {
+  background: #e4393c;
+  color: #fff;
+  border-color: #e4393c;
 }
 
 /* --- 基础重置与布局 --- */
@@ -555,10 +583,34 @@ onMounted(() => {
 .w-1200 { width: 1200px; margin: 0 auto; }
 
 /* --- 头部搜索栏 --- */
-.jd-header-bar { background: #fff; border-bottom: 1px solid #ddd; padding: 20px 0; margin-bottom: 10px; }
-.search-row { display: flex; align-items: center; }
+.jd-header-bar { 
+  background: #fff; 
+  border-bottom: 1px solid #ddd; 
+  padding: 20px 0; 
+  margin-bottom: 10px; 
+  position: relative;
+}
+.search-row { 
+  display: flex; 
+  align-items: center; 
+}
+.user-avatar-container {
+  position: absolute;
+  right: max(20px, calc((100% - 1200px) / 2));
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+}
 .logo-text { font-size: 36px; font-weight: bold; color: #e4393c; margin-right: 60px; }
-.search-input-group { display: flex; flex: 1; max-width: 600px; border: 2px solid #e4393c; }
+.search-input-group { 
+  display: flex; 
+  flex: 1; 
+  max-width: 600px; 
+  min-width: 600px;
+  border: 2px solid #e4393c; 
+}
 .jd-input { flex: 1; border: none; padding: 8px 10px; outline: none; height: 36px; }
 .jd-search-btn { background: #e4393c; color: #fff; border: none; width: 80px; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px;}
 
@@ -566,13 +618,45 @@ onMounted(() => {
 
 
 /* --- 筛选条 --- */
-.filter-bar { background: #fff; padding: 10px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #eee; }
-.filter-group { display: flex; font-size: 12px; }
-.f-item { padding: 0 10px; height: 24px; line-height: 24px; border: 1px solid #ccc; border-left: none; background: #fff; cursor: pointer; transition: all 0.1s; }
-.f-item:first-child { border-left: 1px solid #ccc; }
-.f-item:hover { color: #e4393c; }
-.f-item.active { background: #e4393c; color: #fff; border-color: #e4393c; }
-.top-page-info { font-size: 12px; color: #999; }
+.filter-bar { 
+  background: #fff; 
+  padding: 10px; 
+  margin-bottom: 10px; 
+  display: flex; 
+  justify-content: space-between; 
+  align-items: center; 
+  border: 1px solid #eee; 
+}
+.filter-group { 
+  display: flex; 
+  font-size: 12px; 
+}
+.f-item { 
+  padding: 0 10px; 
+  height: 24px; 
+  line-height: 24px; 
+  border: 1px solid #ccc; 
+  border-left: none; 
+  background: #fff; 
+  cursor: pointer; 
+  transition: all 0.2s; 
+}
+.f-item:first-child { 
+  border-left: 1px solid #ccc; 
+}
+.f-item:hover { 
+  color: #e4393c; 
+  border-color: #e4393c; 
+}
+.f-item.active { 
+  background: #e4393c; 
+  color: #fff; 
+  border-color: #e4393c; 
+}
+.top-page-info { 
+  font-size: 12px; 
+  color: #999; 
+}
 
 /* --- 商品列表 Grid --- */
 .goods-list {
@@ -651,5 +735,30 @@ onMounted(() => {
 .add-cart:hover { background: #e4393c; color: #fff; }
 
 /* 分页 */
-.bottom-page { margin-top: 20px; display: flex; justify-content: center; }
+.bottom-page { 
+  margin-top: 20px; 
+  display: flex; 
+  justify-content: center; 
+}
+
+.bottom-page :deep(.el-pagination) {
+  --el-pagination-button-color: #e4393c;
+  --el-pagination-hover-color: #e4393c;
+  --el-pagination-bg-color: #fff;
+}
+
+.bottom-page :deep(.el-pagination .btn-next),
+.bottom-page :deep(.el-pagination .btn-prev) {
+  color: #e4393c;
+}
+
+.bottom-page :deep(.el-pagination .number.active) {
+  background-color: #e4393c;
+  border-color: #e4393c;
+  color: #fff;
+}
+
+.bottom-page :deep(.el-pagination .number:hover) {
+  color: #e4393c;
+}
 </style>
