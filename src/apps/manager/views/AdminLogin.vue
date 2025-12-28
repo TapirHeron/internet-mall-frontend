@@ -40,14 +40,11 @@ import { onMounted, reactive, ref } from "vue";
 import { CacheToken } from "@/constants/cacheKey";
 import { setCache } from "@/shared/utils/cache";
 import { ElMessage } from "element-plus";
-import { useAppStore } from "@/stores/stores";
 import { useRouter } from "vue-router";
 import { useHttp } from "@/shared/composables/useHttp";
 import { IHttpResponse } from '@/types/interface'
 import { BusinessCode } from '@/constants/response'
-import { validateTokenThenRedirect } from '@/shared/utils/utils'
 
-const store = useAppStore();
 const router = useRouter();
 const http = useHttp();
 const state = reactive({
@@ -59,9 +56,8 @@ const state = reactive({
 const login = reactive({ username: "", password: "", captcha: "", uuid: "" });
 
 onMounted(() => {
-  validateTokenThenRedirect('/manager')
+  // validateTokenThenRedirect('/manager')
   //清理数据
-  store.logout();
   getCaptchaUrl();
 });
 const formRef = ref();

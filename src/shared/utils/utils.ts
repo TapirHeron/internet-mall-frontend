@@ -245,30 +245,25 @@ export const useDebounce = (
     ...options
   });
 };
-export const validateTokenThenRedirect = async (path: string): Promise<boolean> => {
+export const validateTokenThenRedirect = (path: string) => {
   const token = getToken();
   if (!token) {
     return false;
   }
-
   const http = useHttp();
-  try {
-    const res: IHttpResponse = await http.request({
-      url: http.adornUrl('authentication/authenticate/validate'),
-      method: 'get',
-      headers: {
-        Authorization: `Bearer ${token}`
-      }
-    });
-
+  http.request({
+    url: "/api/authentication/authenticate/validate",
+    method: "get"
+  }).then(res => {
     if (res.code === BusinessCode.SUCCESS) {
-      await router.push(path);
+      router.push({
+        path: path
+      }).then(r => {})
       return true;
     }
+    throw new Error("未登录");
+  }).catch(err => {
     return false;
-  } catch (err) {
-    // 可根据需要添加日志上报或提示
-    return false;
-  }
+  })
 };
 

@@ -23,7 +23,6 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
-import { getToken } from '@/shared/utils/cache'
 
 const router = useRouter()
 const handleUserLogin = () => {
