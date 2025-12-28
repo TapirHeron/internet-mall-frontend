@@ -75,7 +75,7 @@ const routes: Array<RouteRecordRaw> = [
   },
   {
     path: "/manager",
-    component: () => import("@/shared/components/views/Layout.vue"),
+    component: () => import("@/shared/components/views/NavLayout.vue"),
     meta: { title: "管理端", isNavigationMenu: false },
     children: [
       {

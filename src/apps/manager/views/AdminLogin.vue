@@ -44,6 +44,7 @@ import { useRouter } from "vue-router";
 import { useHttp } from "@/shared/composables/useHttp";
 import { IHttpResponse } from '@/types/interface'
 import { BusinessCode } from '@/constants/response'
+import { validateTokenThenRedirect } from '@shared/utils/utils'
 
 const router = useRouter();
 const http = useHttp();
@@ -56,7 +57,7 @@ const state = reactive({
 const login = reactive({ username: "", password: "", captcha: "", uuid: "" });
 
 onMounted(() => {
-  // validateTokenThenRedirect('/manager')
+  validateTokenThenRedirect('/manager/')
   //清理数据
   getCaptchaUrl();
 });
