@@ -9,8 +9,8 @@
         <span class="separator">/</span>
         <span>{{ product?.productName || '加载中...' }}</span>
       </div>
+      <UserAvatar class="user-avatar-position"/>
     </div>
-
     <!-- 商品主要内容区域 -->
     <div class="detail-content" v-if="product">
       <!-- 左侧商品图片 -->
@@ -262,38 +262,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
 import { IHttpResponse } from '@/types/interface'
 import { BusinessCode } from '@/constants/response'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useHttp } from '@/shared/composables/useHttp'
-
-interface Product {
-  productId: number
-  productName: string
-  subTitle?: string
-  price: number
-  originalPrice?: number
-  mainImage?: string
-  imagesJson?: string[]
-  description?: string
-  brandName?: string
-  categoryName?: string
-  stock: number
-  rating: number
-  reviewCount?: number
-}
-
-interface ReviewVo {
-  reviewId: number
-  productId: number
-  userName: string
-  content: string
-  createTime: string
-  selfCreated: boolean
-  rating: number  // 添加评分字段
-}
+import { Product } from '@/types/product'
+import { ReviewVo } from '@/types/product'
+import UserAvatar from '@shared/components/UserAvatar.vue'
 
 const route = useRoute()
 const http = useHttp()
@@ -313,10 +290,13 @@ const editingContent = ref('')
 const newReviewRating = ref(5) // 新评价的默认评分
 const editingRating = ref(5)   // 编辑时的评分
 
-const tabs = [
+const tabs = computed(() => [
   { key: 'detail', label: '商品详情' },
-  { key: 'reviews', label: `用户评价${product.value?.reviewCount}` }
-]
+  {
+    key: 'reviews',
+    label: reviews.value?.length === 0 ? '暂无评价' : `用户评价(共${reviews.value.length}条)`
+  }
+])
 
 // 加载商品详情
 const loadProductDetail = () => {
@@ -458,8 +438,9 @@ const confirmDeleteReview = (reviewId: number) => {
 // 删除评论
 const deleteReview = (reviewId: number) => {
   http.request({
-    url: http.adornUrl(`/product/reviews/delete/${reviewId}`),
-    method: 'delete'
+    url: http.adornUrl(`/product/reviews/delete`),
+    method: 'post',
+    data: [reviewId]
   }).then((response: IHttpResponse) => {
     if (response && response.code === BusinessCode.SUCCESS) {
       ElMessage.success('评论删除成功')
@@ -504,12 +485,13 @@ const decreaseQuantity = () => {
 }
 
 // 加入购物车
-const addToCart = (item: any) => {
+const addToCart = () => {
+
   const cartItem = {
-    productId: item.productId,
-    productName: item.productName,
-    productImage: item.picUrl || `https://via.placeholder.com/220x220/f4f4f4/666?text=Product-${item.productId}`,
-    productPrice: item.price,
+    productId: product.value?.productId,
+    productName: product.value?.productName,
+    productImage: product.value?.mainImage || `https://via.placeholder.com/220x220/f4f4f4/666?text=Product-${product.value?.productId}`,
+    productPrice: product.value?.price,
     quantity: 1, // 默认添加数量为1
     isChecked: 1 // 默认选中状态
   }
@@ -520,7 +502,8 @@ const addToCart = (item: any) => {
     data: http.adornData(cartItem)
   }).then((response: IHttpResponse) => {
     if (response && response.code === BusinessCode.SUCCESS) {
-      ElMessage.success(`已将 "${item.productName}" 加入购物车`)
+      ElMessage.success(`已将 "${product.value?.productName}" 加入购物车`)
+      loadProductDetail()
       return
     }
     throw new Error(response?.msg || '添加失败')
@@ -555,13 +538,22 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* 新增评论表单样式 */
-.add-review-section {
-  margin-bottom: 30px;
-  padding: 20px;
-  background: #f9f9f9;
-  border-radius: 8px;
+/* 用户头像位置样式 */
+.user-avatar-position {
+  position: absolute;
+  right: 190px;
+  top: 10px;
 }
+
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+  .user-avatar-position {
+    right: 10px;
+    top: 5px;
+  }
+}
+
 
 .add-review-section h3 {
   margin: 0 0 15px 0;
@@ -1038,11 +1030,17 @@ onMounted(() => {
   font-weight: 700;
   color: #ff5722;
 }
-
-.rating-stars {
+/* 商品总评分星星样式 - 固定黄色，hover不变色 */
+.rating-stars .star {
   font-size: 20px;
-  color: #ffc107;
+  color: #ffc107; /* 固定黄色 */
+  cursor: default; /* 禁用鼠标指针变化 */
 }
+
+.rating-stars .star:hover {
+  color: #ffc107; /* hover时保持黄色不变 */
+}
+
 
 .rating-count {
   color: #666;
@@ -1082,15 +1080,17 @@ onMounted(() => {
   gap: 5px;
   margin-top: 10px;
 }
-
+/* 用户评论中的星星样式 - 固定黄色，hover不变色 */
 .review-rating .star {
   font-size: 16px;
-  color: #ddd;
+  color: #ffc107; /* 固定黄色 */
+  cursor: default; /* 禁用鼠标指针变化 */
 }
 
-.review-rating .star.active {
-  color: #ffc107;
+.review-rating .star:hover {
+  color: #ffc107; /* hover时保持黄色不变 */
 }
+
 
 .rating-value {
   margin-left: 5px;

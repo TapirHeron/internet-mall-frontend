@@ -15,49 +15,100 @@
             <el-icon><Search /></el-icon> 搜索
           </button>
         </div>
-        <div class="cart-btn" @click="goToCart">
-          <el-icon><ShoppingCart /></el-icon> 我的购物车
-        </div>
+        <UserAvatar></UserAvatar>
 
-          <!-- 用户头像和下拉菜单 -->
-          <el-dropdown class="user-dropdown" trigger="click" @command="handleUserCommand">
-            <div class="user-avatar-wrapper">
-              <el-avatar :size="36" :src="userAvatar" class="user-avatar" />
-              <el-icon class="arrow-down"><ArrowDown /></el-icon>
+      </div>
+    </div>
+    <!-- 2. 分类导航栏 -->
+    <div class="category-nav">
+      <div class="w-1200">
+        <div @click="toggleAllCategoryPanel" class="all-category-title">全部商品分类</div>
+        <div class="category-list">
+          <div
+            v-for="category in categoryTree"
+            :key="category.categoryId"
+            class="category-item"
+            @mouseenter="showSubCategory(category.categoryId)"
+            @mouseleave="hideSubCategory"
+          >
+            <div class="category-name" @click="filterByCategory(category.categoryId)">
+              <span>{{ category.categoryName }}</span>
+              <el-icon><ArrowRight /></el-icon>
             </div>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item command="userInfo">
-                  <el-icon><User /></el-icon> 用户信息
-                </el-dropdown-item>
-                <el-dropdown-item command="myOrders">
-                  <el-icon><Document /></el-icon> 我的订单
-                </el-dropdown-item>
-                <el-dropdown-item command="logout" divided>
-                  <el-icon><SwitchButton /></el-icon> 退出登录
-                </el-dropdown-item>
-              </el-dropdown-menu>
-            </template>
-          </el-dropdown>
 
+            <!-- 二级分类悬浮层 -->
+            <div
+              class="sub-category-panel"
+              v-show="showSubCategoryPanel && currentHoverCategory === category.categoryId"
+            >
+              <div class="sub-category-wrapper">
+                <div
+                  v-for="subCategory in category.children"
+                  :key="subCategory.categoryId"
+                  class="sub-category-item"
+                  @mouseenter="showThirdCategory(subCategory.categoryId)"
+                  @mouseleave="hideThirdCategory"
+                >
+                  <div class="sub-category-name" @click="filterByCategory(subCategory.categoryId)">
+                    <span>{{ subCategory.categoryName }}</span>
+                    <el-icon v-if="subCategory.children && subCategory.children.length > 0"><ArrowRight /></el-icon>
+                  </div>
+
+                  <!-- 三级分类悬浮层 -->
+                  <div
+                    class="third-category-panel"
+                    v-if="subCategory.children && subCategory.children.length > 0"
+                    v-show="showThirdCategoryPanel && currentHoverSubCategory === subCategory.categoryId"
+                  >
+                    <div class="third-category-wrapper">
+                      <div
+                        v-for="thirdCategory in subCategory.children"
+                        :key="thirdCategory.categoryId"
+                        class="third-category-item"
+                        @click="filterByCategory(thirdCategory.categoryId)"
+                      >
+                        {{ thirdCategory.categoryName }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
     <!-- 2. 筛选排序栏 -->
     <div class="w-1200 filter-bar">
       <div class="filter-group">
-        <span class="f-item active">综合</span>
-        <span class="f-item">销量</span>
-        <span class="f-item">评论数</span>
-        <span class="f-item">新品</span>
-        <span class="f-item price-item">
-          价格 <span class="arrows"><i>▲</i><i>▼</i></span>
-        </span>
+    <span
+      class="f-item"
+      :class="{ active: currentSortField === 'createTime' }"
+      @click="sortProducts('createTime')"
+    >
+      综合 {{ getSortIcon('createTime') }}
+    </span>
+        <span
+          class="f-item"
+          :class="{ active: currentSortField === 'saleCount' }"
+          @click="sortProducts('saleCount')"
+        >
+      销量 {{ getSortIcon('saleCount') }}
+    </span>
+        <span
+          class="f-item price-item"
+          :class="{ active: currentSortField === 'price' }"
+          @click="sortProducts('price')"
+        >
+      价格 {{ getSortIcon('price') }}
+    </span>
       </div>
       <div class="top-page-info">
         共 <span>{{ dataList.length }}</span> 件商品
       </div>
     </div>
+
 
     <!-- 3. 商品列表展示区域 (核心改造点：Table -> Grid) -->
     <div class="w-1200 goods-list" v-loading="dataListLoading">
@@ -74,8 +125,8 @@
         <div class="gl-i-wrap">
           <!-- 图片 (由于接口未提供图片，这里使用占位符，实际请替换为 item.picUrl) -->
           <div class="p-img">
-            <a href="javascript:;" target="_blank">
-              <img :src="item.picUrl || `https://m.360buyimg.com/babel/jfs/t20280615/318148/22/9216/14627/684fdc85Fa154b4e0/0742847dfed41e81.png`" :alt="item.productName" />
+            <a href="javascript:" target="_blank">
+              <img :src="item.mainImage || `https://m.360buyimg.com/babel/jfs/t20280615/318148/22/9216/14627/684fdc85Fa154b4e0/0742847dfed41e81.png`" :alt="item.productName" />
             </a>
           </div>
 
@@ -86,7 +137,7 @@
 
           <!-- 标题 -->
           <div class="p-name">
-            <a href="javascript:;" :title="item.productName">
+            <a href="javascript:" :title="item.productName">
               <span class="p-tag" v-if="item.isPublished === 1">自营</span>
               <span v-html="highlightKeyword(item.productName)"></span>
             </a>
@@ -94,12 +145,12 @@
 
           <!-- 评价/销量 -->
           <div class="p-commit">
-            <strong>{{ item.saleCount || 0 }}+</strong> 条评价
+            <strong>{{ item.reviewCount || 0 }}+</strong> 条评价
           </div>
 
           <!-- 店铺/品牌 -->
           <div class="p-shop">
-            <span class="shop-name">品牌ID: {{ item.brandId }} 旗舰店</span>
+            <span class="shop-name">品牌: {{ item.brandName }} 旗舰店</span>
           </div>
 
           <!-- 底部图标 -->
@@ -111,8 +162,8 @@
 
           <!-- 悬浮操作按钮 -->
           <div class="p-operate">
-            <a href="javascript:;" class="p-o-btn focus"><i>❤</i> 关注</a>
-            <a href="javascript:;" class="p-o-btn add-cart" @click="addToCart(item)"><i>+</i> 加入购物车</a>
+            <a href="javascript:" class="p-o-btn focus"><i>❤</i> 关注</a>
+            <a href="javascript:" class="p-o-btn add-cart" @click="addToCart(item)"><i>+</i> 加入购物车</a>
           </div>
         </div>
       </div>
@@ -136,31 +187,139 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onActivated, onMounted } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { ArrowDown, Document, Search, ShoppingCart, SwitchButton } from '@element-plus/icons-vue'
+import {
+  ArrowRight,
+  Search,
+} from '@element-plus/icons-vue'
 import { useHttp } from '@shared/composables/useHttp'
 import { IHttpResponse, IPageResponseBody } from '@/types/interface'
 import { useRouter } from 'vue-router'
 import { BusinessCode } from '@/constants/response'
+import { Product } from '@/types/product'
+import UserAvatar from '@shared/components/UserAvatar.vue'
 const http = useHttp()
 const router = useRouter()
 
 // 搜索表单
 const dataForm = reactive({
-  key: ''
+  key: '',
+  categoryId: null as number | null,
+  sortField: 'createTime', // 排序字段
+  sortOrder: 'desc' // 排序顺序
 })
+// 排序相关变量
+const currentSortField = ref('createTime')
+const currentSortOrder = ref('desc')
 
-// 用户头像
-const userAvatar = ref('/images/user.png')
 
 // 数据列表相关
-const dataList = ref<any[]>([])
+const dataList = ref<Product[]>([])
 const pageIndex = ref(1)
 const pageSize = ref(20) // 电商页面通常每页展示更多
 const totalPage = ref(0)
 const dataListLoading = ref(false)
+// 分类数据
+const categoryTree = ref<Category[]>([])
+const showSubCategoryPanel = ref(false)
+const showThirdCategoryPanel = ref(false)
+const currentHoverCategory = ref<number | null>(null)
+const currentHoverSubCategory = ref<number | null>(null)
 
+
+// 分类接口定义
+interface Category {
+  categoryId: number
+  categoryName: string
+  parentId: number
+  level: number
+  sortOrder: number
+  createTime: string
+  children?: Category[]
+  isDelete?: number
+}
+
+// 排序方法
+const sortProducts = (field: string) => {
+  // 如果点击同一字段，则切换升序/降序
+  if (currentSortField.value === field) {
+    currentSortOrder.value = currentSortOrder.value === 'asc' ? 'desc' : 'asc'
+  } else {
+    // 如果点击不同字段，默认为降序
+    currentSortField.value = field
+    currentSortOrder.value = 'desc'
+  }
+
+  // 更新dataForm中的排序参数
+  dataForm.sortField = currentSortField.value
+  dataForm.sortOrder = currentSortOrder.value
+
+  // 重置页码为第一页
+  pageIndex.value = 1
+
+  // 重新获取数据
+  getDataList()
+}
+
+// 获取排序图标
+const getSortIcon = (field: string) => {
+  if (currentSortField.value !== field) {
+    return '↕️' // 未排序状态
+  }
+  return currentSortOrder.value === 'asc' ? '↑' : '↓'
+}
+
+// 获取分类数据
+const getCategoryTree = () => {
+  http.request({
+    url: http.adornUrl('/product/productcategory/list/tree'),
+    method: 'get'
+  }).then((response: IHttpResponse) => {
+    if (response && response.code === BusinessCode.SUCCESS) {
+      categoryTree.value = response.data?.tree || []
+    } else {
+      throw new Error(response?.msg || '获取分类数据失败')
+    }
+  }).catch((error: Error) => {
+    ElMessage.error(error.message)
+  })
+}
+
+// 显示二级分类
+const showSubCategory = (categoryId: number) => {
+  currentHoverCategory.value = categoryId
+  showSubCategoryPanel.value = true
+}
+
+// 隐藏二级分类
+const hideSubCategory = () => {
+  showSubCategoryPanel.value = false
+  hideThirdCategory()
+}
+
+// 显示三级分类
+const showThirdCategory = (categoryId: number) => {
+  currentHoverSubCategory.value = categoryId
+  showThirdCategoryPanel.value = true
+}
+
+// 隐藏三级分类
+const hideThirdCategory = () => {
+  showThirdCategoryPanel.value = false
+  currentHoverSubCategory.value = null
+}
+const toggleAllCategoryPanel = () => {
+  dataForm.categoryId = null
+  pageIndex.value = 1
+  getDataList()
+}
+// 根据分类筛选商品
+const filterByCategory = (categoryId: number) => {
+  dataForm.categoryId = categoryId
+  pageIndex.value = 1
+  getDataList()
+}
 
 const goToDetail = (item: any) => {
   router.push({
@@ -179,7 +338,10 @@ const getDataList = () => {
     params: http.adornParams({
       'page': pageIndex.value,
       'limit': pageSize.value,
-      'key': dataForm.key
+      'key': dataForm.key,
+      'categoryId': dataForm.categoryId,
+      'sortField': dataForm.sortField,  // 添加排序字段
+      'sortOrder': dataForm.sortOrder   // 添加排序顺序
     })
   }).then((response: IHttpResponse) => {
     if (response && response.code === BusinessCode.SUCCESS) {
@@ -246,54 +408,141 @@ const currentChangeHandle = (val: number) => {
   getDataList()
 }
 
-// 跳转到购物车页面
-const goToCart = () => {
-  router.push('/user/cart')
-}
-
 // 初始化
 onMounted(() => {
   getDataList()
+  getCategoryTree()
 })
-
-
-// 处理用户下拉菜单命令
-const handleUserCommand = (command: string) => {
-  switch (command) {
-    case 'userInfo':
-      //TODO 跳转到用户信息页面(未实现)
-      router.push('/user/info')
-      break
-    case 'myOrders':
-      // 这里可以跳转到订单页面，暂时用购物车页面代替
-      router.push('/user/cart')
-      break
-    case 'logout':
-      http.request({
-        url: http.adornUrl('/authentication/authenticate/logout'),
-        method: 'post',
-        data: {}
-      }).then((response: IHttpResponse) => {
-        if (response && response.code === BusinessCode.SUCCESS) {
-          ElMessage.success('退出登录成功')
-          // 模拟注销成功，这里应该清除用户认证信息并跳转到登录页
-          router.push('/user/login')
-          return
-        }
-        throw new Error('退出登录失败')
-      }).catch((error: Error) => {
-        ElMessage.error(error.message)
-      })
-      break
-    default:
-      break
-  }
-}
 
 
 </script>
 
 <style scoped>
+/* 修改用户下拉菜单位置样式 */
+.user-dropdown {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  position: absolute;
+  top: 30px;
+  right: calc((100% - 1200px) / 2);
+}
+
+/* 分类导航栏 */
+.category-nav {
+  background: #e3393c;
+  color: #fff;
+  padding: 10px 0;
+  position: relative;
+  z-index: 100;
+}
+
+.category-nav .w-1200 {
+  display: flex;
+}
+
+.all-category-title {
+  width: 200px;
+  height: 40px;
+  line-height: 40px;
+  text-align: center;
+  background: #cd2a2c;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.category-list {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.category-item {
+  position: relative;
+  padding: 0 15px;
+  height: 40px;
+  line-height: 40px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.category-item:hover {
+  background: #cd2a2c;
+}
+
+.category-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+
+.sub-category-panel {
+  position: absolute;
+  top: 40px;
+  left: 0;
+  width: 600px;
+  background: #fff;
+  border: 1px solid #e3393c;
+  border-top: none;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  z-index: 1000;
+  padding: 10px 0;
+}
+
+.sub-category-wrapper {
+  display: flex;
+  flex-direction: column;
+}
+
+.sub-category-item {
+  position: relative;
+  padding: 8px 20px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.sub-category-item:hover {
+  background: #f5f5f5;
+}
+
+.sub-category-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #333;
+}
+
+.third-category-panel {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  width: 200px;
+  background: #fff;
+  border: 1px solid #e3393c;
+  box-shadow: 2px 2px 10px rgba(0,0,0,0.1);
+  z-index: 1001;
+  padding: 10px 0;
+}
+
+.third-category-wrapper {
+  display: flex;
+  flex-direction: column;
+}
+
+.third-category-item {
+  padding: 8px 20px;
+  cursor: pointer;
+  transition: background 0.2s;
+  color: #333;
+}
+
+.third-category-item:hover {
+  background: #f5f5f5;
+  color: #e4393c;
+}
+
 /* --- 基础重置与布局 --- */
 * { box-sizing: border-box; }
 .jd-mall-container {
@@ -312,38 +561,8 @@ const handleUserCommand = (command: string) => {
 .search-input-group { display: flex; flex: 1; max-width: 600px; border: 2px solid #e4393c; }
 .jd-input { flex: 1; border: none; padding: 8px 10px; outline: none; height: 36px; }
 .jd-search-btn { background: #e4393c; color: #fff; border: none; width: 80px; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px;}
-.cart-btn { margin-left: 40px; border: 1px solid #eee; padding: 8px 20px; color: #e4393c; background: #fff; cursor: pointer; display: flex; align-items: center; gap: 5px; font-size: 12px;}
 
 
-.user-dropdown { display: flex;
-  align-items: center;
-   gap: 20px;
-  position: absolute;
-  top: 30px;
-  right: calc((100% - 1200px) / 2);
-}
-
-
-
-/* 用户头像和下拉菜单样式 */
-.user-dropdown {
-  cursor: pointer;
-}
-
-.user-avatar-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.user-avatar {
-  border: 2px solid #e4393c;
-}
-
-.arrow-down {
-  color: #999;
-  font-size: 14px;
-}
 
 
 /* --- 筛选条 --- */

@@ -1,4 +1,10 @@
 <template>
+  <div class="header-container">
+    <RouterLink to="/user/product/products" class="back-button">
+      <el-icon><ArrowLeft /></el-icon> 返回商城
+    </RouterLink>
+    <UserAvatar class="user-avatar-position"/>
+  </div>
   <div class="mod-config">
     <!-- 搜索区域 -->
     <el-card class="search-card" shadow="never">
@@ -159,12 +165,11 @@
 <script setup lang="ts">
 import { ref, reactive, computed, nextTick, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Refresh, Delete } from '@element-plus/icons-vue'
-import { isAuth } from '@shared/utils/auth'
+import { Search, Refresh, Delete, ArrowLeft } from '@element-plus/icons-vue'
 import { useHttp } from '@shared/composables/useHttp'
 import type { IHttpResponse, IPageResponseBody } from '@/types/interface'
-import { get } from 'lodash'
 import { BusinessCode } from '@/constants/response'
+import UserAvatar from '@shared/components/UserAvatar.vue'
 
 
 onMounted(() => {
@@ -349,6 +354,44 @@ const goToCheckout = () => {
 </script>
 
 <style scoped>
+.back-button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #666;
+  text-decoration: none;
+  font-size: 14px;
+  padding: 5px 10px;
+  border-radius: 4px;
+  transition: all 0.3s;
+}
+
+.back-button:hover {
+  background-color: #f5f5f5;
+  color: #333;
+}
+.user-avatar-position {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1000;
+  margin-top: -2px;
+}
+
+.header-container {
+  position: relative;
+  padding: 12px 0;
+  border-bottom: 1px solid #e5e5e5;
+  min-height: 60px;
+}
+
+@media (max-width: 768px) {
+  .user-avatar-position {
+    right: 10px;
+  }
+}
+
 .mod-config {
   background: white;
   border-radius: 4px;
