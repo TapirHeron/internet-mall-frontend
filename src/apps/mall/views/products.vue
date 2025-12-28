@@ -35,6 +35,7 @@
             :key="category.categoryId"
             class="category-item"
             :class="{ 'active': expandedCategory === category.categoryId }"
+            :ref="el => setCategoryItemRef(category.categoryId, el)"
           >
             <div class="category-name">
               <span @click.stop="filterByCategory(category.categoryId)">{{ category.categoryName }}</span>
@@ -46,32 +47,32 @@
                 <ArrowDown />
               </el-icon>
             </div>
-
-            <!-- 二级分类下拉展开层 -->
-            <div
-              class="sub-category-panel"
-              v-show="expandedCategory === category.categoryId"
-            >
-              <div class="sub-category-wrapper">
-                <div
-                  v-for="(subCategory, index) in getDisplayedSubCategories(category.children)"
-                  :key="subCategory.categoryId"
-                  class="sub-category-item"
-                  @click.stop="filterByCategory(subCategory.categoryId)"
-                >
-                  <span>{{ subCategory.categoryName }}</span>
-                </div>
-                <!-- 显示"更多"选项 -->
-                <div
-                  v-if="category.children && category.children.length > 10"
-                  class="sub-category-item more-item"
-                  @click.stop="showMoreCategories(category)"
-                >
-                  <span>更多</span>
-                  <el-icon><ArrowRight /></el-icon>
-                </div>
-              </div>
-            </div>
+          </div>
+        </div>
+      </div>
+      <!-- 二级分类下拉展开层 - 移到 category-nav 内部，w-1200 外部，确保定位准确 -->
+      <div
+        class="sub-category-panel"
+        v-show="expandedCategory !== null"
+        :style="getPanelStyle()"
+      >
+        <div class="sub-category-wrapper" v-if="getCurrentCategory()">
+          <div
+            v-for="(subCategory, index) in getDisplayedSubCategories(getCurrentCategory()?.children)"
+            :key="subCategory.categoryId"
+            class="sub-category-item"
+            @click.stop="filterByCategory(subCategory.categoryId)"
+          >
+            <span>{{ subCategory.categoryName }}</span>
+          </div>
+          <!-- 显示"更多"选项 -->
+          <div
+            v-if="getCurrentCategory()?.children && getCurrentCategory()!.children!.length > 10"
+            class="sub-category-item more-item"
+            @click.stop="showMoreCategories(getCurrentCategory()!)"
+          >
+            <span>更多</span>
+            <el-icon><ArrowRight /></el-icon>
           </div>
         </div>
       </div>
@@ -223,6 +224,7 @@ const dataListLoading = ref(false)
 const categoryTree = ref<Category[]>([])
 const expandedCategory = ref<number | null>(null)
 const showAllCategoryPanel = ref(false)
+const categoryItemRefs = ref<Map<number, HTMLElement>>(new Map())
 
 
 // 分类接口定义
@@ -267,7 +269,140 @@ const getSortIcon = (field: string) => {
   return currentSortOrder.value === 'asc' ? '↑' : '↓'
 }
 
-// 获取分类数据
+// 模拟分类数据（用于前端测试，无后端时使用）
+// 注意：以下代码已注释，生产环境应从数据库获取数据
+/*
+const mockCategoryTree: Category[] = [
+  {
+    categoryId: 1,
+    categoryName: '手机通讯',
+    parentId: 0,
+    level: 1,
+    sortOrder: 1,
+    createTime: '',
+    children: [
+      { categoryId: 11, categoryName: '智能手机', parentId: 1, level: 2, sortOrder: 1, createTime: '' },
+      { categoryId: 12, categoryName: '手机配件', parentId: 1, level: 2, sortOrder: 2, createTime: '' },
+      { categoryId: 13, categoryName: '手机壳/保护套', parentId: 1, level: 2, sortOrder: 3, createTime: '' },
+      { categoryId: 14, categoryName: '充电器/数据线', parentId: 1, level: 2, sortOrder: 4, createTime: '' },
+      { categoryId: 15, categoryName: '移动电源', parentId: 1, level: 2, sortOrder: 5, createTime: '' },
+      { categoryId: 16, categoryName: '耳机/耳麦', parentId: 1, level: 2, sortOrder: 6, createTime: '' },
+      { categoryId: 17, categoryName: '手机支架', parentId: 1, level: 2, sortOrder: 7, createTime: '' },
+      { categoryId: 18, categoryName: '手机贴膜', parentId: 1, level: 2, sortOrder: 8, createTime: '' },
+      { categoryId: 19, categoryName: '蓝牙耳机', parentId: 1, level: 2, sortOrder: 9, createTime: '' },
+      { categoryId: 20, categoryName: '智能手表', parentId: 1, level: 2, sortOrder: 10, createTime: '' },
+      { categoryId: 21, categoryName: '智能手环', parentId: 1, level: 2, sortOrder: 11, createTime: '' }
+    ]
+  },
+  {
+    categoryId: 2,
+    categoryName: '电脑办公',
+    parentId: 0,
+    level: 1,
+    sortOrder: 2,
+    createTime: '',
+    children: [
+      { categoryId: 22, categoryName: '笔记本电脑', parentId: 2, level: 2, sortOrder: 1, createTime: '' },
+      { categoryId: 23, categoryName: '台式电脑', parentId: 2, level: 2, sortOrder: 2, createTime: '' },
+      { categoryId: 24, categoryName: '平板电脑', parentId: 2, level: 2, sortOrder: 3, createTime: '' },
+      { categoryId: 25, categoryName: '显示器', parentId: 2, level: 2, sortOrder: 4, createTime: '' },
+      { categoryId: 26, categoryName: '键盘鼠标', parentId: 2, level: 2, sortOrder: 5, createTime: '' },
+      { categoryId: 27, categoryName: '打印机', parentId: 2, level: 2, sortOrder: 6, createTime: '' },
+      { categoryId: 28, categoryName: '办公文具', parentId: 2, level: 2, sortOrder: 7, createTime: '' }
+    ]
+  },
+  {
+    categoryId: 3,
+    categoryName: '家用电器',
+    parentId: 0,
+    level: 1,
+    sortOrder: 3,
+    createTime: '',
+    children: [
+      { categoryId: 31, categoryName: '大家电', parentId: 3, level: 2, sortOrder: 1, createTime: '' },
+      { categoryId: 32, categoryName: '厨房电器', parentId: 3, level: 2, sortOrder: 2, createTime: '' },
+      { categoryId: 33, categoryName: '生活电器', parentId: 3, level: 2, sortOrder: 3, createTime: '' },
+      { categoryId: 34, categoryName: '个人护理', parentId: 3, level: 2, sortOrder: 4, createTime: '' },
+      { categoryId: 35, categoryName: '环境电器', parentId: 3, level: 2, sortOrder: 5, createTime: '' }
+    ]
+  },
+  {
+    categoryId: 4,
+    categoryName: '服装鞋帽',
+    parentId: 0,
+    level: 1,
+    sortOrder: 4,
+    createTime: '',
+    children: [
+      { categoryId: 41, categoryName: '男装', parentId: 4, level: 2, sortOrder: 1, createTime: '' },
+      { categoryId: 42, categoryName: '女装', parentId: 4, level: 2, sortOrder: 2, createTime: '' },
+      { categoryId: 43, categoryName: '童装', parentId: 4, level: 2, sortOrder: 3, createTime: '' },
+      { categoryId: 44, categoryName: '鞋靴', parentId: 4, level: 2, sortOrder: 4, createTime: '' },
+      { categoryId: 45, categoryName: '箱包', parentId: 4, level: 2, sortOrder: 5, createTime: '' },
+      { categoryId: 46, categoryName: '配饰', parentId: 4, level: 2, sortOrder: 6, createTime: '' }
+    ]
+  },
+  {
+    categoryId: 5,
+    categoryName: '食品饮料',
+    parentId: 0,
+    level: 1,
+    sortOrder: 5,
+    createTime: '',
+    children: [
+      { categoryId: 51, categoryName: '休闲零食', parentId: 5, level: 2, sortOrder: 1, createTime: '' },
+      { categoryId: 52, categoryName: '饮料冲饮', parentId: 5, level: 2, sortOrder: 2, createTime: '' },
+      { categoryId: 53, categoryName: '生鲜食品', parentId: 5, level: 2, sortOrder: 3, createTime: '' },
+      { categoryId: 54, categoryName: '地方特产', parentId: 5, level: 2, sortOrder: 4, createTime: '' }
+    ]
+  },
+  {
+    categoryId: 6,
+    categoryName: '美妆护肤',
+    parentId: 0,
+    level: 1,
+    sortOrder: 6,
+    createTime: '',
+    children: [
+      { categoryId: 61, categoryName: '面部护肤', parentId: 6, level: 2, sortOrder: 1, createTime: '' },
+      { categoryId: 62, categoryName: '彩妆', parentId: 6, level: 2, sortOrder: 2, createTime: '' },
+      { categoryId: 63, categoryName: '香水', parentId: 6, level: 2, sortOrder: 3, createTime: '' },
+      { categoryId: 64, categoryName: '男士护理', parentId: 6, level: 2, sortOrder: 4, createTime: '' },
+      { categoryId: 65, categoryName: '美发护发', parentId: 6, level: 2, sortOrder: 5, createTime: '' }
+    ]
+  },
+  {
+    categoryId: 7,
+    categoryName: '运动户外',
+    parentId: 0,
+    level: 1,
+    sortOrder: 7,
+    createTime: '',
+    children: [
+      { categoryId: 71, categoryName: '运动服饰', parentId: 7, level: 2, sortOrder: 1, createTime: '' },
+      { categoryId: 72, categoryName: '运动鞋', parentId: 7, level: 2, sortOrder: 2, createTime: '' },
+      { categoryId: 73, categoryName: '健身器材', parentId: 7, level: 2, sortOrder: 3, createTime: '' },
+      { categoryId: 74, categoryName: '户外装备', parentId: 7, level: 2, sortOrder: 4, createTime: '' },
+      { categoryId: 75, categoryName: '体育用品', parentId: 7, level: 2, sortOrder: 5, createTime: '' }
+    ]
+  },
+  {
+    categoryId: 8,
+    categoryName: '汽车用品',
+    parentId: 0,
+    level: 1,
+    sortOrder: 8,
+    createTime: '',
+    children: [
+      { categoryId: 81, categoryName: '汽车装饰', parentId: 8, level: 2, sortOrder: 1, createTime: '' },
+      { categoryId: 82, categoryName: '汽车配件', parentId: 8, level: 2, sortOrder: 2, createTime: '' },
+      { categoryId: 83, categoryName: '汽车保养', parentId: 8, level: 2, sortOrder: 3, createTime: '' }
+    ]
+  }
+]
+*/
+
+// 获取分类数据（从数据库获取）
 const getCategoryTree = () => {
   http.request({
     url: http.adornUrl('/product/productcategory/list/tree'),
@@ -279,8 +414,24 @@ const getCategoryTree = () => {
       throw new Error(response?.msg || '获取分类数据失败')
     }
   }).catch((error: Error) => {
-    ElMessage.error(error.message)
+    ElMessage.error(error.message || '获取分类数据失败')
+    categoryTree.value = [] // 失败时设置为空数组
   })
+}
+
+// 设置分类项的 ref
+const setCategoryItemRef = (categoryId: number, el: any) => {
+  if (el && el instanceof HTMLElement) {
+    categoryItemRefs.value.set(categoryId, el)
+  } else {
+    categoryItemRefs.value.delete(categoryId)
+  }
+}
+
+// 获取当前展开的分类
+const getCurrentCategory = (): Category | null => {
+  if (expandedCategory.value === null) return null
+  return categoryTree.value.find(c => c.categoryId === expandedCategory.value) || null
 }
 
 // 切换分类展开/收起
@@ -289,6 +440,36 @@ const toggleCategory = (categoryId: number) => {
     expandedCategory.value = null
   } else {
     expandedCategory.value = categoryId
+  }
+}
+
+// 计算分类面板的样式（位置，宽度自适应内容）
+const getPanelStyle = () => {
+  if (expandedCategory.value === null) {
+    return { display: 'none' }
+  }
+  
+  const categoryItem = categoryItemRefs.value.get(expandedCategory.value)
+  if (!categoryItem) {
+    // 如果找不到元素，使用默认位置
+    return { left: '200px' }
+  }
+  
+  // 获取分类项相对于分类导航栏的位置
+  const categoryNav = categoryItem.closest('.category-nav')
+  if (!categoryNav) {
+    return { left: '200px' }
+  }
+  
+  const navRect = categoryNav.getBoundingClientRect()
+  const itemRect = categoryItem.getBoundingClientRect()
+  
+  // 计算相对于导航栏的左侧位置
+  const left = itemRect.left - navRect.left
+  
+  // 只设置位置，宽度由内容自适应
+  return {
+    left: `${left}px`
   }
 }
 
@@ -497,8 +678,10 @@ onMounted(() => {
 .sub-category-panel {
   position: absolute;
   top: 40px;
-  left: 0;
-  right: 0;
+  left: 200px; /* 默认从"全部商品分类"按钮后开始 */
+  width: auto; /* 宽度自适应内容 */
+  min-width: 300px; /* 最小宽度 */
+  max-width: 800px; /* 最大宽度，避免过宽 */
   background: #fff;
   border: 1px solid #e3393c;
   border-top: 2px solid #e3393c;
@@ -521,20 +704,10 @@ onMounted(() => {
 
 .sub-category-wrapper {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(140px, auto));
   gap: 10px;
-}
-
-@media (max-width: 1200px) {
-  .sub-category-wrapper {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-@media (max-width: 768px) {
-  .sub-category-wrapper {
-    grid-template-columns: repeat(3, 1fr);
-  }
+  width: max-content;
+  max-width: 100%;
 }
 
 .sub-category-item {
