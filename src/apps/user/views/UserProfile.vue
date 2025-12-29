@@ -267,7 +267,7 @@ const getStatusText = (status: number) => {
 const fetchUserInfo = async () => {
   try {
     const res = await http.request({
-      url: http.adornUrl('/ums/member/info'),
+      url: '/api/authentication/users/profileInfo', // ✅ 修改为新路径
       method: 'get'
     });
     if (res.code === BusinessCode.SUCCESS) {
@@ -278,21 +278,60 @@ const fetchUserInfo = async () => {
 
 const fetchAssets = async () => {
   try {
+    // 消费统计
     const statRes = await http.request({
-      url: http.adornUrl('/oms/order/stats/consumption'),
+      url: '/api/authentication/order/orders/consumption', // ✅ 修改为新路径
       method: 'get'
     });
     if (statRes.code === BusinessCode.SUCCESS) {
-      stats.value = statRes.data;
+      const amount = statRes.data.totalConsumptionAmount || 0;
+      let currentLevel = '普通';
+      let nextLevelAmount = 0;
+      let progress = 0;
+
+      // 💎 等级规则（按消费金额分段）
+      if (amount < 500) {
+        currentLevel = '普通';
+        nextLevelAmount = 500 - amount;
+        progress = (amount / 500) * 100;
+      } else if (amount < 1500) {
+        currentLevel = '白银';
+        nextLevelAmount = 1500 - amount;
+        progress = ((amount - 500) / 1000) * 100;
+      } else if (amount < 3000) {
+        currentLevel = '黄金';
+        nextLevelAmount = 3000 - amount;
+        progress = ((amount - 1500) / 1500) * 100;
+      } else if (amount < 6000) {
+        currentLevel = '钻石';
+        nextLevelAmount = 6000 - amount;
+        progress = ((amount - 3000) / 3000) * 100;
+      } else if (amount < 10000) {
+        currentLevel = '星耀';
+        nextLevelAmount = 10000 - amount;
+        progress = ((amount - 6000) / 4000) * 100;
+      } else {
+        currentLevel = '王者';
+        nextLevelAmount = 0;
+        progress = 100;
+      }
+
+      stats.value = {
+        totalConsumptionAmount: amount,
+        currentLevel,
+        nextLevelAmount,
+        progress
+      };
     }
-    
+
+    // 秒杀战绩
     const seckillRes = await http.request({
-      url: http.adornUrl('/sms/seckill/record/list'),
+      url: '/api/secondkill/sku/personalAchievement', // ✅ 修改为新路径
       method: 'get',
-      params: http.adornParams({ page: 1, size: 3 })
+      params: { page: 1, size: 3 }
     });
     if (seckillRes.code === BusinessCode.SUCCESS) {
-      seckillRecords.value = seckillRes.data.list;
+      seckillRecords.value = seckillRes.data.list || seckillRes.data || [];
     }
   } catch (e) { console.error(e); }
 };
@@ -300,20 +339,48 @@ const fetchAssets = async () => {
 const fetchLoginHistory = async () => {
   try {
     const res = await http.request({
-      url: http.adornUrl('/ums/member/login/history'),
-      method: 'get',
-      params: http.adornParams({ limit: 1 })
+      url: '/api/authentication/users/latestLogin', // ✅ 修改为新路径
+      method: 'get'
     });
-    if (res.code === BusinessCode.SUCCESS && res.data && res.data.length > 0) {
-      lastLogin.value = res.data[0];
+    if (res.code === BusinessCode.SUCCESS && res.data) {
+      lastLogin.value = res.data;
     }
   } catch (e) { console.error(e); }
 };
 
+// ✅ 新增：评论管理（预留接口）
+const fetchUserRemarks = async () => {
+  try {
+    const res = await http.request({
+      url: '/api/product/remark/remarkManage', // ✅ 修正路径和拼写
+      method: 'get'
+    });
+    if (res.code === BusinessCode.SUCCESS) {
+      // 未来用于展示评论列表（当前未在UI中使用）
+      console.log('用户评论数据:', res.data);
+    }
+  } catch (e) { console.error('加载评论失败:', e); }
+};
+
+// --- Lifecycle ---
+onMounted(() => {
+  fetchUserInfo();
+  fetchAssets();
+  fetchLoginHistory();
+  fetchOrderCounts();
+  fetchOrders();
+  // fetchUserRemarks(); // 可选：如需加载评论可取消注释
+});
+
+watch(currentTab, () => {
+  fetchOrders();
+});
+
+// --- 保留原订单相关方法（未要求修改）---
 const fetchOrderCounts = async () => {
   try {
     const res = await http.request({
-      url: http.adornUrl('/oms/order/status-count'),
+      url: '/oms/order/status-count',
       method: 'get'
     });
     if (res.code === BusinessCode.SUCCESS) {
@@ -326,13 +393,13 @@ const fetchOrders = async () => {
   loadingOrders.value = true;
   try {
     const res = await http.request({
-      url: http.adornUrl('/oms/order/list'),
+      url: '/oms/order/list',
       method: 'get',
-      params: http.adornParams({
+      params: {
         status: currentTab.value,
         page: 1,
         size: 10
-      })
+      }
     });
     if (res.code === BusinessCode.SUCCESS) {
       orders.value = res.data.list;
@@ -340,17 +407,4 @@ const fetchOrders = async () => {
   } catch (e) { console.error(e); }
   finally { loadingOrders.value = false; }
 };
-
-// --- Lifecycle ---
-onMounted(() => {
-  fetchUserInfo();
-  fetchAssets();
-  fetchLoginHistory();
-  fetchOrderCounts();
-  fetchOrders();
-});
-
-watch(currentTab, () => {
-  fetchOrders();
-});
 </script>
