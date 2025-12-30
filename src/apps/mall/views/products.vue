@@ -412,8 +412,41 @@ const currentChangeHandle = (val: number) => {
 // 初始化
 onMounted(() => {
   getDataList()
-  getCategoryTree()
 })
+
+
+// 处理用户下拉菜单命令
+const handleUserCommand = (command: string) => {
+  switch (command) {
+    case 'userInfo':
+      //TODO 跳转到用户信息页面(未实现)
+      router.push('/user/profile')
+      break
+    case 'myOrders':
+      // 这里可以跳转到订单页面，暂时用购物车页面代替
+      router.push('/user/cart')
+      break
+    case 'logout':
+      http.request({
+        url: http.adornUrl('/authentication/authenticate/logout'),
+        method: 'post',
+        data: {}
+      }).then((response: IHttpResponse) => {
+        if (response && response.code === BusinessCode.SUCCESS) {
+          ElMessage.success('退出登录成功')
+          // 模拟注销成功，这里应该清除用户认证信息并跳转到登录页
+          router.push('/user/login')
+          return
+        }
+        throw new Error('退出登录失败')
+      }).catch((error: Error) => {
+        ElMessage.error(error.message)
+      })
+      break
+    default:
+      break
+  }
+}
 
 
 </script>
