@@ -67,6 +67,9 @@ httpService.interceptors.response.use(
 
 // 辅助方法：处理URL
 httpService.adornUrl = (url: string) => {
+  if (url.endsWith('/')) {
+    url = url.slice(0, -1)
+  }
   // 如果URL已经包含api/前缀，则不再添加
   if (url.startsWith('/api/') || url.startsWith('api/')) {
     return url.startsWith('/') ? url : `/${url}`

@@ -57,7 +57,22 @@ const routes: Array<RouteRecordRaw> = [
         meta: { title: "购物车", isNavigationMenu: false }
       },
       {
-        path: "mall/detail/:id",
+        path: "info",
+        component: () => import("@/apps/user/views/UserInfo.vue"),
+        meta: { title: "用户信息", isNavigationMenu: false }
+      },
+      {
+        path: "orders",
+        component: () => import("@/apps/user/views/MyOrders.vue"),
+        meta: { title: "我的订单", isNavigationMenu: false }
+      },
+      {
+        path: "payorder",
+        component: () => import("@/apps/user/views/PayOrder.vue"),
+        meta: { title: "订单支付", isNavigationMenu: false }
+      },
+      {
+        path: "mall/detail/:productId",
         name: "ProductDetail",
         component: () => import("@/apps/mall/detail/ProductDetail.vue"),
         meta: { title: "商品详情", isNavigationMenu: false }

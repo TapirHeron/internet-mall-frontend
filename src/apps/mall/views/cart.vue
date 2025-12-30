@@ -1,4 +1,38 @@
 <template>
+  <div class="jd-mall-container">
+    <!-- 1. 顶部搜索与工具栏 (统一导航栏) -->
+    <div class="jd-header-bar">
+      <div class="w-1200 search-row">
+        <RouterLink to="/user/product/products" class="logo-text">91商城</RouterLink>
+        <div class="search-input-group">
+          <input
+            v-model="dataForm.key"
+            @keyup.enter="getDataList"
+            placeholder="请输入商品名称"
+            class="jd-input"
+          />
+          <button @click="getDataList" class="jd-search-btn">
+            <el-icon><Search /></el-icon> 搜索
+          </button>
+        </div>
+      </div>
+      <div class="user-avatar-container">
+        <UserAvatar></UserAvatar>
+      </div>
+    </div>
+    <!-- 2. 分类导航栏 -->
+    <div class="category-nav">
+      <div class="w-1200">
+        <div class="category-list">
+          <RouterLink to="/user/cart" class="category-item active">
+            <span>我的购物车</span>
+          </RouterLink>
+          <RouterLink to="/user/orders" class="category-item">
+            <span>我的订单</span>
+          </RouterLink>
+        </div>
+      </div>
+    </div>
   <div class="mod-config">
     <!-- 搜索区域 -->
     <el-card class="search-card" shadow="never">
@@ -154,17 +188,17 @@
     </el-card>
 
   </div>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { ref, reactive, computed, nextTick, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Refresh, Delete } from '@element-plus/icons-vue'
-import { isAuth } from '@shared/utils/auth'
+import { Search, Refresh, Delete, ArrowLeft } from '@element-plus/icons-vue'
 import { useHttp } from '@shared/composables/useHttp'
 import type { IHttpResponse, IPageResponseBody } from '@/types/interface'
-import { get } from 'lodash'
 import { BusinessCode } from '@/constants/response'
+import UserAvatar from '@shared/components/UserAvatar.vue'
 
 
 onMounted(() => {
@@ -349,11 +383,123 @@ const goToCheckout = () => {
 </script>
 
 <style scoped>
+/* --- 基础重置与布局 --- */
+.jd-mall-container {
+  background-color: #f4f4f4;
+  min-height: 100vh;
+  font-family: "Microsoft YaHei", tahoma, arial, sans-serif;
+  color: #666;
+  padding-bottom: 40px;
+}
+.w-1200 { width: 1200px; margin: 0 auto; }
+
+/* --- 头部搜索栏 --- */
+.jd-header-bar { 
+  background: #fff; 
+  border-bottom: 1px solid #ddd; 
+  padding: 20px 0; 
+  margin-bottom: 10px; 
+  position: relative;
+}
+.search-row { 
+  display: flex; 
+  align-items: center; 
+}
+.user-avatar-container {
+  position: absolute;
+  right: calc((100% - 1200px) / 2);
+  top: 50%;
+  transform: translateY(-50%);
+}
+.logo-text { 
+  font-size: 36px; 
+  font-weight: bold; 
+  color: #e4393c; 
+  margin-right: 60px;
+  text-decoration: none;
+  transition: opacity 0.3s;
+}
+.logo-text:hover {
+  opacity: 0.8;
+}
+.search-input-group { 
+  display: flex; 
+  flex: 1; 
+  max-width: 600px; 
+  min-width: 600px;
+  border: 2px solid #e4393c; 
+}
+.jd-input { 
+  flex: 1; 
+  border: none; 
+  padding: 8px 10px; 
+  outline: none; 
+  height: 36px; 
+}
+.jd-search-btn { 
+  background: #e4393c; 
+  color: #fff; 
+  border: none; 
+  width: 80px; 
+  font-size: 16px; 
+  cursor: pointer; 
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  gap: 5px;
+  transition: background 0.3s;
+}
+.jd-search-btn:hover {
+  background: #cd2a2c;
+}
+
+/* 分类导航栏 */
+.category-nav {
+  background: #e3393c;
+  color: #fff;
+  padding: 10px 0;
+  position: relative;
+  z-index: 100;
+}
+
+.category-nav .w-1200 {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.category-list {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.category-item {
+  position: relative;
+  padding: 0 15px;
+  height: 40px;
+  line-height: 40px;
+  cursor: pointer;
+  transition: background 0.3s;
+  text-decoration: none;
+  color: #fff;
+  font-size: 14px;
+}
+
+.category-item:hover {
+  background: #cd2a2c;
+}
+
+.category-item.active {
+  background: #cd2a2c;
+  font-weight: 600;
+}
+
 .mod-config {
   background: white;
   border-radius: 4px;
   padding: 1.5rem;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  margin: 0 auto;
+  max-width: 1200px;
 }
 
 .cart-summary {
