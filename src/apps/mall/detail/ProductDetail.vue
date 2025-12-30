@@ -358,10 +358,7 @@ const submitReview = () => {
       // 重置表单
       newReviewContent.value = ''
       newReviewRating.value = 5  // 重置为默认评分
-      // 重新加载评价列表
-      loadReviews()
-      // 重新加载商品信息
-      loadProductDetail()
+      window.location.reload()
       return
     }
     throw new Error(response?.msg || '提交失败')
@@ -398,10 +395,7 @@ const saveEditedReview = (review: ReviewVo) => {
   }).then((response: IHttpResponse) => {
     if (response && response.code === BusinessCode.SUCCESS) {
       ElMessage.success('评论更新成功')
-      // 退出编辑状态
-      cancelEditReview()
-      // 重新加载评论列表
-      loadReviews()
+      window.location.reload()
       return
     }
     throw new Error(response?.msg || '更新失败')
