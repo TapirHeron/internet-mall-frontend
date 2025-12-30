@@ -42,6 +42,7 @@ const routes: Array<RouteRecordRaw> = [
       },
       {
         path: "profile",
+        name: "UserProfile",
         component: () => import("@/apps/user/views/UserProfile.vue"),
         meta: { title: "个人中心", isNavigationMenu: false }
       },

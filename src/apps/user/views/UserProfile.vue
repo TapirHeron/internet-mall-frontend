@@ -1,410 +1,369 @@
 <template>
-  <div class="min-h-screen bg-gray-50 py-8">
+  <div class="min-h-screen bg-[#f6f6f6] py-8 font-sans">
     <div class="max-w-4xl mx-auto px-4">
-      <h1 class="text-2xl font-bold text-gray-800 mb-6">个人中心</h1>
+      <div class="mb-4">
+        <button @click="goBack" class="text-gray-500 hover:text-[#e1251b] flex items-center gap-1 text-sm font-medium transition-colors">
+          <el-icon><ArrowLeft /></el-icon> 返回商品列表
+        </button>
+      </div>
 
-      <!-- 1. 个人信息卡片 (Header) -->
-      <div v-if="userInfo" class="bg-white p-6 rounded-xl shadow-sm flex items-center space-x-6 mb-6">
-        <div class="relative">
-          <img 
-            :src="userInfo.avatarUrl || 'https://via.placeholder.com/100'" 
-            :alt="userInfo.nickname" 
-            class="w-20 h-20 rounded-full object-cover border-2 border-gray-100"
-          />
-          <span v-if="userInfo.isVip" class="absolute -bottom-1 -right-1 bg-yellow-500 text-white text-xs px-2 py-0.5 rounded-full border border-white">
-            VIP
-          </span>
-        </div>
+      <div class="bg-white rounded-2xl shadow-sm mb-6 overflow-hidden relative">
+        <div class="h-24 bg-gradient-to-r from-[#e1251b] to-[#ff7300] opacity-90 absolute top-0 left-0 w-full z-0"></div>
         
-        <div class="flex-1">
-          <div class="flex items-center space-x-2 mb-1">
-            <h2 class="text-xl font-bold text-gray-800">{{ userInfo.nickname }}</h2>
-            <span class="text-sm text-gray-500">(@{{ userInfo.username }})</span>
-            <span v-if="userInfo.isAdmin" class="bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded">管理员</span>
-            <span v-if="userInfo.memberLevel" class="bg-blue-50 text-blue-600 text-xs px-2 py-0.5 rounded">{{ userInfo.memberLevel }}</span>
+        <div class="p-6 pt-10 flex flex-col md:flex-row items-start md:items-end space-y-4 md:space-y-0 md:space-x-6 relative z-10">
+          <div class="relative flex-shrink-0">
+            <img
+              :src="userInfo?.avatarUrl || 'https://via.placeholder.com/100'"
+              :alt="userInfo?.nickname || userInfo?.username"
+              class="w-24 h-24 rounded-full object-cover border-4 border-white shadow-md bg-white"
+            />
           </div>
           
-          <div class="flex items-center space-x-4 text-sm text-gray-500 mt-2">
-            <span>📱 {{ userInfo.mobile || '未绑定' }}</span>
-            <span>📧 {{ userInfo.email || '未绑定' }}</span>
-          </div>
-        </div>
-      </div>
-      <div v-else class="h-32 bg-gray-100 animate-pulse rounded-lg mb-6"></div>
-
-      <!-- 2. 资产总览 (Assets) -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-        <!-- 消费统计 -->
-        <div class="bg-white p-6 rounded-xl shadow-sm">
-          <h3 class="text-lg font-bold mb-4">我的资产</h3>
-          <div v-if="stats">
-            <div class="flex justify-between items-end mb-2">
-              <span class="text-gray-500 text-sm">等级: <span class="font-bold text-blue-600">{{ stats.currentLevel }}</span></span>
-              <span class="text-2xl font-bold">¥{{ stats.totalConsumptionAmount.toFixed(2) }}</span>
-            </div>
-            <div class="w-full bg-gray-200 rounded-full h-2.5 mb-2">
-              <div class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" :style="{ width: Math.min(stats.progress, 100) + '%' }"></div>
-            </div>
-            <p class="text-xs text-gray-400 text-right">再消费 ¥{{ stats.nextLevelAmount.toFixed(2) }} 升级</p>
-          </div>
-          <div v-else class="h-20 bg-gray-100 animate-pulse rounded"></div>
-        </div>
-
-        <!-- 秒杀战绩 -->
-        <div class="bg-white p-6 rounded-xl shadow-sm">
-          <h3 class="text-lg font-bold mb-4 flex items-center">
-            秒杀战绩 
-            <span class="ml-2 text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded-full">抢到 {{ seckillRecords.length }} 次</span>
-          </h3>
-          <div class="space-y-3">
-            <div v-if="seckillRecords.length > 0">
-              <div v-for="(record, idx) in seckillRecords" :key="idx" class="flex justify-between items-center text-sm border-b border-dashed pb-2 last:border-0 mb-2">
-                <div class="truncate flex-1 pr-2">
-                  <div class="font-medium truncate">{{ record.productName }}</div>
-                  <div class="text-xs text-gray-400">{{ record.sessionName }}</div>
+          <div class="flex-1 mt-2 w-full">
+            <div class="flex flex-col md:flex-row md:items-center justify-between w-full">
+              <div>
+                <div class="flex items-center gap-3 mt-8 md:mt-0">
+                   <h2 class="text-2xl font-bold text-gray-800">
+                    {{ userInfo?.nickname || userInfo?.username || '加载中...' }}
+                  </h2>
+                  <span 
+                    class="px-2 py-0.5 text-xs rounded-full italic font-bold text-white shadow-sm"
+                    :class="levelInfo.badgeColor"
+                  >
+                    {{ levelInfo.name }}
+                  </span>
                 </div>
-                <div class="text-right">
-                  <div class="text-red-600 font-bold">¥{{ record.seckillPrice }}</div>
-                  <div class="text-xs text-green-600">省 ¥{{ record.savedAmount }}</div>
+               
+                <div class="flex items-center space-x-2 mt-1 text-sm text-gray-500">
+                  <span>用户名: {{ userInfo?.username }}</span>
                 </div>
               </div>
+
+              <button @click="handleEditProfile" class="mt-4 md:mt-0 bg-gradient-to-r from-[#e1251b] to-[#ff7300] text-white px-5 py-2 rounded-full font-medium text-sm shadow-md hover:shadow-lg transition-shadow flex items-center justify-center gap-2 active:scale-95">
+                <el-icon><Edit /></el-icon>
+                修改个人信息
+              </button>
             </div>
-            <div v-else class="text-gray-400 text-sm">暂无秒杀记录</div>
+
+            <div class="flex flex-wrap items-center gap-4 text-sm text-gray-500 mt-4 pt-4 border-t border-gray-100">
+              <span class="flex items-center gap-1">
+                <el-icon class="text-[#e1251b]"><Iphone /></el-icon>
+                <span>{{ userInfo?.mobilePhone || '未绑定手机' }}</span>
+              </span>
+              <span class="flex items-center gap-1">
+                <el-icon class="text-[#e1251b]"><Message /></el-icon>
+                <span>{{ userInfo?.email || '未绑定邮箱' }}</span>
+              </span>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- 3. 订单中心 (Order Center) -->
-      <div class="bg-white p-6 rounded-xl shadow-sm mb-6">
-        <h3 class="text-lg font-bold mb-4">我的订单</h3>
+      <div class="bg-white p-6 rounded-2xl shadow-sm mb-6">
+        <h3 class="text-lg font-bold mb-4 text-gray-800 flex items-center">
+          <span class="block w-1 h-4 bg-[#e1251b] mr-2 rounded-full"></span>
+          我的资产
+        </h3>
         
-        <!-- Tabs -->
-        <div class="flex border-b mb-4">
-          <button
-            v-for="tab in tabs"
-            :key="String(tab.value)"
-            @click="currentTab = tab.value"
-            class="flex-1 pb-3 text-sm font-medium relative transition-colors"
-            :class="currentTab === tab.value ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-500 hover:text-gray-700'"
-          >
-            {{ tab.label }}
-            <span v-if="tab.count" class="ml-1 bg-red-500 text-white text-xs rounded-full px-1.5 py-0.5">
-              {{ tab.count > 99 ? '99+' : tab.count }}
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-4">
+           <div class="flex items-baseline">
+            <span class="text-sm text-gray-500 mr-2">累计消费</span>
+            <span class="text-3xl font-extrabold text-[#e1251b] font-mono">
+              ¥{{ (consumeCount || 0).toFixed(2) }}
             </span>
-          </button>
-        </div>
-
-        <!-- List -->
-        <div class="space-y-4">
-          <div v-if="loadingOrders" class="text-center py-8 text-gray-400">加载中...</div>
-          <div v-else-if="orders.length === 0" class="text-center py-8 text-gray-400">暂无订单</div>
-          <div v-else v-for="order in orders" :key="order.orderId" class="border rounded-lg p-4 hover:shadow-md transition-shadow">
-            <div class="flex justify-between items-center mb-3 text-sm text-gray-500 border-b pb-2">
-              <span>{{ order.createTime }}</span>
-              <div class="flex items-center">
-                <span v-if="order.status === 0 && order.remainingSeconds && order.remainingSeconds > 0" class="text-red-500 mr-2 text-xs">
-                  剩余 {{ formatTime(order.remainingSeconds) }}
-                </span>
-                <span :class="order.status === 0 ? 'text-red-600 font-medium' : 'text-gray-700'">
-                  {{ getStatusText(order.status) }}
-                </span>
-              </div>
-            </div>
-            
-            <div class="flex items-center">
-              <div class="flex -space-x-2 overflow-hidden mr-4">
-                <img 
-                  v-for="(item, idx) in order.orderItems.slice(0, 3)" 
-                  :key="idx" 
-                  :src="item.productPic" 
-                  class="inline-block h-12 w-12 rounded-md ring-2 ring-white object-cover"
-                />
-              </div>
-              <div class="flex-1">
-                <div class="text-sm font-medium truncate">
-                  {{ order.orderItems[0].productName }} 
-                  <span v-if="order.orderItems.length > 1">等{{ order.orderItems.length }}件商品</span>
-                </div>
-                <div class="text-xs text-gray-500 mt-1">订单号: {{ order.orderSn }}</div>
-              </div>
-              <div class="text-right">
-                <div class="font-bold">¥{{ order.totalAmount.toFixed(2) }}</div>
-                <button v-if="order.status === 0" class="mt-1 bg-blue-600 text-white text-xs px-3 py-1 rounded hover:bg-blue-700">
-                  去支付
-                </button>
-              </div>
-            </div>
+          </div>
+          <div class="text-sm text-gray-500 mt-2 md:mt-0">
+            <span v-if="levelInfo.nextLevelThreshold !== Infinity">
+              距离升级 <strong class="text-gray-700">{{ levelInfo.nextLevelName }}</strong> 还需消费 
+              <span class="text-[#e1251b] font-bold">¥{{ (levelInfo.nextLevelThreshold - (consumeCount || 0)).toFixed(2) }}</span>
+            </span>
+            <span v-else class="text-[#e1251b] font-bold">您已达到最高等级！</span>
           </div>
         </div>
+
+        <div class="w-full bg-gray-100 rounded-full h-3 mb-1 overflow-hidden">
+          <div 
+            class="bg-gradient-to-r from-[#ff7300] to-[#e1251b] h-3 rounded-full transition-all duration-1000 ease-out" 
+            :style="{ width: levelInfo.progress + '%' }"
+          ></div>
+        </div>
+        <div class="flex justify-between text-xs text-gray-400 mt-1">
+          <span>当前: {{ levelInfo.name }}</span>
+          <span v-if="levelInfo.nextLevelThreshold !== Infinity">{{ levelInfo.nextLevelName }} (¥{{ levelInfo.nextLevelThreshold }})</span>
+          <span v-else>MAX</span>
+        </div>
       </div>
 
-      <!-- 4. 安全中心 (Security) -->
-      <div v-if="lastLogin" class="bg-white p-4 rounded-xl shadow-sm flex items-center justify-between text-sm text-gray-600">
-        <div class="flex items-center">
-          <span class="text-green-500 mr-2 text-lg">🛡️</span>
-          <span>安全中心</span>
+      <div class="bg-white p-6 rounded-2xl shadow-sm mb-6">
+        <h3 class="text-lg font-bold mb-4 text-gray-800 flex items-center">
+          <span class="block w-1 h-4 bg-[#e1251b] mr-2 rounded-full"></span>
+          我的评论
+        </h3>
+        <div v-if="reviews.length > 0">
+          <el-select
+            v-model="selectedReviewIndex"
+            placeholder="请选择一条评论"
+            size="large"
+            style="width: 100%"
+            class="custom-select"
+          >
+            <el-option
+              v-for="(review, idx) in reviews"
+              :key="review.reviewId"
+              :label="`${review.rating} ⭐ - ${review.content.substring(0, 20)}${review.content.length > 20 ? '...' : ''}`"
+              :value="idx"
+            />
+          </el-select>
+
+          <div v-if="selectedReview" class="mt-4 p-4 bg-[#fff5f0] rounded-xl border border-[#ffe4dc] transition-all">
+            <div class="flex justify-between text-sm text-gray-500 mb-2">
+              <span>{{ selectedReview.createTime.split('T')[0] }}</span>
+              <span class="font-bold text-[#ff7300]">评分：{{ selectedReview.rating }} ⭐</span>
+            </div>
+            <p class="text-gray-800 leading-relaxed font-medium">{{ selectedReview.content }}</p>
+          </div>
         </div>
-        <div>
-          您最近一次登录是在 <span class="font-medium text-gray-800">{{ lastLogin.createTime }}</span> 
-          <span class="mx-2">|</span>
-          {{ lastLogin.city }} ({{ lastLogin.device }})
-        </div>
+        <div v-else class="text-gray-400 text-center py-4">暂无评论数据</div>
       </div>
 
+      <div class="bg-white p-6 rounded-2xl shadow-sm mb-8">
+        <h3 class="text-lg font-bold mb-3 text-gray-800 flex items-center">
+          <span class="block w-1 h-4 bg-[#e1251b] mr-2 rounded-full"></span>
+          安全中心
+        </h3>
+        <div v-if="loginRecords.length > 0" class="text-sm">
+          <label class="block text-gray-700 mb-2 font-medium">最近登录记录：</label>
+          <el-select
+            v-model="selectedLoginIndex"
+            placeholder="请选择登录记录"
+            size="large"
+            style="width: 100%"
+          >
+            <el-option
+              v-for="(record, idx) in loginRecords"
+              :key="record.recordId"
+              :label="formatLoginTime(record.opTime)"
+              :value="idx"
+            />
+          </el-select>
+          <div v-if="selectedLogin" class="mt-3 p-3 bg-gray-50 rounded-lg text-gray-600 border border-gray-100 flex justify-between items-center">
+            <p class="mb-0">时间：<span class="font-mono text-gray-800">{{ selectedLogin.opTime }}</span></p>
+            <span class="bg-[#fff0f0] text-[#e1251b] px-3 py-1 rounded text-xs font-medium">{{ selectedLogin.opType }}</span>
+          </div>
+        </div>
+        <div v-else class="text-gray-400 text-center py-4">暂无登录记录</div>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, watch, computed } from 'vue';
+import { ref, onMounted, computed } from 'vue';
+import { useRouter } from 'vue-router';
 import { useHttp } from '@shared/composables/useHttp';
+import { ElMessage, ElMessageBox } from 'element-plus';
+import { ArrowLeft, Edit, Iphone, Message } from '@element-plus/icons-vue';
 import type { IHttpResponse } from '@/types/interface';
 import { BusinessCode } from '@/constants/response';
 
+const router = useRouter();
+const http = useHttp();
+
 // --- Interfaces ---
 interface UserInfo {
-  id: number;
   username: string;
-  nickname: string;
-  avatarUrl: string;
-  mobile: string;
-  email: string;
-  isVip: boolean;
-  isAdmin: boolean;
-  memberLevel: string;
+  nickname: string | null;
+  avatarUrl: string | null;
+  mobilePhone: string | null;
+  email: string | null;
 }
 
-interface OrderItem {
-  productId: number;
-  productName: string;
-  productPic: string;
-  productPrice: number;
-  productQuantity: number;
-}
-
-interface Order {
-  orderId: number;
-  orderSn: string;
-  status: number;
+interface Review {
+  reviewId: number;
+  content: string;
+  rating: number;
   createTime: string;
-  totalAmount: number;
-  remainingSeconds?: number;
-  orderItems: OrderItem[];
-}
-
-interface OrderStatusCount {
-  pendingPayment: number;
-  pendingDelivery: number;
-  pendingReceipt: number;
-  completed: number;
-}
-
-interface ConsumptionStats {
-  totalConsumptionAmount: number;
-  currentLevel: string;
-  nextLevelAmount: number;
-  progress: number;
-}
-
-interface SeckillRecord {
-  productName: string;
-  seckillPrice: number;
-  savedAmount: number;
-  sessionName: string;
 }
 
 interface LoginRecord {
-  createTime: string;
-  city: string;
-  device: string;
+  recordId: number | string;
+  opType: string;
+  opTime: string;
 }
 
 // --- State ---
-const http = useHttp();
 const userInfo = ref<UserInfo | null>(null);
-const stats = ref<ConsumptionStats | null>(null);
-const seckillRecords = ref<SeckillRecord[]>([]);
-const lastLogin = ref<LoginRecord | null>(null);
+const consumeCount = ref<number>(0); // 默认为0方便计算
+const reviews = ref<Review[]>([]);
+const loginRecords = ref<LoginRecord[]>([]);
 
-// Order State
-const currentTab = ref<number | undefined>(undefined);
-const orders = ref<Order[]>([]);
-const orderCounts = ref<OrderStatusCount>({
-  pendingPayment: 0,
-  pendingDelivery: 0,
-  pendingReceipt: 0,
-  completed: 0
+const selectedReviewIndex = ref<number | null>(null);
+const selectedLoginIndex = ref<number>(0);
+
+// --- Computed Properties ---
+
+const selectedReview = computed(() => {
+  if (selectedReviewIndex.value === null) return null;
+  return reviews.value[selectedReviewIndex.value] || null;
 });
-const loadingOrders = ref(false);
 
-// --- Computed ---
-const tabs = computed(() => [
-  { label: '全部订单', value: undefined, count: 0 },
-  { label: '待付款', value: 0, count: orderCounts.value.pendingPayment },
-  { label: '待发货', value: 1, count: orderCounts.value.pendingDelivery },
-  { label: '待收货', value: 2, count: orderCounts.value.pendingReceipt },
-  { label: '已完成', value: 4, count: orderCounts.value.completed },
-]);
+const selectedLogin = computed(() => {
+  return loginRecords.value[selectedLoginIndex.value] || null;
+});
+
+// 计算等级和进度
+const levelInfo = computed(() => {
+  const amount = consumeCount.value || 0;
+  
+  // 等级规则配置
+  const levels = [
+    { name: '普通会员', limit: 2000, color: 'bg-gray-400' },
+    { name: '白银会员', limit: 10000, color: 'bg-slate-400' },
+    { name: '黄金会员', limit: 30000, color: 'bg-yellow-500' },
+    { name: '铂金会员', limit: 80000, color: 'bg-cyan-500' },
+    { name: '钻石会员', limit: Infinity, color: 'bg-purple-600' }
+  ];
+
+  let currentLevel = levels[0];
+  let nextLevel = levels[1];
+  let levelIndex = 0;
+
+  // 查找当前等级
+  for (let i = 0; i < levels.length; i++) {
+    if (amount < levels[i].limit) {
+      currentLevel = i === 0 ? levels[0] : levels[i-1]; // 修正逻辑：小于limit属于上一个等级范围吗？通常是：小于2000是普通(level 0)。
+      // 重新定义逻辑：
+      // 0-2000: 普通
+      // 2000-10000: 白银
+      // ...
+      break; 
+    }
+  }
+  
+  // 修正后的查找逻辑
+  if (amount < 2000) { levelIndex = 0; }
+  else if (amount < 10000) { levelIndex = 1; }
+  else if (amount < 30000) { levelIndex = 2; }
+  else if (amount < 80000) { levelIndex = 3; }
+  else { levelIndex = 4; }
+
+  currentLevel = levels[levelIndex];
+  nextLevel = levels[levelIndex + 1] || null;
+
+  // 计算进度百分比
+  let progress = 0;
+  let prevLimit = levelIndex === 0 ? 0 : levels[levelIndex - 1].limit;
+  
+  if (nextLevel) {
+    // 当前等级内的进度 = (当前金额 - 当前等级起步金额) / (下一等级门槛 - 当前等级起步金额)
+    const totalNeeded = nextLevel.limit - prevLimit;
+    const currentGained = amount - prevLimit;
+    progress = Math.min(100, Math.max(0, (currentGained / totalNeeded) * 100));
+  } else {
+    progress = 100; // 满级
+  }
+
+  return {
+    name: currentLevel.name,
+    badgeColor: currentLevel.color,
+    nextLevelName: nextLevel ? nextLevel.name : '已满级',
+    nextLevelThreshold: nextLevel ? nextLevel.limit : Infinity,
+    progress: progress
+  };
+});
 
 // --- Methods ---
-const formatTime = (seconds: number) => {
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  return `${m}分${s}秒`;
+const goBack = () => {
+  router.push('/user/product/products');
 };
 
-const getStatusText = (status: number) => {
-  const map: Record<number, string> = {
-    0: '待付款',
-    1: '待发货',
-    2: '待收货',
-    4: '已完成'
-  };
-  return map[status] || '未知';
+const handleEditProfile = () => {
+  ElMessageBox.alert('修改个人信息功能开发中...', '提示', {
+    confirmButtonText: '确定'
+  });
 };
 
-// --- API Calls ---
+const formatLoginTime = (isoStr: string): string => {
+  if (!isoStr) return '';
+  return isoStr.replace('T', ' ').substring(0, 16);
+};
+
+// --- API Fetchers ---
 const fetchUserInfo = async () => {
   try {
-    const res = await http.request({
-      url: '/api/authentication/users/profileInfo', // ✅ 修改为新路径
+    const res = await http.request<IHttpResponse>({
+      url: '/api/authentication/profile/profile',
       method: 'get'
     });
     if (res.code === BusinessCode.SUCCESS) {
-      userInfo.value = res.data;
+      userInfo.value = res.data as UserInfo;
     }
-  } catch (e) { console.error(e); }
+  } catch (e) {
+    console.error('获取用户信息失败:', e);
+  }
 };
 
-const fetchAssets = async () => {
+const fetchConsumeCount = async () => {
   try {
-    // 消费统计
-    const statRes = await http.request({
-      url: '/api/authentication/order/orders/consumption', // ✅ 修改为新路径
+    const res = await http.request<IHttpResponse>({
+      url: '/api/authentication/profile/consumeCount',
       method: 'get'
     });
-    if (statRes.code === BusinessCode.SUCCESS) {
-      const amount = statRes.data.totalConsumptionAmount || 0;
-      let currentLevel = '普通';
-      let nextLevelAmount = 0;
-      let progress = 0;
+    if (res.code === BusinessCode.SUCCESS) {
+      const data = res.data as { consumeCount: number };
+      consumeCount.value = data.consumeCount || 0;
+    }
+  } catch (e) {
+    console.error('获取消费统计失败:', e);
+  }
+};
 
-      // 💎 等级规则（按消费金额分段）
-      if (amount < 500) {
-        currentLevel = '普通';
-        nextLevelAmount = 500 - amount;
-        progress = (amount / 500) * 100;
-      } else if (amount < 1500) {
-        currentLevel = '白银';
-        nextLevelAmount = 1500 - amount;
-        progress = ((amount - 500) / 1000) * 100;
-      } else if (amount < 3000) {
-        currentLevel = '黄金';
-        nextLevelAmount = 3000 - amount;
-        progress = ((amount - 1500) / 1500) * 100;
-      } else if (amount < 6000) {
-        currentLevel = '钻石';
-        nextLevelAmount = 6000 - amount;
-        progress = ((amount - 3000) / 3000) * 100;
-      } else if (amount < 10000) {
-        currentLevel = '星耀';
-        nextLevelAmount = 10000 - amount;
-        progress = ((amount - 6000) / 4000) * 100;
-      } else {
-        currentLevel = '王者';
-        nextLevelAmount = 0;
-        progress = 100;
+const fetchReviews = async () => {
+  try {
+    const res = await http.request<IHttpResponse>({
+      url: '/api/authentication/profile/reviewStatistics',
+      method: 'get'
+    });
+    if (res.code === BusinessCode.SUCCESS) {
+      const data = res.data as { reviewStatistics: Review[] };
+      reviews.value = data.reviewStatistics || [];
+      selectedReviewIndex.value = reviews.value.length > 0 ? 0 : null;
+    }
+  } catch (e) {
+    console.error('获取评论失败:', e);
+  }
+};
+
+const fetchLoginRecords = async () => {
+  try {
+    const res = await http.request<IHttpResponse>({
+      url: '/api/authentication/users/latestLogin',
+      method: 'get'
+    });
+    if (res.code === BusinessCode.SUCCESS) {
+      const data = res.data as { records: LoginRecord[] };
+      loginRecords.value = data.records || [];
+      if (loginRecords.value.length > 0) {
+        selectedLoginIndex.value = 0;
       }
-
-      stats.value = {
-        totalConsumptionAmount: amount,
-        currentLevel,
-        nextLevelAmount,
-        progress
-      };
     }
-
-    // 秒杀战绩
-    const seckillRes = await http.request({
-      url: '/api/secondkill/sku/personalAchievement', // ✅ 修改为新路径
-      method: 'get',
-      params: { page: 1, size: 3 }
-    });
-    if (seckillRes.code === BusinessCode.SUCCESS) {
-      seckillRecords.value = seckillRes.data.list || seckillRes.data || [];
-    }
-  } catch (e) { console.error(e); }
-};
-
-const fetchLoginHistory = async () => {
-  try {
-    const res = await http.request({
-      url: '/api/authentication/users/latestLogin', // ✅ 修改为新路径
-      method: 'get'
-    });
-    if (res.code === BusinessCode.SUCCESS && res.data) {
-      lastLogin.value = res.data;
-    }
-  } catch (e) { console.error(e); }
-};
-
-// ✅ 新增：评论管理（预留接口）
-const fetchUserRemarks = async () => {
-  try {
-    const res = await http.request({
-      url: '/api/product/remark/remarkManage', // ✅ 修正路径和拼写
-      method: 'get'
-    });
-    if (res.code === BusinessCode.SUCCESS) {
-      // 未来用于展示评论列表（当前未在UI中使用）
-      console.log('用户评论数据:', res.data);
-    }
-  } catch (e) { console.error('加载评论失败:', e); }
+  } catch (e) {
+    console.error('获取登录记录失败:', e);
+  }
 };
 
 // --- Lifecycle ---
 onMounted(() => {
   fetchUserInfo();
-  fetchAssets();
-  fetchLoginHistory();
-  fetchOrderCounts();
-  fetchOrders();
-  // fetchUserRemarks(); // 可选：如需加载评论可取消注释
+  fetchConsumeCount();
+  fetchReviews();
+  fetchLoginRecords();
 });
-
-watch(currentTab, () => {
-  fetchOrders();
-});
-
-// --- 保留原订单相关方法（未要求修改）---
-const fetchOrderCounts = async () => {
-  try {
-    const res = await http.request({
-      url: '/oms/order/status-count',
-      method: 'get'
-    });
-    if (res.code === BusinessCode.SUCCESS) {
-      orderCounts.value = res.data;
-    }
-  } catch (e) { console.error(e); }
-};
-
-const fetchOrders = async () => {
-  loadingOrders.value = true;
-  try {
-    const res = await http.request({
-      url: '/oms/order/list',
-      method: 'get',
-      params: {
-        status: currentTab.value,
-        page: 1,
-        size: 10
-      }
-    });
-    if (res.code === BusinessCode.SUCCESS) {
-      orders.value = res.data.list;
-    }
-  } catch (e) { console.error(e); }
-  finally { loadingOrders.value = false; }
-};
 </script>
+
+<style scoped>
+/* 确保 Element Plus 图标颜色与主题一致 */
+:deep(.el-icon) {
+  vertical-align: middle;
+}
+</style>
