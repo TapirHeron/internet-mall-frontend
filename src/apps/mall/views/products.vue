@@ -38,14 +38,28 @@
           >
             <div class="category-name">
               <span @click.stop="filterByCategory(category.categoryId)">{{ category.categoryName }}</span>
-              <el-icon 
-                class="arrow-icon" 
+              <el-icon
+                class="arrow-icon"
                 :class="{ 'arrow-up': expandedCategory === category.categoryId }"
                 @click.stop="toggleCategory(category.categoryId)"
               >
                 <ArrowDown />
               </el-icon>
             </div>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item command="userInfo">
+                  <el-icon><User /></el-icon> 用户信息
+                </el-dropdown-item>
+                <el-dropdown-item command="myOrders">
+                  <el-icon><Document /></el-icon> 我的订单
+                </el-dropdown-item>
+                <el-dropdown-item command="logout" divided>
+                  <el-icon><SwitchButton /></el-icon> 退出登录
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
 
             <!-- 二级分类下拉展开层 -->
             <div
@@ -369,7 +383,7 @@ const addToCart = (item: any) => {
   const cartItem = {
     productId: item.productId,
     productName: item.productName,
-    productImage: item.picUrl || `https://via.placeholder.com/220x220/f4f4f4/666?text=Product-${item.productId}`,
+    productImage: item.mainImage || `https://via.placeholder.com/220x220/f4f4f4/666?text=Product-${item.productId}`,
     productPrice: item.price,
     quantity: 1, // 默认添加数量为1
     isChecked: 1 // 默认选中状态
@@ -616,16 +630,16 @@ const handleUserCommand = (command: string) => {
 .w-1200 { width: 1200px; margin: 0 auto; }
 
 /* --- 头部搜索栏 --- */
-.jd-header-bar { 
-  background: #fff; 
-  border-bottom: 1px solid #ddd; 
-  padding: 20px 0; 
-  margin-bottom: 10px; 
+.jd-header-bar {
+  background: #fff;
+  border-bottom: 1px solid #ddd;
+  padding: 20px 0;
+  margin-bottom: 10px;
   position: relative;
 }
-.search-row { 
-  display: flex; 
-  align-items: center; 
+.search-row {
+  display: flex;
+  align-items: center;
 }
 .user-avatar-container {
   position: absolute;
@@ -637,12 +651,12 @@ const handleUserCommand = (command: string) => {
   align-items: center;
 }
 .logo-text { font-size: 36px; font-weight: bold; color: #e4393c; margin-right: 60px; }
-.search-input-group { 
-  display: flex; 
-  flex: 1; 
-  max-width: 600px; 
+.search-input-group {
+  display: flex;
+  flex: 1;
+  max-width: 600px;
   min-width: 600px;
-  border: 2px solid #e4393c; 
+  border: 2px solid #e4393c;
 }
 .jd-input { flex: 1; border: none; padding: 8px 10px; outline: none; height: 36px; }
 .jd-search-btn { background: #e4393c; color: #fff; border: none; width: 80px; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px;}
@@ -651,44 +665,44 @@ const handleUserCommand = (command: string) => {
 
 
 /* --- 筛选条 --- */
-.filter-bar { 
-  background: #fff; 
-  padding: 10px; 
-  margin-bottom: 10px; 
-  display: flex; 
-  justify-content: space-between; 
-  align-items: center; 
-  border: 1px solid #eee; 
+.filter-bar {
+  background: #fff;
+  padding: 10px;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid #eee;
 }
-.filter-group { 
-  display: flex; 
-  font-size: 12px; 
+.filter-group {
+  display: flex;
+  font-size: 12px;
 }
-.f-item { 
-  padding: 0 10px; 
-  height: 24px; 
-  line-height: 24px; 
-  border: 1px solid #ccc; 
-  border-left: none; 
-  background: #fff; 
-  cursor: pointer; 
-  transition: all 0.2s; 
+.f-item {
+  padding: 0 10px;
+  height: 24px;
+  line-height: 24px;
+  border: 1px solid #ccc;
+  border-left: none;
+  background: #fff;
+  cursor: pointer;
+  transition: all 0.2s;
 }
-.f-item:first-child { 
-  border-left: 1px solid #ccc; 
+.f-item:first-child {
+  border-left: 1px solid #ccc;
 }
-.f-item:hover { 
-  color: #e4393c; 
-  border-color: #e4393c; 
+.f-item:hover {
+  color: #e4393c;
+  border-color: #e4393c;
 }
-.f-item.active { 
-  background: #e4393c; 
-  color: #fff; 
-  border-color: #e4393c; 
+.f-item.active {
+  background: #e4393c;
+  color: #fff;
+  border-color: #e4393c;
 }
-.top-page-info { 
-  font-size: 12px; 
-  color: #999; 
+.top-page-info {
+  font-size: 12px;
+  color: #999;
 }
 
 /* --- 商品列表 Grid --- */
@@ -768,10 +782,10 @@ const handleUserCommand = (command: string) => {
 .add-cart:hover { background: #e4393c; color: #fff; }
 
 /* 分页 */
-.bottom-page { 
-  margin-top: 20px; 
-  display: flex; 
-  justify-content: center; 
+.bottom-page {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
 }
 
 .bottom-page :deep(.el-pagination) {
