@@ -74,7 +74,7 @@
           <!-- 图片 (由于接口未提供图片，这里使用占位符，实际请替换为 item.picUrl) -->
           <div class="p-img">
             <a href="javascript:;" target="_blank">
-              <img :src="item.picUrl || `https://m.360buyimg.com/babel/jfs/t20280615/318148/22/9216/14627/684fdc85Fa154b4e0/0742847dfed41e81.png`" :alt="item.productName" />
+              <img :src="item.mainImage || `https://via.placeholder.com/220x220/f4f4f4/666?text=Product-${item.productId}`" :alt="item.productName" />
             </a>
           </div>
 
@@ -197,7 +197,7 @@ const addToCart = (item: any) => {
   const cartItem = {
     productId: item.productId,
     productName: item.productName,
-    productImage: item.picUrl || `https://via.placeholder.com/220x220/f4f4f4/666?text=Product-${item.productId}`,
+    productImage: item.mainImage || `https://via.placeholder.com/220x220/f4f4f4/666?text=Product-${item.productId}`,
     productPrice: item.price,
     quantity: 1, // 默认添加数量为1
     isChecked: 1 // 默认选中状态
