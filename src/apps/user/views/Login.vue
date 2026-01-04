@@ -102,7 +102,7 @@ import { ElMessage } from "element-plus";
 import { useRouter } from "vue-router";
 import { Shop, Loading, Refresh } from "@element-plus/icons-vue";
 import { CacheToken } from "@/constants/cacheKey";
-import { setCache } from '@/shared/utils/cache'
+import { setCache, getToken } from '@/shared/utils/cache'
 import { useHttp } from '@/shared/composables/useHttp'
 import { BusinessCode } from '@/constants/response'
 import { validateTokenThenRedirect } from '@/shared/utils/utils'
@@ -199,8 +199,8 @@ const onLogin = () => {
       }).then((data: any) => {
         setCache(CacheToken, data.token, false);
         ElMessage.success("登录成功");
-        // 登录成功后，通常跳转回主应用的首页，或者用户中心的首页
-        router.push("/user/product/products");
+        // 登录成功后，跳转到首页
+        router.push("/home");
       }).catch((err: Error) => {
         ElMessage.error(err.message || "登录失败");
         state.loading = false;
@@ -211,8 +211,12 @@ const onLogin = () => {
 };
 
 onMounted(() => {
-  // 检查是否已登录，如果已登录则跳转（异步操作，不会阻塞）
-  validateTokenThenRedirect("/user/product/products");
+  // 如果已经登录，直接跳转到首页（避免重复登录）
+  // 这个检查只影响登录页面，不影响其他页面的访问
+  const token = getToken();
+  if (token) {
+    validateTokenThenRedirect("/home");
+  }
   // 自动加载验证码
   setTimeout(() => {
     getCaptchaUrl();
