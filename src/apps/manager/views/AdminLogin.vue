@@ -7,6 +7,7 @@
 
       <div class="rr-login-right">
         <div class="rr-login-right-main">
+          <el-button type="primary" @click="handleReturnMain">返回主界面</el-button>
           <h4 class="rr-login-right-main-title">登录</h4>
           <el-form ref="formRef" label-width="80px" :status-icon="true" :model="login" :rules="rules" @keyup.enter="onLogin">
             <el-form-item label-width="0" prop="username">
@@ -25,7 +26,6 @@
               <el-button type="primary" size="small" :disabled="state.loading" @click="onLogin" class="rr-login-right-main-btn"> 登录 </el-button>
             </el-form-item>
           </el-form>
-          <el-button id="back-button" type="primary" @click="handleReturnMain">返回主界面</el-button>
         </div>
       </div>
     </div>
@@ -40,14 +40,12 @@ import { onMounted, reactive, ref } from "vue";
 import { CacheToken } from "@/constants/cacheKey";
 import { setCache } from "@/shared/utils/cache";
 import { ElMessage } from "element-plus";
-import { useAppStore } from "@/stores/stores";
 import { useRouter } from "vue-router";
 import { useHttp } from "@/shared/composables/useHttp";
 import { IHttpResponse } from '@/types/interface'
 import { BusinessCode } from '@/constants/response'
-import { validateTokenThenRedirect } from '@/shared/utils/utils'
+import { validateTokenThenRedirect } from '@shared/utils/utils'
 
-const store = useAppStore();
 const router = useRouter();
 const http = useHttp();
 const state = reactive({
@@ -59,9 +57,8 @@ const state = reactive({
 const login = reactive({ username: "", password: "", captcha: "", uuid: "" });
 
 onMounted(() => {
-  validateTokenThenRedirect('/manager')
+  validateTokenThenRedirect('/manager/')
   //清理数据
-  store.logout();
   getCaptchaUrl();
 });
 const formRef = ref();
@@ -124,19 +121,6 @@ const onLogin = () => {
 </script>
 
 <style lang="less" scoped>
-.rr-login-right-main #back-button {
-  background-color: white;
-  border-color: white;
-  color: black;
-  margin-top: 20px;
-  text-align: center;
-  margin-left: 230px;
-  opacity: 0.3;
-}
-.rr-login-right-main #back-button:hover {
-  opacity: 1;
-  color: #019ec4;
-}
 @import url("@/assets/theme/base.less");
 .rr-login {
   width: 100vw;

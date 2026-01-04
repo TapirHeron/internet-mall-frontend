@@ -9,7 +9,6 @@
         <el-button type="warning" @click="$router.push('/user/register')">用户注册</el-button>
       </div>
     </div>
-
     <div class="info-section">
       <h2>系统说明</h2>
       <p>本系统分为两个主要部分:</p>
@@ -23,7 +22,6 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
-import { getToken } from '@/shared/utils/cache'
 
 const router = useRouter()
 const handleUserLogin = () => {

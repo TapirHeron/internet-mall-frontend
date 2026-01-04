@@ -31,34 +31,46 @@
     <div class="modules-section">
       <h2>功能模块</h2>
       <div class="module-grid">
-        <div class="module-item" @click="handleAdminLogin">
-          <div class="module-icon">🔐</div>
-          <div class="module-title">认证模块</div>
-          <div class="module-desc">用户/角色管理</div>
-        </div>
+        <!-- 每个模块拆分为：模块头部（控制展开/收起） + 子路由列表 -->
+        <div
+          class="module-item"
+          v-for="module in moduleList"
+          :key="module.key"
+          :class="{ expanded: isExpanded(module.key) }"
+        >
+          <!-- 模块头部 - 点击切换展开/收起（增加stop阻止冒泡） -->
+          <div
+            class="module-header"
+            @click.stop="toggleModuleExpand(module.key)"
+          >
+            <div class="module-icon-wrapper">
+              <span class="module-icon">{{ module.icon }}</span>
+              <div class="module-info">
+                <div class="module-title">{{ module.title }}</div>
+                <div class="module-desc">{{ module.desc }}</div>
+              </div>
+            </div>
+            <!-- 展开/收起箭头（强制与状态绑定） -->
+            <span class="module-arrow">
+              {{ isExpanded(module.key) ? '▼' : '▶' }}
+            </span>
+          </div>
 
-        <div class="module-item" @click="navigateTo('/product/products')">
-          <div class="module-icon">🛍️</div>
-          <div class="module-title">商品模块</div>
-          <div class="module-desc">商品与分类</div>
-        </div>
-
-        <div class="module-item" @click="navigateTo('/order/orders')">
-          <div class="module-icon">📋</div>
-          <div class="module-title">订单模块</div>
-          <div class="module-desc">订单与详情</div>
-        </div>
-
-        <div class="module-item" @click="navigateTo('/cart')">
-          <div class="module-icon">🛒</div>
-          <div class="module-title">购物车模块</div>
-          <div class="module-desc">购物车管理</div>
-        </div>
-
-        <div class="module-item" @click="navigateTo('/secondkill/session')">
-          <div class="module-icon">⏰</div>
-          <div class="module-title">秒杀模块</div>
-          <div class="module-desc">秒杀活动管理</div>
+          <!-- 子路由列表 - 仅展开时显示（增加v-show双重保障） -->
+          <div
+            class="module-sub-routes"
+            v-if="isExpanded(module.key)"
+            v-show="isExpanded(module.key)"
+          >
+            <div
+              class="sub-route-item"
+              v-for="route in module.subRoutes"
+              :key="route.path"
+              @click.stop="navigateTo(route.path)"
+            >
+              {{ route.name }}
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -68,7 +80,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
 import * as echarts from 'echarts'
-import { onMounted, ref, watch } from 'vue'
+import { onMounted, ref, watch, reactive, nextTick } from 'vue'
 
 const router = useRouter()
 
@@ -282,14 +294,93 @@ function getPieOptions() {
   }
 }
 
-// 跳转到对应模块
-const navigateTo = (path: string) => {
-    router.push(`/manager${path}`)
+
+interface ModuleSubRoute {
+  name: string
+  path: string
 }
 
-// 管理员登录处理
-const handleAdminLogin = () => {
-  router.push('/manager/authentication/users')
+interface ModuleItem {
+  key: string
+  icon: string
+  title: string
+  desc: string
+  subRoutes: ModuleSubRoute[]
+}
+
+// 2. 模块配置（确保key唯一且无重复）
+const moduleList: ModuleItem[] = reactive([
+  {
+    key: 'auth', // 简化key，避免过长导致匹配问题
+    icon: '🔐',
+    title: '认证模块',
+    desc: '用户/角色管理',
+    subRoutes: [
+      { name: '用户管理', path: '/manager/authentication/users' },
+      { name: '角色管理', path: '/manager/authentication/roles' },
+      { name: '权限配置', path: '/manager/authentication/userroles' }
+    ]
+  },
+  {
+    key: 'product',
+    icon: '🛍️',
+    title: '商品模块',
+    desc: '商品与分类',
+    subRoutes: [
+      { name: '商品管理', path: '/manager/product/products' },
+      { name: '品牌管理', path: '/manager/product/brands' },
+      { name: '商品分类', path: '/manager/product/productcategory' }
+    ]
+  },
+  {
+    key: 'order',
+    icon: '📋',
+    title: '订单模块',
+    desc: '订单与详情',
+    subRoutes: [
+      { name: '订单管理', path: '/manager/order/orders' },
+      { name: '订单详情管理', path: '/manager/order/orderItems' }
+    ]
+  },
+  {
+    key: 'cart',
+    icon: '🛒',
+    title: '购物车模块',
+    desc: '购物车管理',
+    subRoutes: [
+      { name: '购物车列表', path: '/manager/cart' }
+    ]
+  },
+  {
+    key: 'seckill',
+    icon: '⏰',
+    title: '秒杀模块',
+    desc: '秒杀活动管理',
+    subRoutes: [
+      { name: '秒杀场次', path: '/manager/secondkill/session' },
+      { name: '秒杀商品', path: '/manager/secondkill/sku' }
+    ]
+  }
+])
+
+// 3. 核心：仅存储「当前唯一展开的模块key」（初始为空）
+const currentExpandedKey = ref<string>('')
+
+// 4. 加固切换逻辑：强制单一展开（使用nextTick确保DOM更新）
+const toggleModuleExpand = async (targetKey: string) => {
+  await nextTick() // 等待DOM更新完成
+  // 逻辑：点击已展开的 → 收起；点击未展开的 → 仅展开当前，强制清空其他
+  currentExpandedKey.value = currentExpandedKey.value === targetKey ? '' : targetKey
+}
+
+// 5. 严格判断展开状态（无歧义）
+const isExpanded = (moduleKey: string): boolean => {
+  return currentExpandedKey.value === moduleKey
+}
+
+// 6. 路由跳转（阻止冒泡，避免触发模块收起）
+const navigateTo = (path: string) => {
+  router.push(path)
 }
 </script>
 
@@ -358,28 +449,55 @@ const handleAdminLogin = () => {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 1.2rem;
+  /* 确保模块高度一致，避免展开后布局错乱 */
+  align-items: start;
 }
 
+/* 模块容器 - 强制溢出隐藏，避免子路由穿透 */
 .module-item {
   background: white;
   border: 1px solid #eaeaea;
   border-radius: 10px;
-  padding: 1.2rem;
-  text-align: center;
-  cursor: pointer;
+  padding: 0;
+  text-align: left;
+  cursor: default;
   transition: all 0.2s ease;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  overflow: hidden !important; /* 强制隐藏溢出 */
+  height: fit-content; /* 高度自适应，仅展开时增高 */
 }
 
-.module-item:hover {
-  transform: scale(1.02);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+/* 模块头部 - 布局重构，避免点击区域混乱 */
+.module-header {
+  padding: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.module-header:hover {
   background: #f8f9fa;
 }
 
+.module-icon-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
 .module-icon {
-  font-size: 2rem;
-  margin-bottom: 0.8rem;
+  font-size: 1.8rem;
+  flex-shrink: 0;
+}
+
+.module-info {
+  flex: 1;
+  min-width: 0; /* 防止文字溢出 */
 }
 
 .module-title {
@@ -387,14 +505,53 @@ const handleAdminLogin = () => {
   font-weight: 600;
   color: #131921;
   margin: 0;
+  line-height: 1.2;
 }
 
 .module-desc {
   font-size: 0.9rem;
   color: #666;
   margin-top: 0.3rem;
+  line-height: 1.2;
 }
 
+/* 箭头样式 - 强制对齐，视觉统一 */
+.module-arrow {
+  font-size: 1rem;
+  color: #666;
+  flex-shrink: 0;
+  width: 20px;
+  text-align: center;
+  transition: transform 0.2s ease;
+  /* 确保箭头不被挤压 */
+}
+
+/* 子路由列表 - 强制隐藏/显示，无样式漏洞 */
+.module-sub-routes {
+  background: #fafbfc;
+  border-top: 1px solid #eaeaea;
+  padding: 0.5rem 0;
+  /* 强制隐藏时高度为0，避免占位 */
+  display: block;
+  height: auto;
+  max-height: none;
+}
+
+/* 子路由选项 - 独立点击区域，避免触发模块收起 */
+.sub-route-item {
+  padding: 0.8rem 1.5rem;
+  font-size: 0.95rem;
+  color: #333;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sub-route-item:hover {
+  background: #eef2f7;
+  color: #667eea;
+}
+
+/* 移动端适配 */
 @media (max-width: 768px) {
   .home {
     padding: 1rem;
@@ -410,6 +567,10 @@ const handleAdminLogin = () => {
 
   .chart {
     height: 200px;
+  }
+
+  .module-grid {
+    grid-template-columns: 1fr;
   }
 }
 </style>

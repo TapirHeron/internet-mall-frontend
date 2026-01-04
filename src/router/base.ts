@@ -1,5 +1,7 @@
-import Layout from "@shared/components/views/Layout.vue";
+import Layout from "@/shared/components/views/Layout.vue";
+import Error from "@/shared/components/views/Error.vue";
 import { RouteRecordRaw } from "vue-router";
+import Login from "@/apps/manager/views/AdminLogin.vue";
 
 /**
  * 框架基础路由
@@ -39,6 +41,12 @@ const routes: Array<RouteRecordRaw> = [
         meta: { title: "用户注册", isNavigationMenu: false }
       },
       {
+        path: "profile",
+        name: "UserProfile",
+        component: () => import("@/apps/user/views/UserProfile.vue"),
+        meta: { title: "个人中心", isNavigationMenu: false }
+      },
+      {
         path: "product/products",
         component: () => import("@/apps/mall/views/products.vue"),
         meta: { title: "商品列表", isNavigationMenu: false }
@@ -47,6 +55,27 @@ const routes: Array<RouteRecordRaw> = [
         path: "cart",
         component: () => import("@/apps/mall/views/cart.vue"),
         meta: { title: "购物车", isNavigationMenu: false }
+      },
+      {
+        path: "info",
+        component: () => import("@/apps/user/views/UserInfo.vue"),
+        meta: { title: "用户信息", isNavigationMenu: false }
+      },
+      {
+        path: "orders",
+        component: () => import("@/apps/user/views/MyOrders.vue"),
+        meta: { title: "我的订单", isNavigationMenu: false }
+      },
+      {
+        path: "payorder",
+        component: () => import("@/apps/user/views/PayOrder.vue"),
+        meta: { title: "订单支付", isNavigationMenu: false }
+      },
+      {
+        path: "mall/detail/:productId",
+        name: "ProductDetail",
+        component: () => import("@/apps/mall/detail/ProductDetail.vue"),
+        meta: { title: "商品详情", isNavigationMenu: false }
       }
     ]
   },
