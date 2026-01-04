@@ -71,76 +71,74 @@
     <el-card class="table-card" shadow="never">
       <el-empty v-if="dataList.length === 0 && !dataListLoading" description="暂无订单" />
 
-      <el-table
-        v-if="dataList.length > 0"
-        :data="dataList"
-        border
-        v-loading="dataListLoading"
-        style="width: 100%;"
-        stripe
-        highlight-current-row
-        row-key="orderId"
-      >
-        <el-table-column prop="orderSn" label="订单号" width="180" align="center" />
-        
-        <el-table-column label="商品信息" min-width="300">
-          <template #default="scope">
-            <div class="order-product-info">
-              <div class="product-name">{{ scope.row.productName || '商品信息' }}</div>
-              <div class="product-sku" v-if="scope.row.skuDesc">
-                {{ scope.row.skuDesc }}
+      <!-- 订单卡片列表 -->
+      <div v-if="dataList.length > 0" class="order-list" v-loading="dataListLoading">
+        <div v-for="order in dataList" :key="order.orderId" class="order-card">
+          <!-- 订单头部 -->
+          <div class="order-card-header">
+            <div class="order-info">
+              <span class="order-sn">订单号：{{ order.orderSn }}</span>
+              <span class="order-time">{{ order.createTime }}</span>
+            </div>
+            <div class="order-status-tag">
+              <el-tag :type="getStatusType(order.orderStatus)" size="large">
+                {{ getStatusText(order.orderStatus) }}
+              </el-tag>
+            </div>
+          </div>
+
+          <!-- 订单商品信息 -->
+          <div class="order-card-body">
+            <div class="order-product">
+              <div class="product-content">
+                <div class="product-name">{{ order.productName || '商品信息' }}</div>
+                <div class="product-sku" v-if="order.skuDesc">{{ order.skuDesc }}</div>
+              </div>
+              <div class="product-price">
+                <span class="price-label">订单金额：</span>
+                <span class="price-value">¥{{ Number(order.totalAmount || 0).toFixed(2) }}</span>
               </div>
             </div>
-          </template>
-        </el-table-column>
+          </div>
 
-        <el-table-column label="订单金额" width="120" align="center">
-          <template #default="scope">
-            <span class="price-text">¥{{ Number(scope.row.totalAmount || 0).toFixed(2) }}</span>
-          </template>
-        </el-table-column>
-
-        <el-table-column label="订单状态" width="120" align="center">
-          <template #default="scope">
-            <el-tag :type="getStatusType(scope.row.orderStatus)">
-              {{ getStatusText(scope.row.orderStatus) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-
-        <el-table-column prop="createTime" label="下单时间" width="180" align="center" />
-
-        <el-table-column fixed="right" label="操作" width="200" align="center">
-          <template #default="scope">
-            <el-button
-              type="primary"
-              link
-              size="small"
-              @click="viewDetail(scope.row)"
-            >
-              查看详情
-            </el-button>
-            <el-button
-              v-if="scope.row.orderStatus === 0"
-              type="success"
-              link
-              size="small"
-              @click="handlePay(scope.row)"
-            >
-              去支付
-            </el-button>
-            <el-button
-              v-if="scope.row.orderStatus === 0"
-              type="danger"
-              link
-              size="small"
-              @click="handleCancel(scope.row)"
-            >
-              取消订单
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+          <!-- 订单操作 -->
+          <div class="order-card-footer">
+            <div class="order-actions">
+              <el-button
+                type="primary"
+                size="small"
+                @click="viewDetail(order)"
+              >
+                查看详情
+              </el-button>
+              <el-button
+                v-if="order.orderStatus === 0"
+                type="success"
+                size="small"
+                @click="handlePay(order)"
+              >
+                去支付
+              </el-button>
+              <el-button
+                v-if="order.orderStatus === 0"
+                type="danger"
+                size="small"
+                @click="handleCancel(order)"
+              >
+                取消订单
+              </el-button>
+              <el-button
+                v-if="order.orderStatus === 2"
+                type="primary"
+                size="small"
+                @click="handleConfirm(order)"
+              >
+                确认收货
+              </el-button>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <!-- 分页 -->
       <el-pagination
@@ -263,8 +261,50 @@ const currentChangeHandle = (val: number) => {
 
 // 查看详情
 const viewDetail = (row: any) => {
-  ElMessage.info('订单详情功能待开发')
-  // router.push(`/user/order/detail/${row.orderId}`)
+  // 跳转到订单详情页或显示详情弹窗
+  ElMessageBox.alert(
+    `
+      <div style="text-align: left; padding: 10px 0;">
+        <p><strong>订单号：</strong>${row.orderSn}</p>
+        <p><strong>商品名称：</strong>${row.productName || '未知商品'}</p>
+        <p><strong>订单金额：</strong>¥${Number(row.totalAmount || 0).toFixed(2)}</p>
+        <p><strong>订单状态：</strong>${getStatusText(row.orderStatus)}</p>
+        <p><strong>下单时间：</strong>${row.createTime}</p>
+      </div>
+    `,
+    '订单详情',
+    {
+      dangerouslyUseHTMLString: true,
+      confirmButtonText: '确定'
+    }
+  )
+}
+
+// 确认收货
+const handleConfirm = (row: any) => {
+  ElMessageBox.confirm('确认已收到商品吗？', '确认收货', {
+    confirmButtonText: '确认收货',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
+    http.request({
+      url: http.adornUrl('/order/orders/update'),
+      method: 'post',
+      data: {
+        orderId: row.orderId,
+        orderStatus: 3 // 已完成
+      }
+    }).then((res: IHttpResponse) => {
+      if (res.code === BusinessCode.SUCCESS) {
+        ElMessage.success('确认收货成功')
+        getDataList()
+        return
+      }
+      throw new Error(res.msg || '确认收货失败')
+    }).catch((error: Error) => {
+      ElMessage.error(error.message || '确认收货失败')
+    })
+  })
 }
 
 // 去支付
@@ -439,26 +479,111 @@ onMounted(() => {
   max-width: 1200px;
 }
 
-.order-product-info {
-  padding: 8px 0;
+/* 订单卡片列表 */
+.order-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
 
-.product-name {
-  font-weight: 500;
-  font-size: 14px;
-  line-height: 1.4;
-  margin-bottom: 4px;
+.order-card {
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  padding: 1.5rem;
+  transition: all 0.3s;
 }
 
-.product-sku {
+.order-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border-color: #e4393c;
+}
+
+.order-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #f0f0f0;
+  margin-bottom: 1rem;
+}
+
+.order-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.order-sn {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+.order-time {
   font-size: 12px;
   color: #999;
 }
 
-.price-text {
-  color: #e62d2d;
-  font-weight: 600;
+.order-status-tag {
+  flex-shrink: 0;
+}
+
+.order-card-body {
+  margin-bottom: 1rem;
+}
+
+.order-product {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.product-content {
+  flex: 1;
+}
+
+.product-name {
+  font-weight: 500;
   font-size: 16px;
+  line-height: 1.4;
+  margin-bottom: 0.5rem;
+  color: #333;
+}
+
+.product-sku {
+  font-size: 14px;
+  color: #999;
+}
+
+.product-price {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.price-label {
+  font-size: 14px;
+  color: #666;
+  margin-right: 0.5rem;
+}
+
+.price-value {
+  color: #e62d2d;
+  font-weight: 700;
+  font-size: 20px;
+}
+
+.order-card-footer {
+  padding-top: 1rem;
+  border-top: 1px solid #f0f0f0;
+}
+
+.order-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  flex-wrap: wrap;
 }
 
 .pagination {
