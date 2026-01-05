@@ -46,6 +46,7 @@
                 <ArrowDown />
               </el-icon>
             </div>
+          <el-dropdown>
             <template #dropdown>
               <el-dropdown-menu>
                 <el-dropdown-item command="userInfo">
