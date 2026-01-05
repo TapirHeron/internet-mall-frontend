@@ -73,7 +73,7 @@
 
       <!-- 订单卡片列表 -->
       <div v-if="dataList.length > 0" class="order-list" v-loading="dataListLoading">
-        <div v-for="order in dataList" :key="order.orderId" class="order-card">
+        <div v-for="order in dataList" :key="order.orderSn" class="order-card">
           <!-- 订单头部 -->
           <div class="order-card-header">
             <div class="order-info">
@@ -81,8 +81,8 @@
               <span class="order-time">{{ order.createTime }}</span>
             </div>
             <div class="order-status-tag">
-              <el-tag :type="getStatusType(order.orderStatus)" size="large">
-                {{ getStatusText(order.orderStatus) }}
+              <el-tag :type="getStatusType(order.status)" size="large">
+                {{ getStatusText(order.status) }}
               </el-tag>
             </div>
           </div>
@@ -90,10 +90,6 @@
           <!-- 订单商品信息 -->
           <div class="order-card-body">
             <div class="order-product">
-              <div class="product-content">
-                <div class="product-name">{{ order.productName || '商品信息' }}</div>
-                <div class="product-sku" v-if="order.skuDesc">{{ order.skuDesc }}</div>
-              </div>
               <div class="product-price">
                 <span class="price-label">订单金额：</span>
                 <span class="price-value">¥{{ Number(order.totalAmount || 0).toFixed(2) }}</span>
@@ -112,7 +108,7 @@
                 查看详情
               </el-button>
               <el-button
-                v-if="order.orderStatus === 0"
+                v-if="order.status === 0"
                 type="success"
                 size="small"
                 @click="handlePay(order)"
@@ -120,7 +116,7 @@
                 去支付
               </el-button>
               <el-button
-                v-if="order.orderStatus === 0"
+                v-if="order.status === 0"
                 type="danger"
                 size="small"
                 @click="handleCancel(order)"
@@ -128,7 +124,7 @@
                 取消订单
               </el-button>
               <el-button
-                v-if="order.orderStatus === 2"
+                v-if="order.status === 2"
                 type="primary"
                 size="small"
                 @click="handleConfirm(order)"
@@ -166,6 +162,7 @@ import type { IHttpResponse, IPageResponseBody } from '@/types/interface'
 import { BusinessCode } from '@/constants/response'
 import { useRouter } from 'vue-router'
 import UserAvatar from '@shared/components/UserAvatar.vue'
+import { IOrder } from '@/types/order'
 
 const http = useHttp()
 const router = useRouter()
@@ -178,7 +175,7 @@ const dataForm = reactive({
 })
 
 // 表格数据
-const dataList = ref<any[]>([])
+const dataList = ref<IOrder[]>([])
 const pageIndex = ref(1)
 const pageSize = ref(10)
 const totalPage = ref(0)
@@ -260,28 +257,32 @@ const currentChangeHandle = (val: number) => {
 }
 
 // 查看详情
-const viewDetail = (row: any) => {
-  // 跳转到订单详情页或显示详情弹窗
-  ElMessageBox.alert(
-    `
+const viewDetail = (row: IOrder) => {
+    // 生成订单项的 HTML
+    const orderItemsHtml = row.orderItems?.map(item =>
+      `<p><strong>商品：</strong>${item.productName} - ¥${Number(item.productPrice || 0).toFixed(2)} x ${item.quantity || 1}</p>`
+    ).join('') || '<p><strong>商品：</strong>无商品信息</p>';
+
+    ElMessageBox.alert(
+      `
       <div style="text-align: left; padding: 10px 0;">
         <p><strong>订单号：</strong>${row.orderSn}</p>
-        <p><strong>商品名称：</strong>${row.productName || '未知商品'}</p>
         <p><strong>订单金额：</strong>¥${Number(row.totalAmount || 0).toFixed(2)}</p>
-        <p><strong>订单状态：</strong>${getStatusText(row.orderStatus)}</p>
+        <p><strong>订单状态：</strong>${getStatusText(row.status)}</p>
+        ${orderItemsHtml}
         <p><strong>下单时间：</strong>${row.createTime}</p>
       </div>
     `,
-    '订单详情',
-    {
-      dangerouslyUseHTMLString: true,
-      confirmButtonText: '确定'
-    }
-  )
+      '订单详情',
+      {
+        dangerouslyUseHTMLString: true,
+        confirmButtonText: '确定'
+      }
+    );
 }
 
 // 确认收货
-const handleConfirm = (row: any) => {
+const handleConfirm = (row: IOrder) => {
   ElMessageBox.confirm('确认已收到商品吗？', '确认收货', {
     confirmButtonText: '确认收货',
     cancelButtonText: '取消',
@@ -291,8 +292,8 @@ const handleConfirm = (row: any) => {
       url: http.adornUrl('/order/orders/update'),
       method: 'post',
       data: {
-        orderId: row.orderId,
-        orderStatus: 3 // 已完成
+        orderSn: row.orderSn,
+        status: 3 // 已完成
       }
     }).then((res: IHttpResponse) => {
       if (res.code === BusinessCode.SUCCESS) {
@@ -316,7 +317,7 @@ const handlePay = (row: any) => {
 }
 
 // 取消订单
-const handleCancel = (row: any) => {
+const handleCancel = (row: IOrder) => {
   ElMessageBox.confirm('确定要取消该订单吗？', '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
@@ -326,7 +327,7 @@ const handleCancel = (row: any) => {
       url: http.adornUrl('/order/orders/update'),
       method: 'post',
       data: {
-        orderId: row.orderId,
+        orderId: row.orderSn,
         orderStatus: 4 // 已取消
       }
     }).then((res: IHttpResponse) => {
@@ -371,16 +372,16 @@ onMounted(() => {
 .w-1200 { width: 1200px; margin: 0 auto; }
 
 /* --- 头部搜索栏 --- */
-.jd-header-bar { 
-  background: #fff; 
-  border-bottom: 1px solid #ddd; 
-  padding: 20px 0; 
-  margin-bottom: 10px; 
+.jd-header-bar {
+  background: #fff;
+  border-bottom: 1px solid #ddd;
+  padding: 20px 0;
+  margin-bottom: 10px;
   position: relative;
 }
-.search-row { 
-  display: flex; 
-  align-items: center; 
+.search-row {
+  display: flex;
+  align-items: center;
 }
 .user-avatar-container {
   position: absolute;
@@ -388,10 +389,10 @@ onMounted(() => {
   top: 50%;
   transform: translateY(-50%);
 }
-.logo-text { 
-  font-size: 36px; 
-  font-weight: bold; 
-  color: #e4393c; 
+.logo-text {
+  font-size: 36px;
+  font-weight: bold;
+  color: #e4393c;
   margin-right: 60px;
   text-decoration: none;
   transition: opacity 0.3s;
@@ -399,30 +400,30 @@ onMounted(() => {
 .logo-text:hover {
   opacity: 0.8;
 }
-.search-input-group { 
-  display: flex; 
-  flex: 1; 
-  max-width: 600px; 
+.search-input-group {
+  display: flex;
+  flex: 1;
+  max-width: 600px;
   min-width: 600px;
-  border: 2px solid #e4393c; 
+  border: 2px solid #e4393c;
 }
-.jd-input { 
-  flex: 1; 
-  border: none; 
-  padding: 8px 10px; 
-  outline: none; 
-  height: 36px; 
+.jd-input {
+  flex: 1;
+  border: none;
+  padding: 8px 10px;
+  outline: none;
+  height: 36px;
 }
-.jd-search-btn { 
-  background: #e4393c; 
-  color: #fff; 
-  border: none; 
-  width: 80px; 
-  font-size: 16px; 
-  cursor: pointer; 
-  display: flex; 
-  align-items: center; 
-  justify-content: center; 
+.jd-search-btn {
+  background: #e4393c;
+  color: #fff;
+  border: none;
+  width: 80px;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   gap: 5px;
   transition: background 0.3s;
 }
