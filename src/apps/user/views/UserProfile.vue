@@ -155,19 +155,133 @@
         <div v-else class="empty-text">暂无登录记录</div>
       </div>
     </div>
+
+    <el-dialog
+      v-model="editDialogVisible"
+      title="修改资料"
+      width="600px"
+      :close-on-click-modal="false"
+      destroy-on-close
+      @close="handleDialogClose"
+    >
+      <el-tabs v-model="activeTab" class="profile-tabs" @tab-change="handleTabChange">
+        <el-tab-pane label="基本信息" name="info">
+          <el-form :model="infoForm" label-width="80px" class="edit-form" @keyup.enter="submitUpdateInfo">
+            <el-form-item label="昵称">
+              <el-input v-model="infoForm.nickname" placeholder="请输入新昵称" />
+            </el-form-item>
+            <el-form-item label="手机号">
+              <el-input v-model="infoForm.mobilePhone" placeholder="请输入手机号" />
+            </el-form-item>
+            <el-form-item label="邮箱">
+              <el-input v-model="infoForm.email" placeholder="请输入邮箱地址" />
+            </el-form-item>
+            
+            <el-form-item label="验证码" required>
+              <div class="captcha-row">
+                <el-input v-model="infoForm.code" placeholder="请输入验证码" style="width: 160px">
+                  <template #prefix>
+                    <el-icon><Key /></el-icon>
+                  </template>
+                </el-input>
+                <div class="captcha-img-box" @click="getCaptchaUrl" title="点击刷新">
+                  <img v-if="captchaState.img" :src="captchaState.img" alt="验证码" />
+                  <span v-else>加载中...</span>
+                </div>
+              </div>
+            </el-form-item>
+          </el-form>
+          <div class="dialog-footer-btn">
+             <el-button @click="editDialogVisible = false">取消</el-button>
+             <el-button type="primary" :loading="submitting" @click="submitUpdateInfo">确认修改信息</el-button>
+          </div>
+        </el-tab-pane>
+
+        <el-tab-pane label="收货地址" name="address">
+          <el-form :model="addressForm" label-width="90px" class="edit-form" @keyup.enter="submitUpdateAddress">
+            <el-row :gutter="20">
+              <el-col :span="12">
+                <el-form-item label="收货人">
+                  <el-input v-model="addressForm.receiverName" placeholder="姓名" />
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item label="联系电话">
+                  <el-input v-model="addressForm.receiverPhone" placeholder="手机号" />
+                </el-form-item>
+              </el-col>
+            </el-row>
+
+            <el-row :gutter="20">
+              <el-col :span="12">
+                 <el-form-item label="省份">
+                  <el-input v-model="addressForm.province" placeholder="例: 陕西省" />
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item label="城市">
+                  <el-input v-model="addressForm.city" placeholder="例: 西安市" />
+                </el-form-item>
+              </el-col>
+            </el-row>
+            
+            <el-row :gutter="20">
+              <el-col :span="12">
+                <el-form-item label="区/县">
+                  <el-input v-model="addressForm.district" placeholder="例: 长安区" />
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item label="邮政编码">
+                  <el-input v-model="addressForm.postalCode" placeholder="选填" />
+                </el-form-item>
+              </el-col>
+            </el-row>
+
+            <el-form-item label="详细地址">
+              <el-input 
+                v-model="addressForm.detailAddress" 
+                type="textarea" 
+                :rows="2"
+                placeholder="街道、楼牌号等" 
+              />
+            </el-form-item>
+
+            <el-form-item label="验证码" required>
+              <div class="captcha-row">
+                <el-input v-model="addressForm.code" placeholder="请输入验证码" style="width: 160px">
+                  <template #prefix>
+                    <el-icon><Key /></el-icon>
+                  </template>
+                </el-input>
+                <div class="captcha-img-box" @click="getCaptchaUrl" title="点击刷新">
+                  <img v-if="captchaState.img" :src="captchaState.img" alt="验证码" />
+                  <span v-else>加载中...</span>
+                </div>
+              </div>
+            </el-form-item>
+          </el-form>
+          <div class="dialog-footer-btn">
+             <el-button @click="editDialogVisible = false">取消</el-button>
+             <el-button type="primary" :loading="submitting" @click="submitUpdateAddress">保存地址</el-button>
+          </div>
+        </el-tab-pane>
+      </el-tabs>
+    </el-dialog>
+
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue';
+import { ref, onMounted, computed, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useHttp } from '@shared/composables/useHttp';
-import { ElMessage, ElMessageBox } from 'element-plus';
-import { ArrowLeft, Edit, Iphone, Message } from '@element-plus/icons-vue';
+import { ElMessage } from 'element-plus';
+import { ArrowLeft, Edit, Iphone, Message, Key } from '@element-plus/icons-vue';
 import type { IHttpResponse } from '@/types/interface';
 import { BusinessCode } from '@/constants/response';
 
-// 默认头像 (如果本地没有 assets 图片，建议放一个 URL 或者 import 进来)
+// 默认头像
 const defaultAvatar = 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png';
 
 const router = useRouter();
@@ -195,6 +309,26 @@ interface LoginRecord {
   opTime: string;
 }
 
+// 修改信息表单接口
+interface InfoFormState {
+  nickname: string;
+  mobilePhone: string;
+  email: string;
+  code: string;
+}
+
+// 修改地址表单接口
+interface AddressFormState {
+  receiverName: string;
+  receiverPhone: string;
+  province: string;
+  city: string;
+  district: string;
+  detailAddress: string;
+  postalCode: string;
+  code: string;
+}
+
 // --- State ---
 const loading = ref(false); // 全局加载状态
 const userInfo = ref<UserInfo | null>(null);
@@ -206,6 +340,34 @@ const selectedReviewIndex = ref<number | null>(null);
 const selectedLoginIndex = ref<number | null>(null);
 
 const avatarSrc = ref(defaultAvatar); // 响应式头像地址
+
+// --- Edit Dialog State ---
+const editDialogVisible = ref(false);
+const activeTab = ref('info');
+const submitting = ref(false);
+
+const captchaState = reactive({
+  img: '',
+  uuid: ''
+});
+
+const infoForm = reactive<InfoFormState>({
+  nickname: '',
+  mobilePhone: '',
+  email: '',
+  code: ''
+});
+
+const addressForm = reactive<AddressFormState>({
+  receiverName: '',
+  receiverPhone: '',
+  province: '',
+  city: '',
+  district: '',
+  detailAddress: '',
+  postalCode: '',
+  code: ''
+});
 
 // --- Computed Properties ---
 
@@ -223,7 +385,6 @@ const selectedLogin = computed(() => {
 const levelInfo = computed(() => {
   const amount = consumeCount.value || 0;
   
-  // 等级规则配置 (limit 代表该等级的上限，即达到该值就升级)
   const levels = [
     { name: '普通会员', limit: 2000, color: 'badge-gray' },
     { name: '白银会员', limit: 10000, color: 'badge-slate' },
@@ -232,13 +393,7 @@ const levelInfo = computed(() => {
     { name: '钻石会员', limit: Infinity, color: 'badge-purple' }
   ];
 
-  // 1. 确定当前等级
-  // 逻辑：如果金额小于 limit，则属于当前等级。
-  // 例如：500 < 2000 -> 普通会员(index 0)
-  // 15000 >= 10000 但 < 30000 -> 黄金会员(index 2)
   let currentLevelIdx = levels.findIndex(lvl => amount < lvl.limit);
-  
-  // 如果没找到(说明比所有limit都大，虽然Infinity能兜底，但为了安全)，或者是最高级
   if (currentLevelIdx === -1) {
     currentLevelIdx = levels.length - 1;
   }
@@ -246,10 +401,7 @@ const levelInfo = computed(() => {
   const currentLevel = levels[currentLevelIdx];
   const isMaxLevel = currentLevel.limit === Infinity;
   
-  // 2. 计算进度
-  // 进度起点：上一等级的 limit (即当前等级的起始门槛)
   const prevLimit = currentLevelIdx === 0 ? 0 : levels[currentLevelIdx - 1].limit;
-  // 进度终点：当前等级的 limit (即下一等级的门槛)
   const nextLimit = currentLevel.limit;
 
   let progress = 0;
@@ -259,8 +411,6 @@ const levelInfo = computed(() => {
     const totalNeeded = nextLimit - prevLimit;
     const currentGained = amount - prevLimit;
     progress = Math.min(100, Math.max(0, (currentGained / totalNeeded) * 100));
-    
-    // 获取下一级名称
     nextLevelName = levels[currentLevelIdx + 1]?.name || '下一等级';
   } else {
     progress = 100;
@@ -278,7 +428,6 @@ const levelInfo = computed(() => {
 
 // --- Methods ---
 const goBack = () => {
-  // 如果有历史记录则返回，否则跳转默认路径
   if (window.history.length > 1) {
     router.back();
   } else {
@@ -286,9 +435,117 @@ const goBack = () => {
   }
 };
 
+// 打开编辑弹窗
 const handleEditProfile = () => {
-  ElMessageBox.alert('修改个人信息功能开发中...', '提示', {
-    confirmButtonText: '确定'
+  // 回填基本信息 (如果用户已加载)
+  if (userInfo.value) {
+    infoForm.nickname = userInfo.value.nickname || '';
+    infoForm.mobilePhone = userInfo.value.mobilePhone || '';
+    infoForm.email = userInfo.value.email || '';
+  }
+  // 地址信息默认置空，或者如果你有获取地址的接口可以在这里调用
+  // 清空验证码输入
+  infoForm.code = '';
+  addressForm.code = '';
+  
+  editDialogVisible.value = true;
+  // 获取验证码
+  getCaptchaUrl();
+};
+
+const handleDialogClose = () => {
+  // 关闭时清理数据
+  infoForm.code = '';
+  addressForm.code = '';
+};
+
+const handleTabChange = () => {
+  // 切换Tab时刷新一下验证码，防止用户在另一个Tab停留过久导致过期
+  infoForm.code = '';
+  addressForm.code = '';
+  getCaptchaUrl();
+};
+
+// 获取验证码 (参考 Login.vue)
+const getCaptchaUrl = () => {
+  http.request<IHttpResponse>({
+    url: http.adornUrl("/authentication/authenticate/captchaImage"),
+    method: "get",
+  }).then((res) => {
+    if (res.code === BusinessCode.SUCCESS && res.data) {
+       captchaState.uuid = res.data.uuid;
+       captchaState.img = `data:image/png;base64,${res.data.img}`;
+    } else {
+       throw new Error("获取验证码失败");
+    }
+  }).catch((err) => {
+    ElMessage.error(err.message || '验证码加载失败');
+  });
+};
+
+// 提交个人信息修改
+const submitUpdateInfo = () => {
+  if (!infoForm.code) {
+    ElMessage.warning('请输入验证码');
+    return;
+  }
+  submitting.value = true;
+
+  const payload = {
+    ...infoForm,
+    uuid: captchaState.uuid
+  };
+
+  http.request<IHttpResponse>({
+    url: http.adornUrl("/api/authentication/profile/updateUserInfo"),
+    method: "post",
+    data: payload
+  }).then((res) => {
+    if (res.code === BusinessCode.SUCCESS) {
+      ElMessage.success('个人信息修改成功');
+      editDialogVisible.value = false;
+      initData(); // 刷新页面数据
+    } else {
+      throw new Error(res.msg || '修改失败');
+    }
+  }).catch((err) => {
+    ElMessage.error(err.message || '修改失败，请检查验证码');
+    getCaptchaUrl(); // 失败刷新验证码
+  }).finally(() => {
+    submitting.value = false;
+  });
+};
+
+// 提交地址修改
+const submitUpdateAddress = () => {
+  if (!addressForm.code) {
+    ElMessage.warning('请输入验证码');
+    return;
+  }
+  submitting.value = true;
+
+  const payload = {
+    ...addressForm,
+    uuid: captchaState.uuid
+  };
+
+  http.request<IHttpResponse>({
+    url: http.adornUrl("/api/authentication/profile/updateUserAddress"),
+    method: "post",
+    data: payload
+  }).then((res) => {
+    if (res.code === BusinessCode.SUCCESS) {
+      ElMessage.success('地址更新成功');
+      editDialogVisible.value = false;
+      // 地址更新不影响主页显示的Assets/Reviews，但为了保持一致性可以不刷新或刷新
+    } else {
+      throw new Error(res.msg || '地址更新失败');
+    }
+  }).catch((err) => {
+    ElMessage.error(err.message || '更新失败，请检查验证码');
+    getCaptchaUrl();
+  }).finally(() => {
+    submitting.value = false;
   });
 };
 
@@ -297,7 +554,7 @@ const handleImageError = () => {
   avatarSrc.value = defaultAvatar;
 };
 
-// 日期格式化 (安全处理)
+// 日期格式化
 const formatLoginTime = (isoStr: string): string => {
   if (!isoStr) return '';
   try {
@@ -316,7 +573,6 @@ const formatSimpleDate = (isoStr: string): string => {
 const initData = async () => {
   loading.value = true;
   try {
-    // 使用 Promise.allSettled 并发请求所有数据，互不影响
     const results = await Promise.allSettled([
       http.request<IHttpResponse>({ url: '/api/authentication/profile/profile', method: 'get' }),
       http.request<IHttpResponse>({ url: '/api/authentication/profile/consumeCount', method: 'get' }),
@@ -326,27 +582,22 @@ const initData = async () => {
 
     const [userRes, consumeRes, reviewRes, loginRes] = results;
 
-    // 1. 处理用户信息
     if (userRes.status === 'fulfilled' && userRes.value.code === BusinessCode.SUCCESS) {
       userInfo.value = userRes.value.data as UserInfo;
-      // 初始化头像
       avatarSrc.value = userInfo.value.avatarUrl || defaultAvatar;
     }
 
-    // 2. 处理消费金额
     if (consumeRes.status === 'fulfilled' && consumeRes.value.code === BusinessCode.SUCCESS) {
       const data = consumeRes.value.data as { consumeCount: number };
       consumeCount.value = data.consumeCount || 0;
     }
 
-    // 3. 处理评论
     if (reviewRes.status === 'fulfilled' && reviewRes.value.code === BusinessCode.SUCCESS) {
       const data = reviewRes.value.data as { reviewStatistics: Review[] };
       reviews.value = data.reviewStatistics || [];
       if (reviews.value.length > 0) selectedReviewIndex.value = 0;
     }
 
-    // 4. 处理登录记录
     if (loginRes.status === 'fulfilled' && loginRes.value.code === BusinessCode.SUCCESS) {
       const data = loginRes.value.data as { records: LoginRecord[] };
       loginRecords.value = data.records || [];
@@ -775,6 +1026,45 @@ onMounted(() => {
   border-radius: 4px;
   font-size: 12px;
   font-weight: 500;
+}
+
+/* 弹窗样式补丁 */
+.edit-form {
+  padding: 10px 20px 0;
+}
+
+.captcha-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.captcha-img-box {
+  height: 32px;
+  cursor: pointer;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid #dcdfe6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100px;
+  background: #f5f7fa;
+  font-size: 12px;
+  color: #909399;
+}
+
+.captcha-img-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dialog-footer-btn {
+  text-align: right;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #eee;
 }
 
 /* 确保 Element Plus 图标颜色与主题一致 */
