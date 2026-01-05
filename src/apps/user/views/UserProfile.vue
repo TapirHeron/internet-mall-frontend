@@ -1,57 +1,58 @@
 <template>
-  <div class="min-h-screen bg-[#f6f6f6] py-8 font-sans">
-    <div class="max-w-4xl mx-auto px-4">
-      <div class="mb-4">
-        <button @click="goBack" class="text-gray-500 hover:text-[#e1251b] flex items-center gap-1 text-sm font-medium transition-colors">
-          <el-icon><ArrowLeft /></el-icon> 返回商品列表
+  <div class="profile-page" v-loading="loading">
+    <div class="container">
+      <div class="header-actions">
+        <button @click="goBack" class="back-btn">
+          <el-icon><ArrowLeft /></el-icon> 返回
         </button>
       </div>
 
-      <div class="bg-white rounded-2xl shadow-sm mb-6 overflow-hidden relative">
-        <div class="h-24 bg-gradient-to-r from-[#e1251b] to-[#ff7300] opacity-90 absolute top-0 left-0 w-full z-0"></div>
+      <div class="user-card">
+        <div class="card-bg"></div>
         
-        <div class="p-6 pt-10 flex flex-col md:flex-row items-start md:items-end space-y-4 md:space-y-0 md:space-x-6 relative z-10">
-          <div class="relative flex-shrink-0">
+        <div class="user-content">
+          <div class="avatar-wrapper">
             <img
-              :src="userInfo?.avatarUrl || 'https://via.placeholder.com/100'"
+              :src="avatarSrc"
               :alt="userInfo?.nickname || userInfo?.username"
-              class="w-24 h-24 rounded-full object-cover border-4 border-white shadow-md bg-white"
+              class="avatar-img"
+              @error="handleImageError"
             />
           </div>
           
-          <div class="flex-1 mt-2 w-full">
-            <div class="flex flex-col md:flex-row md:items-center justify-between w-full">
-              <div>
-                <div class="flex items-center gap-3 mt-8 md:mt-0">
-                   <h2 class="text-2xl font-bold text-gray-800">
+          <div class="user-details">
+            <div class="user-header">
+              <div class="user-info-group">
+                <div class="name-badge-row">
+                   <h2 class="user-name">
                     {{ userInfo?.nickname || userInfo?.username || '加载中...' }}
                   </h2>
                   <span 
-                    class="px-2 py-0.5 text-xs rounded-full italic font-bold text-white shadow-sm"
+                    class="level-badge"
                     :class="levelInfo.badgeColor"
                   >
                     {{ levelInfo.name }}
                   </span>
                 </div>
                
-                <div class="flex items-center space-x-2 mt-1 text-sm text-gray-500">
+                <div class="username-row">
                   <span>用户名: {{ userInfo?.username }}</span>
                 </div>
               </div>
 
-              <button @click="handleEditProfile" class="mt-4 md:mt-0 bg-gradient-to-r from-[#e1251b] to-[#ff7300] text-white px-5 py-2 rounded-full font-medium text-sm shadow-md hover:shadow-lg transition-shadow flex items-center justify-center gap-2 active:scale-95">
+              <button @click="handleEditProfile" class="edit-btn">
                 <el-icon><Edit /></el-icon>
                 修改个人信息
               </button>
             </div>
 
-            <div class="flex flex-wrap items-center gap-4 text-sm text-gray-500 mt-4 pt-4 border-t border-gray-100">
-              <span class="flex items-center gap-1">
-                <el-icon class="text-[#e1251b]"><Iphone /></el-icon>
+            <div class="contact-info">
+              <span class="contact-item">
+                <el-icon class="icon-red"><Iphone /></el-icon>
                 <span>{{ userInfo?.mobilePhone || '未绑定手机' }}</span>
               </span>
-              <span class="flex items-center gap-1">
-                <el-icon class="text-[#e1251b]"><Message /></el-icon>
+              <span class="contact-item">
+                <el-icon class="icon-red"><Message /></el-icon>
                 <span>{{ userInfo?.email || '未绑定邮箱' }}</span>
               </span>
             </div>
@@ -59,44 +60,44 @@
         </div>
       </div>
 
-      <div class="bg-white p-6 rounded-2xl shadow-sm mb-6">
-        <h3 class="text-lg font-bold mb-4 text-gray-800 flex items-center">
-          <span class="block w-1 h-4 bg-[#e1251b] mr-2 rounded-full"></span>
+      <div class="info-card">
+        <h3 class="card-title">
+          <span class="title-bar"></span>
           我的资产
         </h3>
         
-        <div class="flex flex-col md:flex-row md:items-end justify-between mb-4">
-           <div class="flex items-baseline">
-            <span class="text-sm text-gray-500 mr-2">累计消费</span>
-            <span class="text-3xl font-extrabold text-[#e1251b] font-mono">
+        <div class="asset-row">
+           <div class="consume-info">
+            <span class="label">累计消费</span>
+            <span class="amount">
               ¥{{ (consumeCount || 0).toFixed(2) }}
             </span>
           </div>
-          <div class="text-sm text-gray-500 mt-2 md:mt-0">
-            <span v-if="levelInfo.nextLevelThreshold !== Infinity">
-              距离升级 <strong class="text-gray-700">{{ levelInfo.nextLevelName }}</strong> 还需消费 
-              <span class="text-[#e1251b] font-bold">¥{{ (levelInfo.nextLevelThreshold - (consumeCount || 0)).toFixed(2) }}</span>
+          <div class="level-hint">
+            <span v-if="!levelInfo.isMaxLevel">
+              距离升级 <strong class="next-level-name">{{ levelInfo.nextLevelName }}</strong> 还需消费 
+              <span class="needed-amount">¥{{ (levelInfo.nextLevelThreshold - (consumeCount || 0)).toFixed(2) }}</span>
             </span>
-            <span v-else class="text-[#e1251b] font-bold">您已达到最高等级！</span>
+            <span v-else class="max-level">尊贵的 {{ levelInfo.name }}，您已达到最高等级！</span>
           </div>
         </div>
 
-        <div class="w-full bg-gray-100 rounded-full h-3 mb-1 overflow-hidden">
+        <div class="progress-bar-bg">
           <div 
-            class="bg-gradient-to-r from-[#ff7300] to-[#e1251b] h-3 rounded-full transition-all duration-1000 ease-out" 
+            class="progress-bar-fill" 
             :style="{ width: levelInfo.progress + '%' }"
           ></div>
         </div>
-        <div class="flex justify-between text-xs text-gray-400 mt-1">
+        <div class="progress-labels">
           <span>当前: {{ levelInfo.name }}</span>
-          <span v-if="levelInfo.nextLevelThreshold !== Infinity">{{ levelInfo.nextLevelName }} (¥{{ levelInfo.nextLevelThreshold }})</span>
+          <span v-if="!levelInfo.isMaxLevel">{{ levelInfo.nextLevelName }} (¥{{ levelInfo.nextLevelThreshold }})</span>
           <span v-else>MAX</span>
         </div>
       </div>
 
-      <div class="bg-white p-6 rounded-2xl shadow-sm mb-6">
-        <h3 class="text-lg font-bold mb-4 text-gray-800 flex items-center">
-          <span class="block w-1 h-4 bg-[#e1251b] mr-2 rounded-full"></span>
+      <div class="info-card">
+        <h3 class="card-title">
+          <span class="title-bar"></span>
           我的评论
         </h3>
         <div v-if="reviews.length > 0">
@@ -115,24 +116,32 @@
             />
           </el-select>
 
-          <div v-if="selectedReview" class="mt-4 p-4 bg-[#fff5f0] rounded-xl border border-[#ffe4dc] transition-all">
-            <div class="flex justify-between text-sm text-gray-500 mb-2">
-              <span>{{ selectedReview.createTime.split('T')[0] }}</span>
-              <span class="font-bold text-[#ff7300]">评分：{{ selectedReview.rating }} ⭐</span>
+          <div v-if="selectedReview" class="review-detail">
+            <div class="review-header">
+              <span>{{ formatSimpleDate(selectedReview.createTime) }}</span>
+              <span class="rating">评分：{{ selectedReview.rating }} ⭐</span>
             </div>
-            <p class="text-gray-800 leading-relaxed font-medium">{{ selectedReview.content }}</p>
+            <p class="review-content">{{ selectedReview.content }}</p>
+            
+            <div v-if="selectedReview.productId && productMap[selectedReview.productId]" class="review-product" @click="goToProductDetail(selectedReview.productId)">
+               <img :src="productMap[selectedReview.productId].mainImage" alt="商品图片" class="product-thumb" />
+               <div class="product-info">
+                 <div class="product-name">{{ productMap[selectedReview.productId].productName }}</div>
+                 <div class="view-detail">查看详情 <el-icon><ArrowRight /></el-icon></div>
+               </div>
+            </div>
           </div>
         </div>
-        <div v-else class="text-gray-400 text-center py-4">暂无评论数据</div>
+        <div v-else class="empty-text">暂无评论数据</div>
       </div>
 
-      <div class="bg-white p-6 rounded-2xl shadow-sm mb-8">
-        <h3 class="text-lg font-bold mb-3 text-gray-800 flex items-center">
-          <span class="block w-1 h-4 bg-[#e1251b] mr-2 rounded-full"></span>
+      <div class="info-card mb-last">
+        <h3 class="card-title">
+          <span class="title-bar"></span>
           安全中心
         </h3>
-        <div v-if="loginRecords.length > 0" class="text-sm">
-          <label class="block text-gray-700 mb-2 font-medium">最近登录记录：</label>
+        <div v-if="loginRecords.length > 0" class="login-records">
+          <label class="record-label">最近登录记录：</label>
           <el-select
             v-model="selectedLoginIndex"
             placeholder="请选择登录记录"
@@ -146,25 +155,143 @@
               :value="idx"
             />
           </el-select>
-          <div v-if="selectedLogin" class="mt-3 p-3 bg-gray-50 rounded-lg text-gray-600 border border-gray-100 flex justify-between items-center">
-            <p class="mb-0">时间：<span class="font-mono text-gray-800">{{ selectedLogin.opTime }}</span></p>
-            <span class="bg-[#fff0f0] text-[#e1251b] px-3 py-1 rounded text-xs font-medium">{{ selectedLogin.opType }}</span>
+          <div v-if="selectedLogin" class="login-detail">
+            <p class="login-time">时间：<span class="time-val">{{ formatLoginTime(selectedLogin.opTime) }}</span></p>
+            <span class="login-type">{{ selectedLogin.opType }}</span>
           </div>
         </div>
-        <div v-else class="text-gray-400 text-center py-4">暂无登录记录</div>
+        <div v-else class="empty-text">暂无登录记录</div>
       </div>
     </div>
+
+    <el-dialog
+      v-model="editDialogVisible"
+      title="修改资料"
+      width="600px"
+      :close-on-click-modal="false"
+      destroy-on-close
+      @close="handleDialogClose"
+    >
+      <el-tabs v-model="activeTab" class="profile-tabs" @tab-change="handleTabChange">
+        <el-tab-pane label="基本信息" name="info">
+          <el-form :model="infoForm" label-width="80px" class="edit-form" @keyup.enter="submitUpdateInfo">
+            <el-form-item label="昵称">
+              <el-input v-model="infoForm.nickname" placeholder="请输入新昵称" />
+            </el-form-item>
+            <el-form-item label="手机号">
+              <el-input v-model="infoForm.mobilePhone" placeholder="请输入手机号" />
+            </el-form-item>
+            <el-form-item label="邮箱">
+              <el-input v-model="infoForm.email" placeholder="请输入邮箱地址" />
+            </el-form-item>
+            
+            <el-form-item label="验证码" required>
+              <div class="captcha-row">
+                <el-input v-model="infoForm.code" placeholder="请输入验证码" style="width: 160px">
+                  <template #prefix>
+                    <el-icon><Key /></el-icon>
+                  </template>
+                </el-input>
+                <div class="captcha-img-box" @click="getCaptchaUrl" title="点击刷新">
+                  <img v-if="captchaState.img" :src="captchaState.img" alt="验证码" />
+                  <span v-else>加载中...</span>
+                </div>
+              </div>
+            </el-form-item>
+          </el-form>
+          <div class="dialog-footer-btn">
+             <el-button @click="editDialogVisible = false">取消</el-button>
+             <el-button type="primary" :loading="submitting" @click="submitUpdateInfo">确认修改信息</el-button>
+          </div>
+        </el-tab-pane>
+
+        <el-tab-pane label="收货地址" name="address">
+          <el-form :model="addressForm" label-width="90px" class="edit-form" @keyup.enter="submitUpdateAddress">
+            <el-row :gutter="20">
+              <el-col :span="12">
+                <el-form-item label="收货人">
+                  <el-input v-model="addressForm.receiverName" placeholder="姓名" />
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item label="联系电话">
+                  <el-input v-model="addressForm.receiverPhone" placeholder="手机号" />
+                </el-form-item>
+              </el-col>
+            </el-row>
+
+            <el-row :gutter="20">
+              <el-col :span="12">
+                 <el-form-item label="省份">
+                  <el-input v-model="addressForm.province" placeholder="例: 陕西省" />
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item label="城市">
+                  <el-input v-model="addressForm.city" placeholder="例: 西安市" />
+                </el-form-item>
+              </el-col>
+            </el-row>
+            
+            <el-row :gutter="20">
+              <el-col :span="12">
+                <el-form-item label="区/县">
+                  <el-input v-model="addressForm.district" placeholder="例: 长安区" />
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item label="邮政编码">
+                  <el-input v-model="addressForm.postalCode" placeholder="选填" />
+                </el-form-item>
+              </el-col>
+            </el-row>
+
+            <el-form-item label="详细地址">
+              <el-input 
+                v-model="addressForm.detailAddress" 
+                type="textarea" 
+                :rows="2"
+                placeholder="街道、楼牌号等" 
+              />
+            </el-form-item>
+
+            <el-form-item label="验证码" required>
+              <div class="captcha-row">
+                <el-input v-model="addressForm.code" placeholder="请输入验证码" style="width: 160px">
+                  <template #prefix>
+                    <el-icon><Key /></el-icon>
+                  </template>
+                </el-input>
+                <div class="captcha-img-box" @click="getCaptchaUrl" title="点击刷新">
+                  <img v-if="captchaState.img" :src="captchaState.img" alt="验证码" />
+                  <span v-else>加载中...</span>
+                </div>
+              </div>
+            </el-form-item>
+          </el-form>
+          <div class="dialog-footer-btn">
+             <el-button @click="editDialogVisible = false">取消</el-button>
+             <el-button type="primary" :loading="submitting" @click="submitUpdateAddress">保存地址</el-button>
+          </div>
+        </el-tab-pane>
+      </el-tabs>
+    </el-dialog>
+
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue';
+import { ref, onMounted, computed, reactive, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useHttp } from '@shared/composables/useHttp';
-import { ElMessage, ElMessageBox } from 'element-plus';
-import { ArrowLeft, Edit, Iphone, Message } from '@element-plus/icons-vue';
+import { ElMessage } from 'element-plus';
+import { ArrowLeft, Edit, Iphone, Message, Key, ArrowRight } from '@element-plus/icons-vue';
 import type { IHttpResponse } from '@/types/interface';
 import { BusinessCode } from '@/constants/response';
+import type { Product } from '@/types/product';
+
+// 默认头像
+const defaultAvatar = 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png';
 
 const router = useRouter();
 const http = useHttp();
@@ -183,6 +310,7 @@ interface Review {
   content: string;
   rating: number;
   createTime: string;
+  productId: number;
 }
 
 interface LoginRecord {
@@ -191,14 +319,95 @@ interface LoginRecord {
   opTime: string;
 }
 
+// 修改信息表单接口
+interface InfoFormState {
+  nickname: string;
+  mobilePhone: string;
+  email: string;
+  code: string;
+}
+
+// 修改地址表单接口
+interface AddressFormState {
+  receiverName: string;
+  receiverPhone: string;
+  province: string;
+  city: string;
+  district: string;
+  detailAddress: string;
+  postalCode: string;
+  code: string;
+}
+
 // --- State ---
+const loading = ref(false); // 全局加载状态
 const userInfo = ref<UserInfo | null>(null);
-const consumeCount = ref<number>(0); // 默认为0方便计算
+const consumeCount = ref<number>(0);
 const reviews = ref<Review[]>([]);
 const loginRecords = ref<LoginRecord[]>([]);
+const productMap = reactive<Record<number, Product>>({});
+
+const fetchProductInfo = async (productId: number) => {
+  if (productMap[productId]) return;
+  try {
+    const res = await http.request<IHttpResponse>({
+      url: `/product/products/info/${productId}`,
+      method: 'get'
+    });
+    if (res.code === BusinessCode.SUCCESS && res.data) {
+      productMap[productId] = res.data as Product;
+    }
+  } catch (error) {
+    console.error(`Failed to fetch product info for ${productId}`, error);
+  }
+};
+
+watch(reviews, (newReviews) => {
+  if (newReviews && newReviews.length > 0) {
+    newReviews.forEach(review => {
+      if (review.productId) {
+        fetchProductInfo(review.productId);
+      }
+    });
+  }
+}, { immediate: true, deep: true });
+
+const goToProductDetail = (productId: number) => {
+  router.push(`/mall/detail/${productId}`);
+};
 
 const selectedReviewIndex = ref<number | null>(null);
-const selectedLoginIndex = ref<number>(0);
+const selectedLoginIndex = ref<number | null>(null);
+
+const avatarSrc = ref(defaultAvatar); // 响应式头像地址
+
+// --- Edit Dialog State ---
+const editDialogVisible = ref(false);
+const activeTab = ref('info');
+const submitting = ref(false);
+
+const captchaState = reactive({
+  img: '',
+  uuid: ''
+});
+
+const infoForm = reactive<InfoFormState>({
+  nickname: '',
+  mobilePhone: '',
+  email: '',
+  code: ''
+});
+
+const addressForm = reactive<AddressFormState>({
+  receiverName: '',
+  receiverPhone: '',
+  province: '',
+  city: '',
+  district: '',
+  detailAddress: '',
+  postalCode: '',
+  code: ''
+});
 
 // --- Computed Properties ---
 
@@ -208,6 +417,7 @@ const selectedReview = computed(() => {
 });
 
 const selectedLogin = computed(() => {
+  if (selectedLoginIndex.value === null) return null;
   return loginRecords.value[selectedLoginIndex.value] || null;
 });
 
@@ -215,155 +425,748 @@ const selectedLogin = computed(() => {
 const levelInfo = computed(() => {
   const amount = consumeCount.value || 0;
   
-  // 等级规则配置
   const levels = [
-    { name: '普通会员', limit: 2000, color: 'bg-gray-400' },
-    { name: '白银会员', limit: 10000, color: 'bg-slate-400' },
-    { name: '黄金会员', limit: 30000, color: 'bg-yellow-500' },
-    { name: '铂金会员', limit: 80000, color: 'bg-cyan-500' },
-    { name: '钻石会员', limit: Infinity, color: 'bg-purple-600' }
+    { name: '普通会员', limit: 2000, color: 'badge-gray' },
+    { name: '白银会员', limit: 10000, color: 'badge-slate' },
+    { name: '黄金会员', limit: 30000, color: 'badge-yellow' },
+    { name: '铂金会员', limit: 80000, color: 'badge-cyan' },
+    { name: '钻石会员', limit: Infinity, color: 'badge-purple' }
   ];
 
-  let currentLevel = levels[0];
-  let nextLevel = levels[1];
-  let levelIndex = 0;
-
-  // 查找当前等级
-  for (let i = 0; i < levels.length; i++) {
-    if (amount < levels[i].limit) {
-      currentLevel = i === 0 ? levels[0] : levels[i-1]; // 修正逻辑：小于limit属于上一个等级范围吗？通常是：小于2000是普通(level 0)。
-      // 重新定义逻辑：
-      // 0-2000: 普通
-      // 2000-10000: 白银
-      // ...
-      break; 
-    }
+  let currentLevelIdx = levels.findIndex(lvl => amount < lvl.limit);
+  if (currentLevelIdx === -1) {
+    currentLevelIdx = levels.length - 1;
   }
+
+  const currentLevel = levels[currentLevelIdx];
+  const isMaxLevel = currentLevel.limit === Infinity;
   
-  // 修正后的查找逻辑
-  if (amount < 2000) { levelIndex = 0; }
-  else if (amount < 10000) { levelIndex = 1; }
-  else if (amount < 30000) { levelIndex = 2; }
-  else if (amount < 80000) { levelIndex = 3; }
-  else { levelIndex = 4; }
+  const prevLimit = currentLevelIdx === 0 ? 0 : levels[currentLevelIdx - 1].limit;
+  const nextLimit = currentLevel.limit;
 
-  currentLevel = levels[levelIndex];
-  nextLevel = levels[levelIndex + 1] || null;
-
-  // 计算进度百分比
   let progress = 0;
-  let prevLimit = levelIndex === 0 ? 0 : levels[levelIndex - 1].limit;
-  
-  if (nextLevel) {
-    // 当前等级内的进度 = (当前金额 - 当前等级起步金额) / (下一等级门槛 - 当前等级起步金额)
-    const totalNeeded = nextLevel.limit - prevLimit;
+  let nextLevelName = '已满级';
+
+  if (!isMaxLevel) {
+    const totalNeeded = nextLimit - prevLimit;
     const currentGained = amount - prevLimit;
     progress = Math.min(100, Math.max(0, (currentGained / totalNeeded) * 100));
+    nextLevelName = levels[currentLevelIdx + 1]?.name || '下一等级';
   } else {
-    progress = 100; // 满级
+    progress = 100;
   }
 
   return {
     name: currentLevel.name,
     badgeColor: currentLevel.color,
-    nextLevelName: nextLevel ? nextLevel.name : '已满级',
-    nextLevelThreshold: nextLevel ? nextLevel.limit : Infinity,
+    isMaxLevel: isMaxLevel,
+    nextLevelName: nextLevelName,
+    nextLevelThreshold: nextLimit,
     progress: progress
   };
 });
 
 // --- Methods ---
 const goBack = () => {
-  router.push('/user/product/products');
+  if (window.history.length > 1) {
+    router.back();
+  } else {
+    router.push('/user/product/products');
+  }
 };
 
+// 打开编辑弹窗
 const handleEditProfile = () => {
-  ElMessageBox.alert('修改个人信息功能开发中...', '提示', {
-    confirmButtonText: '确定'
+  // 回填基本信息 (如果用户已加载)
+  if (userInfo.value) {
+    infoForm.nickname = userInfo.value.nickname || '';
+    infoForm.mobilePhone = userInfo.value.mobilePhone || '';
+    infoForm.email = userInfo.value.email || '';
+  }
+  // 地址信息默认置空，或者如果你有获取地址的接口可以在这里调用
+  // 清空验证码输入
+  infoForm.code = '';
+  addressForm.code = '';
+  
+  editDialogVisible.value = true;
+  // 获取验证码
+  getCaptchaUrl();
+};
+
+const handleDialogClose = () => {
+  // 关闭时清理数据
+  infoForm.code = '';
+  addressForm.code = '';
+};
+
+const handleTabChange = () => {
+  // 切换Tab时刷新一下验证码，防止用户在另一个Tab停留过久导致过期
+  infoForm.code = '';
+  addressForm.code = '';
+  getCaptchaUrl();
+};
+
+// 获取验证码 (参考 Login.vue)
+const getCaptchaUrl = () => {
+  http.request<IHttpResponse>({
+    url: http.adornUrl("/authentication/authenticate/captchaImage"),
+    method: "get",
+  }).then((res) => {
+    if (res.code === BusinessCode.SUCCESS && res.data) {
+       captchaState.uuid = res.data.uuid;
+       captchaState.img = `data:image/png;base64,${res.data.img}`;
+    } else {
+       throw new Error("获取验证码失败");
+    }
+  }).catch((err) => {
+    ElMessage.error(err.message || '验证码加载失败');
   });
 };
 
+// 提交个人信息修改
+const submitUpdateInfo = () => {
+  if (!infoForm.code) {
+    ElMessage.warning('请输入验证码');
+    return;
+  }
+  submitting.value = true;
+
+  const payload = {
+    ...infoForm,
+    uuid: captchaState.uuid
+  };
+
+  http.request<IHttpResponse>({
+    url: http.adornUrl("/api/authentication/profile/updateUserInfo"),
+    method: "post",
+    data: payload
+  }).then((res) => {
+    if (res.code === BusinessCode.SUCCESS) {
+      ElMessage.success('个人信息修改成功');
+      editDialogVisible.value = false;
+      initData(); // 刷新页面数据
+    } else {
+      throw new Error(res.msg || '修改失败');
+    }
+  }).catch((err) => {
+    ElMessage.error(err.message || '修改失败，请检查验证码');
+    getCaptchaUrl(); // 失败刷新验证码
+  }).finally(() => {
+    submitting.value = false;
+  });
+};
+const submitUpdateAddress = () => {
+  if (!addressForm.code) {
+    ElMessage.warning('请输入验证码');
+    return;
+  }
+  
+  // 👇 关键：确保 isDefault 字段传 true（即使后端没用，也保持结构一致）
+  const payload = {
+    receiverName: addressForm.receiverName || null,   // ← 改为：空字符串转 null
+    receiverPhone: addressForm.receiverPhone || null,
+    province: addressForm.province || null,
+    city: addressForm.city || null,
+    district: addressForm.district || null,
+    detailAddress: addressForm.detailAddress || null,
+    postalCode: addressForm.postalCode || null,
+    isDefault: true,  // 👈 显式传 true
+    code: addressForm.code,
+    uuid: captchaState.uuid
+  };
+
+  submitting.value = true;
+  http.request<IHttpResponse>({
+    url: http.adornUrl("/api/authentication/profile/updateUserAddress"),
+    method: "post",
+    data: payload
+  }).then((res) => {
+    if (res.code === BusinessCode.SUCCESS) {
+      ElMessage.success('地址更新成功');
+      editDialogVisible.value = false;
+    } else {
+      throw new Error(res.msg || '地址更新失败');
+    }
+  }).catch((err) => {
+    ElMessage.error(err.message || '更新失败，请检查验证码');
+    getCaptchaUrl();
+  }).finally(() => {
+    submitting.value = false;
+  });
+};
+// 图片加载失败回调
+const handleImageError = () => {
+  avatarSrc.value = defaultAvatar;
+};
+
+// 日期格式化
 const formatLoginTime = (isoStr: string): string => {
   if (!isoStr) return '';
-  return isoStr.replace('T', ' ').substring(0, 16);
-};
-
-// --- API Fetchers ---
-const fetchUserInfo = async () => {
   try {
-    const res = await http.request<IHttpResponse>({
-      url: '/api/authentication/profile/profile',
-      method: 'get'
-    });
-    if (res.code === BusinessCode.SUCCESS) {
-      userInfo.value = res.data as UserInfo;
-    }
+    return isoStr.replace('T', ' ').substring(0, 16);
   } catch (e) {
-    console.error('获取用户信息失败:', e);
+    return isoStr;
   }
 };
 
-const fetchConsumeCount = async () => {
+const formatSimpleDate = (isoStr: string): string => {
+  if (!isoStr) return '';
+  return isoStr.split('T')[0];
+};
+
+// --- API Logic ---
+const initData = async () => {
+  loading.value = true;
   try {
-    const res = await http.request<IHttpResponse>({
-      url: '/api/authentication/profile/consumeCount',
-      method: 'get'
-    });
-    if (res.code === BusinessCode.SUCCESS) {
-      const data = res.data as { consumeCount: number };
+    const results = await Promise.allSettled([
+      http.request<IHttpResponse>({ url: '/api/authentication/profile/profile', method: 'get' }),
+      http.request<IHttpResponse>({ url: '/api/authentication/profile/consumeCount', method: 'get' }),
+      http.request<IHttpResponse>({ url: '/api/authentication/profile/reviewStatistics', method: 'get' }),
+      http.request<IHttpResponse>({ url: '/api/authentication/profile/recentLogin', method: 'get' })
+    ]);
+
+    const [userRes, consumeRes, reviewRes, loginRes] = results;
+
+    if (userRes.status === 'fulfilled' && userRes.value.code === BusinessCode.SUCCESS) {
+      userInfo.value = userRes.value.data as UserInfo;
+      avatarSrc.value = userInfo.value.avatarUrl || defaultAvatar;
+    }
+
+    if (consumeRes.status === 'fulfilled' && consumeRes.value.code === BusinessCode.SUCCESS) {
+      const data = consumeRes.value.data as { consumeCount: number };
       consumeCount.value = data.consumeCount || 0;
     }
-  } catch (e) {
-    console.error('获取消费统计失败:', e);
-  }
-};
 
-const fetchReviews = async () => {
-  try {
-    const res = await http.request<IHttpResponse>({
-      url: '/api/authentication/profile/reviewStatistics',
-      method: 'get'
-    });
-    if (res.code === BusinessCode.SUCCESS) {
-      const data = res.data as { reviewStatistics: Review[] };
+    if (reviewRes.status === 'fulfilled' && reviewRes.value.code === BusinessCode.SUCCESS) {
+      const data = reviewRes.value.data as { reviewStatistics: Review[] };
       reviews.value = data.reviewStatistics || [];
-      selectedReviewIndex.value = reviews.value.length > 0 ? 0 : null;
+      if (reviews.value.length > 0) selectedReviewIndex.value = 0;
     }
-  } catch (e) {
-    console.error('获取评论失败:', e);
-  }
-};
 
-const fetchLoginRecords = async () => {
-  try {
-    const res = await http.request<IHttpResponse>({
-      url: '/api/authentication/users/latestLogin',
-      method: 'get'
-    });
-    if (res.code === BusinessCode.SUCCESS) {
-      const data = res.data as { records: LoginRecord[] };
+    if (loginRes.status === 'fulfilled' && loginRes.value.code === BusinessCode.SUCCESS) {
+      const data = loginRes.value.data as { records: LoginRecord[] };
       loginRecords.value = data.records || [];
-      if (loginRecords.value.length > 0) {
-        selectedLoginIndex.value = 0;
-      }
+      if (loginRecords.value.length > 0) selectedLoginIndex.value = 0;
     }
+
   } catch (e) {
-    console.error('获取登录记录失败:', e);
+    console.error('初始化数据异常:', e);
+    ElMessage.error('网络连接异常，部分数据加载失败');
+  } finally {
+    loading.value = false;
   }
 };
 
 // --- Lifecycle ---
 onMounted(() => {
-  fetchUserInfo();
-  fetchConsumeCount();
-  fetchReviews();
-  fetchLoginRecords();
+  initData();
 });
 </script>
 
 <style scoped>
+/* 基础布局 */
+.profile-page {
+  min-height: 100vh;
+  background-color: #f6f6f6;
+  padding: 32px 0;
+  font-family: "Microsoft YaHei", sans-serif;
+}
+
+.container {
+  max-width: 896px; /* max-w-4xl */
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* 头部操作 */
+.header-actions {
+  margin-bottom: 16px;
+}
+
+.back-btn {
+  color: #6b7280; /* text-gray-500 */
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 0.2s;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.back-btn:hover {
+  color: #e1251b;
+}
+
+/* 用户卡片 */
+.user-card {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  margin-bottom: 24px;
+  overflow: hidden;
+  position: relative;
+}
+
+.card-bg {
+  height: 96px; /* h-24 */
+  background: linear-gradient(to right, #e1251b, #ff7300);
+  opacity: 0.9;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 0;
+}
+
+.user-content {
+  padding: 24px;
+  padding-top: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  position: relative;
+  z-index: 10;
+}
+
+@media (min-width: 768px) {
+  .user-content {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 24px;
+  }
+}
+
+.avatar-wrapper {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.avatar-img {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #fff;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  background: #fff;
+}
+
+.user-details {
+  flex: 1;
+  margin-top: 8px;
+  width: 100%;
+}
+
+.user-header {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .user-header {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.user-info-group {
+  margin-top: 32px;
+}
+
+@media (min-width: 768px) {
+  .user-info-group {
+    margin-top: 0;
+  }
+}
+
+.name-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-name {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1f2937; /* text-gray-800 */
+  margin: 0;
+}
+
+.level-badge {
+  padding: 2px 8px;
+  font-size: 12px;
+  border-radius: 9999px;
+  font-style: italic;
+  font-weight: 700;
+  color: #fff;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+/* 徽章颜色 */
+.badge-gray { background-color: #9ca3af; }
+.badge-slate { background-color: #94a3b8; }
+.badge-yellow { background-color: #eab308; }
+.badge-cyan { background-color: #06b6d4; }
+.badge-purple { background-color: #9333ea; }
+
+.username-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.edit-btn {
+  margin-top: 16px;
+  background: linear-gradient(to right, #e1251b, #ff7300);
+  color: #fff;
+  padding: 8px 20px;
+  border-radius: 9999px;
+  font-weight: 500;
+  font-size: 14px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  cursor: pointer;
+  transition: box-shadow 0.2s;
+}
+
+@media (min-width: 768px) {
+  .edit-btn {
+    margin-top: 0;
+  }
+}
+
+.edit-btn:hover {
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+.edit-btn:active {
+  transform: scale(0.95);
+}
+
+.contact-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  font-size: 14px;
+  color: #6b7280;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #f3f4f6;
+}
+
+.contact-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.icon-red {
+  color: #e1251b;
+}
+
+/* 通用卡片样式 */
+.info-card {
+  background: #fff;
+  padding: 24px;
+  border-radius: 16px;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  margin-bottom: 24px;
+}
+
+.mb-last {
+  margin-bottom: 32px;
+}
+
+.card-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  color: #1f2937;
+  display: flex;
+  align-items: center;
+}
+
+.title-bar {
+  display: block;
+  width: 4px;
+  height: 16px;
+  background-color: #e1251b;
+  margin-right: 8px;
+  border-radius: 9999px;
+}
+
+/* 资产卡片 */
+.asset-row {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+@media (min-width: 768px) {
+  .asset-row {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+}
+
+.consume-info {
+  display: flex;
+  align-items: baseline;
+}
+
+.consume-info .label {
+  font-size: 14px;
+  color: #6b7280;
+  margin-right: 8px;
+}
+
+.consume-info .amount {
+  font-size: 30px;
+  font-weight: 800;
+  color: #e1251b;
+  font-family: monospace;
+}
+
+.level-hint {
+  font-size: 14px;
+  color: #6b7280;
+  margin-top: 8px;
+}
+
+@media (min-width: 768px) {
+  .level-hint {
+    margin-top: 0;
+  }
+}
+
+.next-level-name {
+  color: #374151;
+}
+
+.needed-amount {
+  color: #e1251b;
+  font-weight: 700;
+}
+
+.max-level {
+  color: #e1251b;
+  font-weight: 700;
+}
+
+.progress-bar-bg {
+  width: 100%;
+  background-color: #f3f4f6;
+  border-radius: 9999px;
+  height: 12px;
+  margin-bottom: 4px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  background: linear-gradient(to right, #ff7300, #e1251b);
+  height: 12px;
+  border-radius: 9999px;
+  transition: width 1s ease-out;
+}
+
+.progress-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #9ca3af;
+  margin-top: 4px;
+}
+
+/* 评论卡片 */
+.custom-select {
+  width: 100%;
+}
+
+.review-detail {
+  margin-top: 16px;
+  padding: 16px;
+  background-color: #fff5f0;
+  border-radius: 12px;
+  border: 1px solid #ffe4dc;
+  transition: all 0.2s;
+}
+
+.review-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  color: #6b7280;
+  margin-bottom: 8px;
+}
+
+.rating {
+  font-weight: 700;
+  color: #ff7300;
+}
+
+.review-content {
+  color: #1f2937;
+  line-height: 1.625;
+  font-weight: 500;
+  margin: 0;
+}
+
+.empty-text {
+  color: #9ca3af;
+  text-align: center;
+  padding: 16px 0;
+}
+
+/* 安全中心 */
+.login-records {
+  font-size: 14px;
+}
+
+.record-label {
+  display: block;
+  color: #374151;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.login-detail {
+  margin-top: 12px;
+  padding: 12px;
+  background-color: #f9fafb;
+  border-radius: 8px;
+  color: #4b5563;
+  border: 1px solid #f3f4f6;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.login-time {
+  margin: 0;
+}
+
+.time-val {
+  font-family: monospace;
+  color: #1f2937;
+}
+
+.login-type {
+  background-color: #fff0f0;
+  color: #e1251b;
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* 弹窗样式补丁 */
+.edit-form {
+  padding: 10px 20px 0;
+}
+
+.captcha-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.captcha-img-box {
+  height: 32px;
+  cursor: pointer;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid #dcdfe6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100px;
+  background: #f5f7fa;
+  font-size: 12px;
+  color: #909399;
+}
+
+.captcha-img-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dialog-footer-btn {
+  text-align: right;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #eee;
+}
+
 /* 确保 Element Plus 图标颜色与主题一致 */
 :deep(.el-icon) {
   vertical-align: middle;
+}
+
+.review-product {
+  margin-top: 12px;
+  padding: 10px;
+  background-color: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.review-product:hover {
+  border-color: #3b82f6;
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.1);
+}
+
+.product-thumb {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 4px;
+  margin-right: 12px;
+  border: 1px solid #f3f4f6;
+}
+
+.product-info {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.product-name {
+  font-size: 14px;
+  color: #374151;
+  font-weight: 500;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.view-detail {
+  font-size: 12px;
+  color: #3b82f6;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+  margin-left: 10px;
 }
 </style>

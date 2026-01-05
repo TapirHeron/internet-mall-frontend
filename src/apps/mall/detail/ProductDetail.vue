@@ -497,6 +497,7 @@ const addToCart = () => {
   }).then((response: IHttpResponse) => {
     if (response && response.code === BusinessCode.SUCCESS) {
       ElMessage.success(`已将 "${product.value?.productName}" 加入购物车`)
+      console.log("step 1")
       loadProductDetail()
       return
     }
@@ -511,6 +512,7 @@ const buyNow = () => {
   if (!product.value) return
 
   // TODO: 跳转到支付页面
+  
   console.log('立即购买:', {
     productId: product.value.productId,
     quantity: quantity.value
