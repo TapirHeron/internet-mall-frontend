@@ -130,7 +130,7 @@ const onLogin = () => {
       }).then((data: any) => {
         setCache(CacheToken, data.token, false);
         ElMessage.success("登录成功");
-        // 登录成功后，通常跳转回主应用的首页，或者用户中心的首页
+   
         router.push("/user/product/products");
       }).catch((err: Error) => {
         ElMessage.error(err.message || "登录失败");
