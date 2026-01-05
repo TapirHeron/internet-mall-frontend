@@ -123,13 +123,35 @@
             </div>
             <p class="review-content">{{ selectedReview.content }}</p>
             
-            <div v-if="selectedReview.productId && productMap[selectedReview.productId]" class="review-product" @click="goToProductDetail(selectedReview.productId)">
-               <img :src="productMap[selectedReview.productId].mainImage" alt="商品图片" class="product-thumb" />
-               <div class="product-info">
-                 <div class="product-name">{{ productMap[selectedReview.productId].productName }}</div>
-                 <div class="view-detail">查看详情 <el-icon><ArrowRight /></el-icon></div>
-               </div>
+            <div 
+              v-if="selectedReview.productId" 
+              class="product-embed-card"
+              @click="goToProductDetail(selectedReview.productId)"
+            >
+              <template v-if="productMap[selectedReview.productId]">
+                <img 
+                  :src="productMap[selectedReview.productId].mainImage" 
+                  class="embed-thumb" 
+                  alt="商品缩略图"
+                />
+                <div class="embed-info">
+                  <span class="embed-name">{{ productMap[selectedReview.productId].productName }}</span>
+                  <span class="embed-hint">已购买商品</span>
+                </div>
+              </template>
+
+              <template v-else>
+                <div class="embed-thumb placeholder">
+                  <el-icon><Goods /></el-icon>
+                </div>
+                <div class="embed-info">
+                  <span class="embed-name text-gray">商品信息加载中 (ID: {{ selectedReview.productId }})</span>
+                </div>
+              </template>
+              
+              <el-icon class="embed-arrow"><ArrowRight /></el-icon>
             </div>
+
           </div>
         </div>
         <div v-else class="empty-text">暂无评论数据</div>
@@ -255,19 +277,7 @@
               />
             </el-form-item>
 
-            <el-form-item label="验证码" required>
-              <div class="captcha-row">
-                <el-input v-model="addressForm.code" placeholder="请输入验证码" style="width: 160px">
-                  <template #prefix>
-                    <el-icon><Key /></el-icon>
-                  </template>
-                </el-input>
-                <div class="captcha-img-box" @click="getCaptchaUrl" title="点击刷新">
-                  <img v-if="captchaState.img" :src="captchaState.img" alt="验证码" />
-                  <span v-else>加载中...</span>
-                </div>
-              </div>
-            </el-form-item>
+
           </el-form>
           <div class="dialog-footer-btn">
              <el-button @click="editDialogVisible = false">取消</el-button>
@@ -285,7 +295,7 @@ import { ref, onMounted, computed, reactive, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useHttp } from '@shared/composables/useHttp';
 import { ElMessage } from 'element-plus';
-import { ArrowLeft, Edit, Iphone, Message, Key, ArrowRight } from '@element-plus/icons-vue';
+import { ArrowLeft, Edit, Iphone, Message, Key, ArrowRight, Goods } from '@element-plus/icons-vue';
 import type { IHttpResponse } from '@/types/interface';
 import { BusinessCode } from '@/constants/response';
 import type { Product } from '@/types/product';
@@ -347,6 +357,7 @@ const reviews = ref<Review[]>([]);
 const loginRecords = ref<LoginRecord[]>([]);
 const productMap = reactive<Record<number, Product>>({});
 
+// 获取商品详情（用于在评论中显示商品图和名称）
 const fetchProductInfo = async (productId: number) => {
   if (productMap[productId]) return;
   try {
@@ -362,6 +373,7 @@ const fetchProductInfo = async (productId: number) => {
   }
 };
 
+// 监听评论数据变化，自动获取关联商品信息
 watch(reviews, (newReviews) => {
   if (newReviews && newReviews.length > 0) {
     newReviews.forEach(review => {
@@ -372,8 +384,12 @@ watch(reviews, (newReviews) => {
   }
 }, { immediate: true, deep: true });
 
+// --- 跳转逻辑：使用命名路由 ---
 const goToProductDetail = (productId: number) => {
-  router.push(`/mall/detail/${productId}`);
+  router.push({ 
+    name: 'ProductDetail', 
+    params: { productId } 
+  });
 };
 
 const selectedReviewIndex = ref<number | null>(null);
@@ -477,36 +493,29 @@ const goBack = () => {
 
 // 打开编辑弹窗
 const handleEditProfile = () => {
-  // 回填基本信息 (如果用户已加载)
   if (userInfo.value) {
     infoForm.nickname = userInfo.value.nickname || '';
     infoForm.mobilePhone = userInfo.value.mobilePhone || '';
     infoForm.email = userInfo.value.email || '';
   }
-  // 地址信息默认置空，或者如果你有获取地址的接口可以在这里调用
-  // 清空验证码输入
   infoForm.code = '';
   addressForm.code = '';
-  
   editDialogVisible.value = true;
-  // 获取验证码
   getCaptchaUrl();
 };
 
 const handleDialogClose = () => {
-  // 关闭时清理数据
   infoForm.code = '';
   addressForm.code = '';
 };
 
 const handleTabChange = () => {
-  // 切换Tab时刷新一下验证码，防止用户在另一个Tab停留过久导致过期
   infoForm.code = '';
   addressForm.code = '';
   getCaptchaUrl();
 };
 
-// 获取验证码 (参考 Login.vue)
+// 获取验证码
 const getCaptchaUrl = () => {
   http.request<IHttpResponse>({
     url: http.adornUrl("/authentication/authenticate/captchaImage"),
@@ -544,35 +553,28 @@ const submitUpdateInfo = () => {
     if (res.code === BusinessCode.SUCCESS) {
       ElMessage.success('个人信息修改成功');
       editDialogVisible.value = false;
-      initData(); // 刷新页面数据
+      initData();
     } else {
       throw new Error(res.msg || '修改失败');
     }
   }).catch((err) => {
     ElMessage.error(err.message || '修改失败，请检查验证码');
-    getCaptchaUrl(); // 失败刷新验证码
+    getCaptchaUrl();
   }).finally(() => {
     submitting.value = false;
   });
 };
+
 const submitUpdateAddress = () => {
-  if (!addressForm.code) {
-    ElMessage.warning('请输入验证码');
-    return;
-  }
-  
-  // 👇 关键：确保 isDefault 字段传 true（即使后端没用，也保持结构一致）
   const payload = {
-    receiverName: addressForm.receiverName || null,   // ← 改为：空字符串转 null
-    receiverPhone: addressForm.receiverPhone || null,
-    province: addressForm.province || null,
-    city: addressForm.city || null,
-    district: addressForm.district || null,
-    detailAddress: addressForm.detailAddress || null,
-    postalCode: addressForm.postalCode || null,
-    isDefault: true,  // 👈 显式传 true
-    code: addressForm.code,
-    uuid: captchaState.uuid
+    receiverName: addressForm.receiverName,
+    receiverPhone: addressForm.receiverPhone,
+    province: addressForm.province,
+    city: addressForm.city,
+    district: addressForm.district,
+    detailAddress: addressForm.detailAddress,
+    postalCode: addressForm.postalCode ? Number(addressForm.postalCode) : null,
+    isDefault: 1
   };
 
   submitting.value = true;
@@ -588,18 +590,16 @@ const submitUpdateAddress = () => {
       throw new Error(res.msg || '地址更新失败');
     }
   }).catch((err) => {
-    ElMessage.error(err.message || '更新失败，请检查验证码');
-    getCaptchaUrl();
+    ElMessage.error(err.message || '更新失败');
   }).finally(() => {
     submitting.value = false;
   });
 };
-// 图片加载失败回调
+
 const handleImageError = () => {
   avatarSrc.value = defaultAvatar;
 };
 
-// 日期格式化
 const formatLoginTime = (isoStr: string): string => {
   if (!isoStr) return '';
   try {
@@ -1025,6 +1025,93 @@ onMounted(() => {
   margin: 0;
 }
 
+/* --- 嵌入式商品卡片样式 --- */
+.product-embed-card {
+  display: flex;
+  align-items: center;
+  margin-top: 16px;
+  padding: 10px;
+  background-color: #f6f8fa; /* 默认浅灰背景，融入感强 */
+  border: 1px solid #edf2f7;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+/* 悬停时的交互：上浮 + 阴影 + 边框变色 */
+.product-embed-card:hover {
+  background-color: #ffffff;
+  border-color: #e1251b; /* 主题红 */
+  box-shadow: 0 8px 16px -4px rgba(225, 37, 27, 0.08); /* 淡淡的红色光晕 */
+  transform: translateY(-2px);
+}
+
+.embed-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid #e5e7eb;
+  background-color: #fff;
+}
+
+/* 占位图样式 */
+.embed-thumb.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #e5e7eb;
+  color: #9ca3af;
+  font-size: 20px;
+}
+
+.embed-info {
+  margin-left: 12px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden; /* 防止文字溢出 */
+}
+
+.embed-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #374151;
+  margin-bottom: 2px;
+  
+  /* 单行文字截断 */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.text-gray {
+  color: #9ca3af;
+  font-style: italic;
+}
+
+.embed-hint {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.embed-arrow {
+  margin-left: 12px;
+  color: #cbd5e1;
+  font-size: 16px;
+  transition: transform 0.3s ease, color 0.3s ease;
+}
+
+/* 悬停时箭头变红并右移 */
+.product-embed-card:hover .embed-arrow {
+  color: #e1251b;
+  transform: translateX(4px);
+}
+
 .empty-text {
   color: #9ca3af;
   text-align: center;
@@ -1115,58 +1202,5 @@ onMounted(() => {
 /* 确保 Element Plus 图标颜色与主题一致 */
 :deep(.el-icon) {
   vertical-align: middle;
-}
-
-.review-product {
-  margin-top: 12px;
-  padding: 10px;
-  background-color: #fff;
-  border: 1px solid #e5e7eb;
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.review-product:hover {
-  border-color: #3b82f6;
-  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.1);
-}
-
-.product-thumb {
-  width: 48px;
-  height: 48px;
-  object-fit: cover;
-  border-radius: 4px;
-  margin-right: 12px;
-  border: 1px solid #f3f4f6;
-}
-
-.product-info {
-  flex: 1;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.product-name {
-  font-size: 14px;
-  color: #374151;
-  font-weight: 500;
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.view-detail {
-  font-size: 12px;
-  color: #3b82f6;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  white-space: nowrap;
-  margin-left: 10px;
 }
 </style>
