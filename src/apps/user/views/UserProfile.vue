@@ -122,6 +122,14 @@
               <span class="rating">评分：{{ selectedReview.rating }} ⭐</span>
             </div>
             <p class="review-content">{{ selectedReview.content }}</p>
+            
+            <div v-if="selectedReview.productId && productMap[selectedReview.productId]" class="review-product" @click="goToProductDetail(selectedReview.productId)">
+               <img :src="productMap[selectedReview.productId].mainImage" alt="商品图片" class="product-thumb" />
+               <div class="product-info">
+                 <div class="product-name">{{ productMap[selectedReview.productId].productName }}</div>
+                 <div class="view-detail">查看详情 <el-icon><ArrowRight /></el-icon></div>
+               </div>
+            </div>
           </div>
         </div>
         <div v-else class="empty-text">暂无评论数据</div>
@@ -273,13 +281,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed, reactive } from 'vue';
+import { ref, onMounted, computed, reactive, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useHttp } from '@shared/composables/useHttp';
 import { ElMessage } from 'element-plus';
-import { ArrowLeft, Edit, Iphone, Message, Key } from '@element-plus/icons-vue';
+import { ArrowLeft, Edit, Iphone, Message, Key, ArrowRight } from '@element-plus/icons-vue';
 import type { IHttpResponse } from '@/types/interface';
 import { BusinessCode } from '@/constants/response';
+import type { Product } from '@/types/product';
 
 // 默认头像
 const defaultAvatar = 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png';
@@ -301,6 +310,7 @@ interface Review {
   content: string;
   rating: number;
   createTime: string;
+  productId: number;
 }
 
 interface LoginRecord {
@@ -335,6 +345,36 @@ const userInfo = ref<UserInfo | null>(null);
 const consumeCount = ref<number>(0);
 const reviews = ref<Review[]>([]);
 const loginRecords = ref<LoginRecord[]>([]);
+const productMap = reactive<Record<number, Product>>({});
+
+const fetchProductInfo = async (productId: number) => {
+  if (productMap[productId]) return;
+  try {
+    const res = await http.request<IHttpResponse>({
+      url: `/product/products/info/${productId}`,
+      method: 'get'
+    });
+    if (res.code === BusinessCode.SUCCESS && res.data) {
+      productMap[productId] = res.data as Product;
+    }
+  } catch (error) {
+    console.error(`Failed to fetch product info for ${productId}`, error);
+  }
+};
+
+watch(reviews, (newReviews) => {
+  if (newReviews && newReviews.length > 0) {
+    newReviews.forEach(review => {
+      if (review.productId) {
+        fetchProductInfo(review.productId);
+      }
+    });
+  }
+}, { immediate: true, deep: true });
+
+const goToProductDetail = (productId: number) => {
+  router.push(`/mall/detail/${productId}`);
+};
 
 const selectedReviewIndex = ref<number | null>(null);
 const selectedLoginIndex = ref<number | null>(null);
@@ -515,20 +555,27 @@ const submitUpdateInfo = () => {
     submitting.value = false;
   });
 };
-
-// 提交地址修改
 const submitUpdateAddress = () => {
   if (!addressForm.code) {
     ElMessage.warning('请输入验证码');
     return;
   }
-  submitting.value = true;
-
+  
+  // 👇 关键：确保 isDefault 字段传 true（即使后端没用，也保持结构一致）
   const payload = {
-    ...addressForm,
+    receiverName: addressForm.receiverName || null,   // ← 改为：空字符串转 null
+    receiverPhone: addressForm.receiverPhone || null,
+    province: addressForm.province || null,
+    city: addressForm.city || null,
+    district: addressForm.district || null,
+    detailAddress: addressForm.detailAddress || null,
+    postalCode: addressForm.postalCode || null,
+    isDefault: true,  // 👈 显式传 true
+    code: addressForm.code,
     uuid: captchaState.uuid
   };
 
+  submitting.value = true;
   http.request<IHttpResponse>({
     url: http.adornUrl("/api/authentication/profile/updateUserAddress"),
     method: "post",
@@ -537,7 +584,6 @@ const submitUpdateAddress = () => {
     if (res.code === BusinessCode.SUCCESS) {
       ElMessage.success('地址更新成功');
       editDialogVisible.value = false;
-      // 地址更新不影响主页显示的Assets/Reviews，但为了保持一致性可以不刷新或刷新
     } else {
       throw new Error(res.msg || '地址更新失败');
     }
@@ -548,7 +594,6 @@ const submitUpdateAddress = () => {
     submitting.value = false;
   });
 };
-
 // 图片加载失败回调
 const handleImageError = () => {
   avatarSrc.value = defaultAvatar;
@@ -1070,5 +1115,58 @@ onMounted(() => {
 /* 确保 Element Plus 图标颜色与主题一致 */
 :deep(.el-icon) {
   vertical-align: middle;
+}
+
+.review-product {
+  margin-top: 12px;
+  padding: 10px;
+  background-color: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.review-product:hover {
+  border-color: #3b82f6;
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.1);
+}
+
+.product-thumb {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 4px;
+  margin-right: 12px;
+  border: 1px solid #f3f4f6;
+}
+
+.product-info {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.product-name {
+  font-size: 14px;
+  color: #374151;
+  font-weight: 500;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.view-detail {
+  font-size: 12px;
+  color: #3b82f6;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+  margin-left: 10px;
 }
 </style>
