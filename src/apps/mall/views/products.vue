@@ -48,8 +48,8 @@
                 <ArrowDown />
               </el-icon>
             </div>
-
-            <!-- <template #dropdown>
+          <el-dropdown>
+            <template #dropdown>
               <el-dropdown-menu>
                 <el-dropdown-item command="userInfo">
                   <el-icon><User /></el-icon> 用户信息
@@ -61,14 +61,14 @@
                   <el-icon><SwitchButton /></el-icon> 退出登录
                 </el-dropdown-item>
               </el-dropdown-menu>
-            </template> -->
-          <!-- </el-dropdown> -->
+            </template>
+          </el-dropdown>
 
             <!-- 二级分类下拉展开层 -->
             <div
               class="sub-category-panel"
               v-show="expandedCategory === category.categoryId"
-             >
+            >
               <div class="sub-category-wrapper">
                 <div
                   v-for="(subCategory, index) in getDisplayedSubCategories(category.children)"
@@ -92,7 +92,6 @@
           </div>
         </div>
       </div>
-
     </div>
 
     <!-- 2. 筛选排序栏 -->
