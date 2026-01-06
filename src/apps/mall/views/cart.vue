@@ -221,12 +221,6 @@
       <el-form-item label="运费">
         <el-input-number v-model="checkoutForm.freightAmount" :min="0" :precision="2" />
       </el-form-item>
-      <el-form-item label="促销金额">
-        <el-input-number v-model="checkoutForm.promotionAmount" :min="0" :precision="2" />
-      </el-form-item>
-      <el-form-item label="优惠券金额">
-        <el-input-number v-model="checkoutForm.couponAmount" :min="0" :precision="2" />
-      </el-form-item>
     </el-form>
     <div class="order-summary">
       <h4>订单商品</h4>
@@ -464,6 +458,25 @@ const goToCheckout = () => {
     promotionAmount: 0,
     couponAmount: 0
   })
+
+  // 获取默认收货地址
+  http.request<IHttpResponse>({
+      url: http.adornUrl("/api/authentication/profile/getUserAddress"),
+      method: "get"
+  }).then((res) => {
+      if (res.code === BusinessCode.SUCCESS && res.data && res.data.address && res.data.address.length > 0) {
+          const addr = res.data.address[0];
+          checkoutForm.receiverName = addr.receiverName || '';
+          checkoutForm.receiverPhone = addr.receiverPhone || '';
+          checkoutForm.receiverProvince = addr.province || '';
+          checkoutForm.receiverCity = addr.city || '';
+          checkoutForm.receiverRegion = addr.district || '';
+          checkoutForm.receiverDetailAddress = addr.detailAddress || '';
+      }
+  }).catch((err) => {
+      console.error('自动填充地址失败', err);
+  });
+
   checkoutDialogVisible.value = true
 }
 

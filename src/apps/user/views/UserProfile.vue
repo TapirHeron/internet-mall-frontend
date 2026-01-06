@@ -503,6 +503,27 @@ const goBack = () => {
   }
 };
 
+// 获取收货地址
+const getAddress = () => {
+    http.request<IHttpResponse>({
+        url: http.adornUrl("/api/authentication/profile/getUserAddress"),
+        method: "get"
+    }).then((res) => {
+        if (res.code === BusinessCode.SUCCESS && res.data && res.data.address && res.data.address.length > 0) {
+            const addr = res.data.address[0];
+            addressForm.receiverName = addr.receiverName || '';
+            addressForm.receiverPhone = addr.receiverPhone || '';
+            addressForm.province = addr.province || '';
+            addressForm.city = addr.city || '';
+            addressForm.district = addr.district || '';
+            addressForm.detailAddress = addr.detailAddress || '';
+            addressForm.postalCode = addr.postalCode || '';
+        }
+    }).catch((err) => {
+        console.error('获取收货地址失败', err);
+    });
+};
+
 // 打开编辑弹窗
 const handleEditProfile = () => {
   if (userInfo.value) {
@@ -512,6 +533,19 @@ const handleEditProfile = () => {
   }
   infoForm.code = '';
   addressForm.code = '';
+  
+  // 重置地址表单
+  addressForm.receiverName = '';
+  addressForm.receiverPhone = '';
+  addressForm.province = '';
+  addressForm.city = '';
+  addressForm.district = '';
+  addressForm.detailAddress = '';
+  addressForm.postalCode = '';
+
+  // 获取已存地址
+  getAddress();
+
   editDialogVisible.value = true;
   getCaptchaUrl();
 };
