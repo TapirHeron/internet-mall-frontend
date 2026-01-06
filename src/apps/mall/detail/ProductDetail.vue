@@ -20,7 +20,7 @@
         <UserAvatar></UserAvatar>
       </div>
     </div>
-    
+
     <!-- 2. 分类导航栏 (与商品列表页保持一致) -->
     <div class="category-nav">
       <div class="w-1200">
@@ -28,14 +28,14 @@
           <span>全部商品分类</span>
         </RouterLink>
         <div class="category-list">
-          <RouterLink to="/mall/products" class="category-item">首页</RouterLink>
-          <RouterLink to="/mall/products" class="category-item">热销商品</RouterLink>
-          <RouterLink to="/mall/products" class="category-item">新品上架</RouterLink>
-          <RouterLink to="/mall/products" class="category-item">限时特价</RouterLink>
+          <RouterLink to="/user/product/products" class="category-item">首页</RouterLink>
+          <RouterLink to="/user/product/products" class="category-item">热销商品</RouterLink>
+          <RouterLink to="/user/product/products" class="category-item">新品上架</RouterLink>
+          <RouterLink to="/user/product/products" class="category-item">限时特价</RouterLink>
         </div>
       </div>
     </div>
-    
+
     <!-- 3. 商品详情内容 -->
     <div class="product-detail w-1200">
       <!-- 面包屑导航 -->
@@ -43,7 +43,7 @@
         <div class="breadcrumb">
           <RouterLink to="/mall/products">商城</RouterLink>
           <span class="separator">/</span>
-          <span>{{ product?.categoryName || '商品详情' }}</span>
+          <span>{{ product?.description || '商品详情' }}</span>
           <span class="separator">/</span>
           <span>{{ product?.productName || '加载中...' }}</span>
         </div>
@@ -94,12 +94,6 @@
           <div class="attribute-item" v-if="product.categoryName">
             <span class="label">分类：</span>
             <span class="value">{{ product.categoryName }}</span>
-          </div>
-          <div class="attribute-item" v-if="product.stock !== undefined">
-            <span class="label">库存：</span>
-            <span class="value" :class="{ 'low-stock': product.stock < 10 }">
-              {{ product.stock > 0 ? `${product.stock}件` : '缺货' }}
-            </span>
           </div>
         </div>
 
@@ -335,11 +329,11 @@ const editingRating = ref(5)   // 编辑时的评分
 const handleSearch = () => {
   if (searchKey.value.trim()) {
     router.push({
-      path: '/mall/products',
+      path: '/user/product/products',
       query: { key: searchKey.value.trim() }
     })
   } else {
-    router.push('/mall/products')
+    router.push('/user/mall/products')
   }
 }
 
@@ -565,7 +559,7 @@ const buyNow = () => {
   if (!product.value) return
 
   // TODO: 跳转到支付页面
-  
+
   console.log('立即购买:', {
     productId: product.value.productId,
     quantity: quantity.value
@@ -713,16 +707,16 @@ onMounted(() => {
 .w-1200 { width: 1200px; margin: 0 auto; }
 
 /* 头部搜索栏 (与商品列表页一致) */
-.jd-header-bar { 
-  background: #fff; 
-  border-bottom: 1px solid #ddd; 
-  padding: 20px 0; 
-  margin-bottom: 10px; 
+.jd-header-bar {
+  background: #fff;
+  border-bottom: 1px solid #ddd;
+  padding: 20px 0;
+  margin-bottom: 10px;
   position: relative;
 }
-.search-row { 
-  display: flex; 
-  align-items: center; 
+.search-row {
+  display: flex;
+  align-items: center;
 }
 .user-avatar-container {
   position: absolute;
@@ -733,22 +727,22 @@ onMounted(() => {
   display: flex;
   align-items: center;
 }
-.logo-text { 
-  font-size: 36px; 
-  font-weight: bold; 
-  color: #e4393c; 
-  margin-right: 60px; 
-  cursor: pointer; 
-  text-decoration: none; 
+.logo-text {
+  font-size: 36px;
+  font-weight: bold;
+  color: #e4393c;
+  margin-right: 60px;
+  cursor: pointer;
+  text-decoration: none;
   display: inline-block;
 }
 .logo-text:hover { opacity: 0.8; }
-.search-input-group { 
-  display: flex; 
-  flex: 1; 
-  max-width: 600px; 
+.search-input-group {
+  display: flex;
+  flex: 1;
+  max-width: 600px;
   min-width: 600px;
-  border: 2px solid #e4393c; 
+  border: 2px solid #e4393c;
 }
 .jd-input { flex: 1; border: none; padding: 8px 10px; outline: none; height: 36px; }
 .jd-search-btn { background: #e4393c; color: #fff; border: none; width: 80px; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; transition: background 0.3s; }

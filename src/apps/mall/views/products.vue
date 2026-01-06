@@ -1,6 +1,5 @@
 <template>
   <div class="jd-mall-container">
-    <!-- 1. 顶部搜索与工具栏 (仿京东头部) -->
     <div class="jd-header-bar">
       <div class="w-1200 search-row">
         <div class="logo-text">91商城</div>
@@ -141,7 +140,10 @@
           <!-- 图片 (由于接口未提供图片，这里使用占位符，实际请替换为 item.picUrl) -->
           <div class="p-img">
             <a href="javascript:" target="_blank">
-              <img :src="item.mainImage || `https://m.360buyimg.com/babel/jfs/t20280615/318148/22/9216/14627/684fdc85Fa154b4e0/0742847dfed41e81.png`" :alt="item.productName" />
+              <img :src="item.mainImage || `https://m.360buyimg.com/babel/jfs/t20280615/318148/22/9216/14627/684fdc85Fa154b4e0/0742847dfed41e81.png`"
+                   :alt="item.productName"
+                   width="220"
+                   height="220" />
             </a>
           </div>
 
@@ -428,6 +430,13 @@ const currentChangeHandle = (val: number) => {
 
 // 初始化
 onMounted(() => {
+  const searchQuery = router.currentRoute.value.query
+  if (searchQuery && searchQuery.key) {
+    const key = Array.isArray(searchQuery.key)
+      ? (searchQuery.key.find(item => item != null) || '')
+      : searchQuery.key
+    dataForm.key = key != null ? String(key) : ''
+  }
   getDataList()
 })
 
