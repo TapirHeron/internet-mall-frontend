@@ -189,6 +189,64 @@
 
   </div>
   </div>
+
+  <!-- 结算对话框 -->
+  <el-dialog v-model="checkoutDialogVisible" title="确认订单" width="800px">
+    <el-form :model="checkoutForm" label-width="120px">
+      <el-form-item label="收货人姓名">
+        <el-input v-model="checkoutForm.receiverName" placeholder="请输入收货人姓名" />
+      </el-form-item>
+      <el-form-item label="收货人电话">
+        <el-input v-model="checkoutForm.receiverPhone" placeholder="请输入收货人电话" />
+      </el-form-item>
+      <el-form-item label="收货省份">
+        <el-input v-model="checkoutForm.receiverProvince" placeholder="请输入省份" />
+      </el-form-item>
+      <el-form-item label="收货城市">
+        <el-input v-model="checkoutForm.receiverCity" placeholder="请输入城市" />
+      </el-form-item>
+      <el-form-item label="收货区县">
+        <el-input v-model="checkoutForm.receiverRegion" placeholder="请输入区县" />
+      </el-form-item>
+      <el-form-item label="详细地址">
+        <el-input v-model="checkoutForm.receiverDetailAddress" placeholder="请输入详细地址" />
+      </el-form-item>
+      <el-form-item label="支付方式">
+        <el-select v-model="checkoutForm.payType" placeholder="请选择支付方式">
+          <el-option label="支付宝" :value="1" />
+          <el-option label="微信支付" :value="2" />
+          <el-option label="银行卡" :value="3" />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="运费">
+        <el-input-number v-model="checkoutForm.freightAmount" :min="0" :precision="2" />
+      </el-form-item>
+      <el-form-item label="促销金额">
+        <el-input-number v-model="checkoutForm.promotionAmount" :min="0" :precision="2" />
+      </el-form-item>
+      <el-form-item label="优惠券金额">
+        <el-input-number v-model="checkoutForm.couponAmount" :min="0" :precision="2" />
+      </el-form-item>
+    </el-form>
+    <div class="order-summary">
+      <h4>订单商品</h4>
+      <div v-for="item in dataListSelections" :key="item.cartId" class="order-item">
+        <span>{{ item.productName }}</span>
+        <span>数量: {{ item.quantity }}</span>
+        <span>单价: ¥{{ Number(item.productPrice).toFixed(2) }}</span>
+        <span>小计: ¥{{ (Number(item.productPrice) * item.quantity).toFixed(2) }}</span>
+      </div>
+      <div class="total">
+        <strong>总计: ¥{{ totalPrice.toFixed(2) }}</strong>
+      </div>
+    </div>
+    <template #footer>
+      <span class="dialog-footer">
+        <el-button @click="checkoutDialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="submitOrder" :loading="submitting">提交订单</el-button>
+      </span>
+    </template>
+  </el-dialog>
 </template>
 
 <script setup lang="ts">
@@ -223,6 +281,22 @@ const dataListSelections = ref<any[]>([])
 
 // 表格引用
 const dataTable = ref()
+
+// 结算相关
+const checkoutDialogVisible = ref(false)
+const submitting = ref(false)
+const checkoutForm = reactive({
+  receiverName: '',
+  receiverPhone: '',
+  receiverProvince: '',
+  receiverCity: '',
+  receiverRegion: '',
+  receiverDetailAddress: '',
+  payType: 1,
+  freightAmount: 0,
+  promotionAmount: 0,
+  couponAmount: 0
+})
 
 // 计算属性
 const selectedCount = computed(() => dataListSelections.value.length)
@@ -370,13 +444,94 @@ const deleteSelected = () => {
   })
 }
 
-// 去结算（模拟）
+// 去结算
 const goToCheckout = () => {
-  if (selectedCount.value === 0) return
-  // 这里可跳转到订单确认页，或调用结算接口，向/order/common/createOrder发送请求
+  if (selectedCount.value === 0) {
+    ElMessage.warning('请先选择要结算的商品')
+    return
+  }
+  // 重置表单
+  Object.assign(checkoutForm, {
+    receiverName: '',
+    receiverPhone: '',
+    receiverProvince: '',
+    receiverCity: '',
+    receiverRegion: '',
+    receiverDetailAddress: '',
+    payType: 1,
+    freightAmount: 0,
+    promotionAmount: 0,
+    couponAmount: 0
+  })
+  checkoutDialogVisible.value = true
+}
+
+// 提交订单
+const submitOrder = async () => {
+  if (!checkoutForm.receiverName || !checkoutForm.receiverPhone || !checkoutForm.receiverDetailAddress) {
+    ElMessage.error('请填写完整的收货信息')
+    return
+  }
+
+  submitting.value = true
+  try {
+    // 获取用户信息
+    const userResponse = await http.request({
+      url: http.adornUrl('/authentication/users/info'),
+      method: 'get'
+    })
+    if (userResponse.code !== BusinessCode.SUCCESS) {
+      throw new Error('获取用户信息失败')
+    }
+    const user = userResponse.data?.users || userResponse.data?.user
 
 
-  ElMessage.success('跳转结算（功能待实现）')
+    // 构建订单项
+    const orderItemList = dataListSelections.value.map(item => ({
+      productId: item.productId,
+      quantity: item.quantity,
+      productPrice: item.productPrice.toString(),
+      realAmount: (Number(item.productPrice) * item.quantity).toString()
+    }))
+
+    // 构建请求数据
+    const orderReqVO = {
+      payType: checkoutForm.payType,
+      receiverName: checkoutForm.receiverName,
+      receiverPhone: checkoutForm.receiverPhone,
+      receiverProvince: checkoutForm.receiverProvince,
+      receiverCity: checkoutForm.receiverCity,
+      receiverRegion: checkoutForm.receiverRegion,
+      receiverDetailAddress: checkoutForm.receiverDetailAddress,
+      freightAmount: checkoutForm.freightAmount.toString(),
+      promotionAmount: checkoutForm.promotionAmount.toString(),
+      couponAmount: checkoutForm.couponAmount.toString(),
+      sourceType: 0, // 购物车
+      orderItemList
+    }
+
+    // 发送请求
+    const response = await http.request({
+      url: http.adornUrl('/order/common/createOrder'),
+      method: 'post',
+      data: orderReqVO
+    })
+
+    if (response.code === BusinessCode.SUCCESS) {
+      ElMessage.success('下单成功，请尽快支付')
+      checkoutDialogVisible.value = false
+      // 刷新购物车
+      getDataList()
+      // 可以跳转到订单详情或支付页面
+      // router.push(`/user/pay-order/${response.data.orderId}`)
+    } else {
+      throw new Error(response.msg || '下单失败')
+    }
+  } catch (error: any) {
+    ElMessage.error(error.message || '下单失败')
+  } finally {
+    submitting.value = false
+  }
 }
 
 
@@ -394,16 +549,16 @@ const goToCheckout = () => {
 .w-1200 { width: 1200px; margin: 0 auto; }
 
 /* --- 头部搜索栏 --- */
-.jd-header-bar { 
-  background: #fff; 
-  border-bottom: 1px solid #ddd; 
-  padding: 20px 0; 
-  margin-bottom: 10px; 
+.jd-header-bar {
+  background: #fff;
+  border-bottom: 1px solid #ddd;
+  padding: 20px 0;
+  margin-bottom: 10px;
   position: relative;
 }
-.search-row { 
-  display: flex; 
-  align-items: center; 
+.search-row {
+  display: flex;
+  align-items: center;
 }
 .user-avatar-container {
   position: absolute;
@@ -411,10 +566,10 @@ const goToCheckout = () => {
   top: 50%;
   transform: translateY(-50%);
 }
-.logo-text { 
-  font-size: 36px; 
-  font-weight: bold; 
-  color: #e4393c; 
+.logo-text {
+  font-size: 36px;
+  font-weight: bold;
+  color: #e4393c;
   margin-right: 60px;
   text-decoration: none;
   transition: opacity 0.3s;
@@ -422,30 +577,30 @@ const goToCheckout = () => {
 .logo-text:hover {
   opacity: 0.8;
 }
-.search-input-group { 
-  display: flex; 
-  flex: 1; 
-  max-width: 600px; 
+.search-input-group {
+  display: flex;
+  flex: 1;
+  max-width: 600px;
   min-width: 600px;
-  border: 2px solid #e4393c; 
+  border: 2px solid #e4393c;
 }
-.jd-input { 
-  flex: 1; 
-  border: none; 
-  padding: 8px 10px; 
-  outline: none; 
-  height: 36px; 
+.jd-input {
+  flex: 1;
+  border: none;
+  padding: 8px 10px;
+  outline: none;
+  height: 36px;
 }
-.jd-search-btn { 
-  background: #e4393c; 
-  color: #fff; 
-  border: none; 
-  width: 80px; 
-  font-size: 16px; 
-  cursor: pointer; 
-  display: flex; 
-  align-items: center; 
-  justify-content: center; 
+.jd-search-btn {
+  background: #e4393c;
+  color: #fff;
+  border: none;
+  width: 80px;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   gap: 5px;
   transition: background 0.3s;
 }
@@ -597,5 +752,36 @@ const goToCheckout = () => {
     width: 80px;
     height: 80px;
   }
+}
+
+/* 结算对话框样式 */
+.order-summary {
+  margin-top: 20px;
+  padding: 15px;
+  background-color: #f8f9fa;
+  border-radius: 4px;
+}
+
+.order-summary h4 {
+  margin: 0 0 10px 0;
+  color: #333;
+}
+
+.order-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.order-item:last-child {
+  border-bottom: none;
+}
+
+.total {
+  margin-top: 15px;
+  text-align: right;
+  font-size: 18px;
+  color: #e62d2d;
 }
 </style>

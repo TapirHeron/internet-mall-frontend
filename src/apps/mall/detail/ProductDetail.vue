@@ -1,16 +1,53 @@
 <template xmlns="http://www.w3.org/1999/html">
-  <div class="product-detail">
-    <!-- 商品详情头部 -->
-    <div class="detail-header">
-      <div class="breadcrumb">
-        <RouterLink to="/user/product/products">商城</RouterLink>
-        <span class="separator">/</span>
-        <span>{{ product?.categoryName || '商品详情' }}</span>
-        <span class="separator">/</span>
-        <span>{{ product?.productName || '加载中...' }}</span>
+  <div class="jd-mall-container">
+    <!-- 1. 顶部搜索与工具栏 (与商品列表页保持一致) -->
+    <div class="jd-header-bar">
+      <div class="w-1200 search-row">
+        <RouterLink to="/mall/products" class="logo-text">91商城</RouterLink>
+        <div class="search-input-group">
+          <input
+            v-model="searchKey"
+            @keyup.enter="handleSearch"
+            placeholder="请输入商品名称"
+            class="jd-input"
+          />
+          <button @click="handleSearch" class="jd-search-btn">
+            <el-icon><Search /></el-icon> 搜索
+          </button>
+        </div>
       </div>
-      <UserAvatar class="user-avatar-position"/>
+      <div class="user-avatar-container">
+        <UserAvatar></UserAvatar>
+      </div>
     </div>
+    
+    <!-- 2. 分类导航栏 (与商品列表页保持一致) -->
+    <div class="category-nav">
+      <div class="w-1200">
+        <RouterLink to="/mall/products" class="all-category-title">
+          <span>全部商品分类</span>
+        </RouterLink>
+        <div class="category-list">
+          <RouterLink to="/mall/products" class="category-item">首页</RouterLink>
+          <RouterLink to="/mall/products" class="category-item">热销商品</RouterLink>
+          <RouterLink to="/mall/products" class="category-item">新品上架</RouterLink>
+          <RouterLink to="/mall/products" class="category-item">限时特价</RouterLink>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 3. 商品详情内容 -->
+    <div class="product-detail w-1200">
+      <!-- 面包屑导航 -->
+      <div class="detail-header">
+        <div class="breadcrumb">
+          <RouterLink to="/mall/products">商城</RouterLink>
+          <span class="separator">/</span>
+          <span>{{ product?.categoryName || '商品详情' }}</span>
+          <span class="separator">/</span>
+          <span>{{ product?.productName || '加载中...' }}</span>
+        </div>
+      </div>
     <!-- 商品主要内容区域 -->
     <div class="detail-content" v-if="product">
       <!-- 左侧商品图片 -->
@@ -97,14 +134,14 @@
       </div>
     </div>
 
-    <!-- 加载状态 -->
-    <div class="loading" v-else>
-      <div class="loading-spinner"></div>
-      <p>加载商品信息中...</p>
-    </div>
+      <!-- 加载状态 -->
+      <div class="loading" v-else>
+        <div class="loading-spinner"></div>
+        <p>加载商品信息中...</p>
+      </div>
 
-    <!-- 商品详情标签页 -->
-    <div class="detail-tabs" v-if="product">
+      <!-- 商品详情标签页 -->
+      <div class="detail-tabs" v-if="product">
       <div class="tabs-header">
         <button
           v-for="tab in tabs"
@@ -258,21 +295,24 @@
         </div>
       </div>
     </div>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
-import { useRoute, RouterLink } from 'vue-router'
+import { useRoute, RouterLink, useRouter } from 'vue-router'
 import { IHttpResponse } from '@/types/interface'
 import { BusinessCode } from '@/constants/response'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { Search } from '@element-plus/icons-vue'
 import { useHttp } from '@/shared/composables/useHttp'
 import { Product } from '@/types/product'
 import { ReviewVo } from '@/types/product'
 import UserAvatar from '@shared/components/UserAvatar.vue'
 
 const route = useRoute()
+const router = useRouter()
 const http = useHttp()
 const product = ref<Product | null>(null)
 const quantity = ref(1)
@@ -281,6 +321,7 @@ const activeTab = ref('detail')
 const reviews = ref<ReviewVo[]>([])
 const newReviewContent = ref('')
 const submittingReview = ref(false)
+const searchKey = ref('')
 // 评论编辑相关变量
 const isEditing = ref(false)
 const editingReviewId = ref<number | null>(null)
@@ -289,6 +330,18 @@ const editingContent = ref('')
 // 评分相关变量
 const newReviewRating = ref(5) // 新评价的默认评分
 const editingRating = ref(5)   // 编辑时的评分
+
+// 搜索处理
+const handleSearch = () => {
+  if (searchKey.value.trim()) {
+    router.push({
+      path: '/mall/products',
+      query: { key: searchKey.value.trim() }
+    })
+  } else {
+    router.push('/mall/products')
+  }
+}
 
 const tabs = computed(() => [
   { key: 'detail', label: '商品详情' },
@@ -648,11 +701,116 @@ onMounted(() => {
   font-size: 14px;
 }
 
+/* 与商品列表页保持一致的基础样式 */
+* { box-sizing: border-box; }
+.jd-mall-container {
+  background-color: #f4f4f4;
+  min-height: 100vh;
+  font-family: "Microsoft YaHei", tahoma, arial, sans-serif;
+  color: #666;
+  padding-bottom: 40px;
+}
+.w-1200 { width: 1200px; margin: 0 auto; }
+
+/* 头部搜索栏 (与商品列表页一致) */
+.jd-header-bar { 
+  background: #fff; 
+  border-bottom: 1px solid #ddd; 
+  padding: 20px 0; 
+  margin-bottom: 10px; 
+  position: relative;
+}
+.search-row { 
+  display: flex; 
+  align-items: center; 
+}
+.user-avatar-container {
+  position: absolute;
+  right: max(20px, calc((100% - 1200px) / 2));
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+}
+.logo-text { 
+  font-size: 36px; 
+  font-weight: bold; 
+  color: #e4393c; 
+  margin-right: 60px; 
+  cursor: pointer; 
+  text-decoration: none; 
+  display: inline-block;
+}
+.logo-text:hover { opacity: 0.8; }
+.search-input-group { 
+  display: flex; 
+  flex: 1; 
+  max-width: 600px; 
+  min-width: 600px;
+  border: 2px solid #e4393c; 
+}
+.jd-input { flex: 1; border: none; padding: 8px 10px; outline: none; height: 36px; }
+.jd-search-btn { background: #e4393c; color: #fff; border: none; width: 80px; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; transition: background 0.3s; }
+.jd-search-btn:hover { background: #cd2a2c; }
+
+/* 分类导航栏 (与商品列表页一致) */
+.category-nav {
+  background: #e3393c;
+  color: #fff;
+  padding: 10px 0;
+  position: relative;
+  z-index: 100;
+}
+.category-nav .w-1200 {
+  display: flex;
+}
+.all-category-title {
+  width: 200px;
+  height: 40px;
+  line-height: 40px;
+  text-align: center;
+  background: #cd2a2c;
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background 0.3s;
+  text-decoration: none;
+  color: #fff;
+}
+.all-category-title:hover {
+  background: #b82528;
+}
+.category-list {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  position: relative;
+}
+.category-item {
+  position: relative;
+  padding: 0 15px;
+  height: 40px;
+  line-height: 40px;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-decoration: none;
+  color: #fff;
+  font-size: 14px;
+}
+.category-item:hover {
+  background: #cd2a2c;
+}
+
 .product-detail {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 20px;
   background: #fff;
+  padding: 20px;
+  margin-top: 10px;
+  border-radius: 4px;
 }
 
 .detail-header {

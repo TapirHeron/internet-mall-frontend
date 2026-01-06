@@ -23,19 +23,21 @@
     <!-- 2. 分类导航栏 -->
     <div class="category-nav">
       <div class="w-1200">
+
         <div @click="toggleAllCategoryPanel" class="all-category-title">
           <span>全部商品分类</span>
           <el-icon class="arrow-icon" :class="{ 'arrow-up': showAllCategoryPanel }">
             <ArrowDown />
           </el-icon>
         </div>
+
         <div class="category-list">
           <div
             v-for="category in categoryTree"
             :key="category.categoryId"
             class="category-item"
-            :class="{ 'active': expandedCategory === category.categoryId }"
-          >
+            :class="{ 'active': expandedCategory === category.categoryId }">
+
             <div class="category-name">
               <span @click.stop="filterByCategory(category.categoryId)">{{ category.categoryName }}</span>
               <el-icon
@@ -207,7 +209,7 @@ import {
   ArrowDown,
   Search,
 } from '@element-plus/icons-vue'
-import { useHttp } from '@shared/composables/useHttp'
+import { useHttp } from '@/shared/composables/useHttp'
 import { IHttpResponse, IPageResponseBody } from '@/types/interface'
 import { useRouter } from 'vue-router'
 import { BusinessCode } from '@/constants/response'
