@@ -484,7 +484,7 @@ const submitOrder = async () => {
       throw new Error('获取用户信息失败')
     }
     const user = userResponse.data?.users || userResponse.data?.user
-
+   
 
     // 构建订单项
     const orderItemList = dataListSelections.value.map(item => ({
@@ -496,6 +496,7 @@ const submitOrder = async () => {
 
     // 构建请求数据
     const orderReqVO = {
+
       payType: checkoutForm.payType,
       receiverName: checkoutForm.receiverName,
       receiverPhone: checkoutForm.receiverPhone,
@@ -506,8 +507,8 @@ const submitOrder = async () => {
       freightAmount: checkoutForm.freightAmount.toString(),
       promotionAmount: checkoutForm.promotionAmount.toString(),
       couponAmount: checkoutForm.couponAmount.toString(),
-      sourceType: 0, // 购物车
-      orderItemList
+      orderItemList,
+      sourceType: 0 // 购物车
     }
 
     // 发送请求
@@ -549,16 +550,16 @@ const submitOrder = async () => {
 .w-1200 { width: 1200px; margin: 0 auto; }
 
 /* --- 头部搜索栏 --- */
-.jd-header-bar {
-  background: #fff;
-  border-bottom: 1px solid #ddd;
-  padding: 20px 0;
-  margin-bottom: 10px;
+.jd-header-bar { 
+  background: #fff; 
+  border-bottom: 1px solid #ddd; 
+  padding: 20px 0; 
+  margin-bottom: 10px; 
   position: relative;
 }
-.search-row {
-  display: flex;
-  align-items: center;
+.search-row { 
+  display: flex; 
+  align-items: center; 
 }
 .user-avatar-container {
   position: absolute;
@@ -566,10 +567,10 @@ const submitOrder = async () => {
   top: 50%;
   transform: translateY(-50%);
 }
-.logo-text {
-  font-size: 36px;
-  font-weight: bold;
-  color: #e4393c;
+.logo-text { 
+  font-size: 36px; 
+  font-weight: bold; 
+  color: #e4393c; 
   margin-right: 60px;
   text-decoration: none;
   transition: opacity 0.3s;
@@ -577,30 +578,30 @@ const submitOrder = async () => {
 .logo-text:hover {
   opacity: 0.8;
 }
-.search-input-group {
-  display: flex;
-  flex: 1;
-  max-width: 600px;
+.search-input-group { 
+  display: flex; 
+  flex: 1; 
+  max-width: 600px; 
   min-width: 600px;
-  border: 2px solid #e4393c;
+  border: 2px solid #e4393c; 
 }
-.jd-input {
-  flex: 1;
-  border: none;
-  padding: 8px 10px;
-  outline: none;
-  height: 36px;
+.jd-input { 
+  flex: 1; 
+  border: none; 
+  padding: 8px 10px; 
+  outline: none; 
+  height: 36px; 
 }
-.jd-search-btn {
-  background: #e4393c;
-  color: #fff;
-  border: none;
-  width: 80px;
-  font-size: 16px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.jd-search-btn { 
+  background: #e4393c; 
+  color: #fff; 
+  border: none; 
+  width: 80px; 
+  font-size: 16px; 
+  cursor: pointer; 
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
   gap: 5px;
   transition: background 0.3s;
 }
