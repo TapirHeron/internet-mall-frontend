@@ -3,7 +3,7 @@
     <!-- 1. 顶部搜索与工具栏 (与商品列表页保持一致) -->
     <div class="jd-header-bar">
       <div class="w-1200 search-row">
-        <RouterLink to="/mall/products" class="logo-text">91商城</RouterLink>
+        <RouterLink to="/mall/products" class="logo-text">一飞商城</RouterLink>
         <div class="search-input-group">
           <input
             v-model="searchKey"
@@ -24,7 +24,7 @@
     <!-- 2. 分类导航栏 (与商品列表页保持一致) -->
     <div class="category-nav">
       <div class="w-1200">
-        <RouterLink to="/mall/products" class="all-category-title">
+        <RouterLink to="/user/product/products" class="all-category-title">
           <span>全部商品分类</span>
         </RouterLink>
         <div class="category-list">
@@ -41,7 +41,7 @@
       <!-- 面包屑导航 -->
       <div class="detail-header">
         <div class="breadcrumb">
-          <RouterLink to="/mall/products">商城</RouterLink>
+          <RouterLink to="/user/product/products">商城</RouterLink>
           <span class="separator">/</span>
           <span>{{ product?.description || '商品详情' }}</span>
           <span class="separator">/</span>
@@ -119,9 +119,6 @@
             <button class="btn btn-cart" @click="addToCart" :disabled="product.stock === 0">
               <span class="icon">🛒</span>
               加入购物车
-            </button>
-            <button class="btn btn-buy" @click="buyNow" :disabled="product.stock === 0">
-              立即购买
             </button>
           </div>
         </div>
@@ -533,7 +530,7 @@ const addToCart = () => {
     productName: product.value?.productName,
     productImage: product.value?.mainImage || `https://via.placeholder.com/220x220/f4f4f4/666?text=Product-${product.value?.productId}`,
     productPrice: product.value?.price,
-    quantity: 1, // 默认添加数量为1
+    quantity: quantity.value, // 默认添加数量为1
     isChecked: 1 // 默认选中状态
   }
 
@@ -554,19 +551,7 @@ const addToCart = () => {
   })
 }
 
-// 立即购买
-const buyNow = () => {
-  if (!product.value) return
 
-  // TODO: 跳转到支付页面
-
-  console.log('立即购买:', {
-    productId: product.value.productId,
-    quantity: quantity.value
-  })
-
-  alert('跳转到支付页面')
-}
 
 // 格式化日期
 const formatDate = (dateString: string) => {

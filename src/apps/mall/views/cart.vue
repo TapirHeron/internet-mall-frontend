@@ -3,7 +3,7 @@
     <!-- 1. 顶部搜索与工具栏 (统一导航栏) -->
     <div class="jd-header-bar">
       <div class="w-1200 search-row">
-        <RouterLink to="/user/product/products" class="logo-text">91商城</RouterLink>
+        <RouterLink to="/user/product/products" class="logo-text">一飞商城</RouterLink>
         <div class="search-input-group">
           <input
             v-model="dataForm.key"
@@ -252,6 +252,7 @@ import type { IHttpResponse, IPageResponseBody } from '@/types/interface'
 import { BusinessCode } from '@/constants/response'
 import UserAvatar from '@shared/components/UserAvatar.vue'
 import { Cart } from '@/types/cart'
+import router from '@/router/router'
 
 
 onMounted(() => {
@@ -325,7 +326,7 @@ const getDataList = () => {
   dataListLoading.value = true
   http
     .request({
-      url: http.adornUrl('/cart/cart/list'),
+      url: http.adornUrl('/cart/cart/listByUserId'),
       method: 'get',
       params: http.adornParams({
         page: pageIndex.value,
@@ -532,16 +533,16 @@ const submitOrder = async () => {
       data: orderReqVO
     })
 
-    if (response.code === BusinessCode.SUCCESS) {
+    if (response) {
       ElMessage.success('下单成功，请尽快支付')
       checkoutDialogVisible.value = false
       // 刷新购物车
       getDataList()
       // 可以跳转到订单详情或支付页面
-      // router.push(`/user/pay-order/${response.data.orderId}`)
-    } else {
-      throw new Error(response.msg || '下单失败')
+      await router.push(`/user/orders`)
+      return
     }
+    throw new Error(response.msg || '下单失败')
   } catch (error: any) {
     ElMessage.error(error.message || '下单失败')
   } finally {

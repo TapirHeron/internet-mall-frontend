@@ -9,7 +9,7 @@
 
       <div class="user-card">
         <div class="card-bg"></div>
-        
+
         <div class="user-content">
           <div class="avatar-wrapper" @click="triggerFileInput" title="点击更换头像">
             <img
@@ -21,15 +21,15 @@
             <div class="avatar-overlay">
               <el-icon class="camera-icon"><Camera /></el-icon>
             </div>
-            <input 
-              type="file" 
-              ref="fileInput" 
-              style="display: none" 
-              accept="image/*" 
+            <input
+              type="file"
+              ref="fileInput"
+              style="display: none"
+              accept="image/*"
               @change="handleFileChange"
             />
           </div>
-          
+
           <div class="user-details">
             <div class="user-header">
               <div class="user-info-group">
@@ -37,14 +37,14 @@
                    <h2 class="user-name">
                     {{ userInfo?.nickname || userInfo?.username || '加载中...' }}
                   </h2>
-                  <span 
+                  <span
                     class="level-badge"
                     :class="levelInfo.badgeColor"
                   >
                     {{ levelInfo.name }}
                   </span>
                 </div>
-               
+
                 <div class="username-row">
                   <span>用户名: {{ userInfo?.username }}</span>
                 </div>
@@ -75,7 +75,7 @@
           <span class="title-bar"></span>
           我的资产
         </h3>
-        
+
         <div class="asset-row">
            <div class="consume-info">
             <span class="label">累计消费</span>
@@ -85,7 +85,7 @@
           </div>
           <div class="level-hint">
             <span v-if="!levelInfo.isMaxLevel">
-              距离升级 <strong class="next-level-name">{{ levelInfo.nextLevelName }}</strong> 还需消费 
+              距离升级 <strong class="next-level-name">{{ levelInfo.nextLevelName }}</strong> 还需消费
               <span class="needed-amount">¥{{ (levelInfo.nextLevelThreshold - (consumeCount || 0)).toFixed(2) }}</span>
             </span>
             <span v-else class="max-level">尊贵的 {{ levelInfo.name }}，您已达到最高等级！</span>
@@ -93,8 +93,8 @@
         </div>
 
         <div class="progress-bar-bg">
-          <div 
-            class="progress-bar-fill" 
+          <div
+            class="progress-bar-fill"
             :style="{ width: levelInfo.progress + '%' }"
           ></div>
         </div>
@@ -132,16 +132,16 @@
               <span class="rating">评分：{{ selectedReview.rating }} ⭐</span>
             </div>
             <p class="review-content">{{ selectedReview.content }}</p>
-            
-            <div 
-              v-if="selectedReview.productId" 
+
+            <div
+              v-if="selectedReview.productId"
               class="product-embed-card"
               @click="goToProductDetail(selectedReview.productId)"
             >
               <template v-if="productMap[selectedReview.productId]">
-                <img 
-                  :src="productMap[selectedReview.productId].mainImage" 
-                  class="embed-thumb" 
+                <img
+                  :src="productMap[selectedReview.productId].mainImage"
+                  class="embed-thumb"
                   alt="商品缩略图"
                 />
                 <div class="embed-info">
@@ -158,7 +158,7 @@
                   <span class="embed-name text-gray">商品信息加载中 (ID: {{ selectedReview.productId }})</span>
                 </div>
               </template>
-              
+
               <el-icon class="embed-arrow"><ArrowRight /></el-icon>
             </div>
 
@@ -216,7 +216,7 @@
             <el-form-item label="邮箱">
               <el-input v-model="infoForm.email" placeholder="请输入邮箱地址" />
             </el-form-item>
-            
+
             <el-form-item label="验证码" required>
               <div class="captcha-row">
                 <el-input v-model="infoForm.code" placeholder="请输入验证码" style="width: 160px">
@@ -264,7 +264,7 @@
                 </el-form-item>
               </el-col>
             </el-row>
-            
+
             <el-row :gutter="20">
               <el-col :span="12">
                 <el-form-item label="区/县">
@@ -279,11 +279,11 @@
             </el-row>
 
             <el-form-item label="详细地址">
-              <el-input 
-                v-model="addressForm.detailAddress" 
-                type="textarea" 
+              <el-input
+                v-model="addressForm.detailAddress"
+                type="textarea"
                 :rows="2"
-                placeholder="街道、楼牌号等" 
+                placeholder="街道、楼牌号等"
               />
             </el-form-item>
 
@@ -398,9 +398,9 @@ watch(reviews, (newReviews) => {
 
 // --- 跳转逻辑：使用命名路由 ---
 const goToProductDetail = (productId: number) => {
-  router.push({ 
-    name: 'ProductDetail', 
-    params: { productId } 
+  router.push({
+    name: 'ProductDetail',
+    params: { productId }
   });
 };
 
@@ -452,7 +452,7 @@ const selectedLogin = computed(() => {
 // 计算等级和进度
 const levelInfo = computed(() => {
   const amount = consumeCount.value || 0;
-  
+
   const levels = [
     { name: '普通会员', limit: 2000, color: 'badge-gray' },
     { name: '白银会员', limit: 10000, color: 'badge-slate' },
@@ -468,7 +468,7 @@ const levelInfo = computed(() => {
 
   const currentLevel = levels[currentLevelIdx];
   const isMaxLevel = currentLevel.limit === Infinity;
-  
+
   const prevLimit = currentLevelIdx === 0 ? 0 : levels[currentLevelIdx - 1].limit;
   const nextLimit = currentLevel.limit;
 
@@ -533,7 +533,7 @@ const handleEditProfile = () => {
   }
   infoForm.code = '';
   addressForm.code = '';
-  
+
   // 重置地址表单
   addressForm.receiverName = '';
   addressForm.receiverPhone = '';
@@ -653,7 +653,7 @@ const triggerFileInput = () => {
 const handleFileChange = (event: Event) => {
   const target = event.target as HTMLInputElement;
   const file = target.files?.[0];
-  
+
   if (file) {
     if (!file.type.startsWith('image/')) {
       ElMessage.error('请选择图片文件');
@@ -841,7 +841,7 @@ onMounted(() => {
   opacity: 0;
   transition: opacity 0.3s;
   /* 适配图片的边框，让遮罩层稍微小一圈或者完全覆盖 */
-  border: 4px solid transparent; 
+  border: 4px solid transparent;
 }
 
 .avatar-wrapper:hover .avatar-overlay {
@@ -1191,7 +1191,7 @@ onMounted(() => {
   font-weight: 500;
   color: #374151;
   margin-bottom: 2px;
-  
+
   /* 单行文字截断 */
   white-space: nowrap;
   overflow: hidden;

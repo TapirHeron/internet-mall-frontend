@@ -3,7 +3,7 @@
     <!-- 1. 顶部搜索与工具栏 (统一导航栏) -->
     <div class="jd-header-bar">
       <div class="w-1200 search-row">
-        <RouterLink to="/user/product/products" class="logo-text">91商城</RouterLink>
+        <RouterLink to="/user/product/products" class="logo-text">一飞商城</RouterLink>
         <div class="search-input-group">
           <input
             v-model="searchKey"
@@ -64,7 +64,7 @@
               <template #default="scope">
                 <div class="product-item">
                   <img
-                    :src="scope.row.productPic || '/images/default-product.png'"
+                    :src="scope.row.productImage || '/images/default-product.png'"
                     alt="商品图"
                     class="product-img"
                   />
@@ -82,11 +82,11 @@
                 ¥{{ Number(scope.row.productPrice || 0).toFixed(2) }}
               </template>
             </el-table-column>
-            <el-table-column prop="productQuantity" label="数量" width="100" align="center" />
+            <el-table-column prop="quantity" label="数量" width="100" align="center" />
             <el-table-column label="小计" width="120" align="center">
               <template #default="scope">
                 <span class="price-text">
-                  ¥{{ (Number(scope.row.productPrice || 0) * (scope.row.productQuantity || 0)).toFixed(2) }}
+                  ¥{{ (Number(scope.row.productPrice || 0) * (scope.row.quantity || 0)).toFixed(2) }}
                 </span>
               </template>
             </el-table-column>
@@ -224,9 +224,8 @@
 
           <template #footer v-if="!paymentSuccess">
             <el-button @click="handleClosePaymentDialog" :disabled="paying">取消支付</el-button>
-            <el-button 
-              v-if="paymentMethod === 'balance' && userBalance >= (orderInfo.payAmount || orderInfo.totalAmount || 0)"
-              type="primary" 
+            <el-button
+
               @click="handleConfirmBalancePay"
               :loading="paying"
             >
@@ -254,11 +253,12 @@
 import { ref, reactive, onMounted, computed, onUnmounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { ArrowLeft, CreditCard, Wallet, Search, Clock, Loading, Warning, CircleCheck, CircleClose } from '@element-plus/icons-vue'
-import { useHttp } from '@shared/composables/useHttp'
+import { useHttp } from '@/shared/composables/useHttp'
 import type { IHttpResponse } from '@/types/interface'
 import { BusinessCode } from '@/constants/response'
 import { useRouter, useRoute } from 'vue-router'
-import UserAvatar from '@shared/components/UserAvatar.vue'
+import UserAvatar from '@/shared/components/UserAvatar.vue'
+import { IOrderItem } from '@/types/order'
 
 const http = useHttp()
 const router = useRouter()
@@ -290,7 +290,7 @@ const orderInfo = reactive({
   orderStatus: 0
 })
 
-const orderItems = ref<any[]>([])
+const orderItems = ref<IOrderItem[]>([])
 
 // 格式化倒计时时间
 const formatTime = (seconds: number) => {
@@ -300,57 +300,18 @@ const formatTime = (seconds: number) => {
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
 }
 
-// 生成支付二维码（模拟）
-const generateQrcode = () => {
-  return new Promise<string>((resolve) => {
-    // 模拟生成二维码的延迟
-    setTimeout(() => {
-      // 生成一个模拟的二维码数据URL（实际应该从后端获取）
-      const qrData = `orderId=${orderInfo.orderId}&amount=${orderInfo.payAmount}&method=${paymentMethod.value}&timestamp=${Date.now()}`
-      // 这里使用一个在线二维码生成API的示例，实际应该使用后端返回的二维码
-      qrcodeUrl.value = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(qrData)}`
-      resolve(qrcodeUrl.value)
-    }, 1500)
-  })
-}
-
-// 检查支付状态（模拟）
-const checkPaymentStatus = () => {
-  if (paymentMethod.value === 'balance') return
-  
-  checkingPayment.value = true
-  // 模拟支付状态检查
-  setTimeout(() => {
-    // 这里应该调用后端API检查支付状态
-    // 模拟：30%概率支付成功（用于测试）
-    const isSuccess = Math.random() > 0.7
-    
-    if (isSuccess) {
-      handlePaymentSuccess()
-    } else {
-      checkingPayment.value = false
-      // 继续轮询
-      if (paymentCheckInterval.value) {
-        clearInterval(paymentCheckInterval.value)
-      }
-      paymentCheckInterval.value = setInterval(() => {
-        checkPaymentStatus()
-      }, 3000) // 每3秒检查一次
-    }
-  }, 2000)
-}
 
 // 处理支付成功
 const handlePaymentSuccess = () => {
   checkingPayment.value = false
   paymentSuccess.value = true
   paying.value = false
-  
+
   if (paymentCheckInterval.value) {
     clearInterval(paymentCheckInterval.value)
     paymentCheckInterval.value = null
   }
-  
+
   // 调用后端API更新订单状态
   // 支付方式：1-支付宝，2-微信，3-余额
   const payTypeMap: Record<string, number> = {
@@ -358,9 +319,9 @@ const handlePaymentSuccess = () => {
     'wechat': 2,
     'balance': 3
   }
-  
+
   http.request({
-    url: http.adornUrl('/order/orders/update'),
+    url: http.adornUrl('/order/orders/updateById'),
     method: 'post',
     data: {
       orderId: orderInfo.orderId,
@@ -387,11 +348,10 @@ const handlePaymentSuccess = () => {
 // 获取订单信息
 const getOrderInfo = () => {
   let orderId = route.query.orderId as string
-  
+
   // 如果没有订单ID，使用默认测试订单ID
   if (!orderId) {
     orderId = '1' // 默认测试订单ID
-    ElMessage.info('使用默认测试订单进行支付测试')
   }
 
   dataListLoading.value = true
@@ -411,7 +371,7 @@ const getOrderInfo = () => {
           promotionAmount: order.promotionAmount || 0,
           orderStatus: order.status || order.orderStatus || 0 // 兼容两种字段名
         })
-        
+
         // 如果订单不是待支付状态，跳转到订单列表
         // 订单状态：0-待支付，1-待发货，2-已发货，3-已完成，4-已取消
         const currentStatus = order.status || order.orderStatus || 0
@@ -420,7 +380,7 @@ const getOrderInfo = () => {
           router.push('/user/orders')
           return
         }
-        
+
         // 启动支付倒计时（15分钟）
         startPaymentCountdown()
       }
@@ -441,6 +401,7 @@ const getOrderInfo = () => {
   }).then((response: IHttpResponse) => {
     if (response && response.code === BusinessCode.SUCCESS) {
       orderItems.value = response.data?.page?.records || []
+      console.log(orderItems.value)
     }
   }).catch((error: Error) => {
     ElMessage.error(error.message)
@@ -455,7 +416,7 @@ const startPaymentCountdown = () => {
   if (countdownInterval.value) {
     clearInterval(countdownInterval.value)
   }
-  
+
   countdownInterval.value = setInterval(() => {
     countdown.value--
     if (countdown.value <= 0) {
@@ -471,7 +432,7 @@ const startPaymentCountdown = () => {
 // 静默取消订单（超时自动取消）
 const handleCancelOrderSilent = () => {
   http.request({
-    url: http.adornUrl('/order/orders/update'),
+    url: http.adornUrl('/order/orders/updateById'),
     method: 'post',
     data: {
       orderId: orderInfo.orderId,
@@ -498,48 +459,25 @@ const handlePay = () => {
   showPaymentDialog.value = true
   paymentSuccess.value = false
   paymentFailed.value = false
-  qrcodeUrl.value = ''
   redirectCountdown.value = 3
-  
-  // 如果是余额支付，直接显示确认按钮
-  if (paymentMethod.value === 'balance') {
-    return
-  }
-  
-  // 生成支付二维码
-  paying.value = true
-  generateQrcode().then(() => {
-    paying.value = false
-    // 开始检查支付状态
-    checkPaymentStatus()
-    // 设置轮询检查
-    if (paymentCheckInterval.value) {
-      clearInterval(paymentCheckInterval.value)
-    }
-    paymentCheckInterval.value = setInterval(() => {
-      checkPaymentStatus()
-    }, 3000) // 每3秒检查一次
-  })
+
+
 }
 
 // 确认余额支付
 const handleConfirmBalancePay = () => {
-  if (userBalance.value < (orderInfo.payAmount || orderInfo.totalAmount || 0)) {
-    ElMessage.error('账户余额不足')
-    return
-  }
 
-  paying.value = true
-  
+
+
   // 支付方式：1-支付宝，2-微信，3-余额
   const payTypeMap: Record<string, number> = {
     'alipay': 1,
     'wechat': 2,
     'balance': 3
   }
-  
+
   http.request({
-    url: http.adornUrl('/order/orders/update'),
+    url: http.adornUrl('/order/orders/updateById'),
     method: 'post',
     data: {
       orderId: orderInfo.orderId,
@@ -589,7 +527,7 @@ const handleCancel = () => {
     type: 'warning'
   }).then(() => {
     http.request({
-      url: http.adornUrl('/order/orders/update'),
+      url: http.adornUrl('/order/orders/updateById'),
       method: 'post',
       data: {
         orderId: orderInfo.orderId,
@@ -647,16 +585,16 @@ onUnmounted(() => {
 .w-1200 { width: 1200px; margin: 0 auto; }
 
 /* --- 头部搜索栏 --- */
-.jd-header-bar { 
-  background: #fff; 
-  border-bottom: 1px solid #ddd; 
-  padding: 20px 0; 
-  margin-bottom: 10px; 
+.jd-header-bar {
+  background: #fff;
+  border-bottom: 1px solid #ddd;
+  padding: 20px 0;
+  margin-bottom: 10px;
   position: relative;
 }
-.search-row { 
-  display: flex; 
-  align-items: center; 
+.search-row {
+  display: flex;
+  align-items: center;
 }
 .user-avatar-container {
   position: absolute;
@@ -664,10 +602,10 @@ onUnmounted(() => {
   top: 50%;
   transform: translateY(-50%);
 }
-.logo-text { 
-  font-size: 36px; 
-  font-weight: bold; 
-  color: #e4393c; 
+.logo-text {
+  font-size: 36px;
+  font-weight: bold;
+  color: #e4393c;
   margin-right: 60px;
   text-decoration: none;
   transition: opacity 0.3s;
@@ -675,30 +613,30 @@ onUnmounted(() => {
 .logo-text:hover {
   opacity: 0.8;
 }
-.search-input-group { 
-  display: flex; 
-  flex: 1; 
-  max-width: 600px; 
+.search-input-group {
+  display: flex;
+  flex: 1;
+  max-width: 600px;
   min-width: 600px;
-  border: 2px solid #e4393c; 
+  border: 2px solid #e4393c;
 }
-.jd-input { 
-  flex: 1; 
-  border: none; 
-  padding: 8px 10px; 
-  outline: none; 
-  height: 36px; 
+.jd-input {
+  flex: 1;
+  border: none;
+  padding: 8px 10px;
+  outline: none;
+  height: 36px;
 }
-.jd-search-btn { 
-  background: #e4393c; 
-  color: #fff; 
-  border: none; 
-  width: 80px; 
-  font-size: 16px; 
-  cursor: pointer; 
-  display: flex; 
-  align-items: center; 
-  justify-content: center; 
+.jd-search-btn {
+  background: #e4393c;
+  color: #fff;
+  border: none;
+  width: 80px;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   gap: 5px;
   transition: background 0.3s;
 }
@@ -1176,21 +1114,21 @@ onUnmounted(() => {
   .mod-config {
     padding: 1rem;
   }
-  
+
   .order-header {
     flex-direction: column;
     align-items: flex-start;
     gap: 1rem;
   }
-  
+
   .payment-options {
     flex-direction: column;
   }
-  
+
   .action-buttons {
     flex-direction: column-reverse;
   }
-  
+
   .action-buttons .el-button {
     width: 100%;
   }

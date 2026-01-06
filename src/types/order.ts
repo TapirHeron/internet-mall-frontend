@@ -1,4 +1,5 @@
 export interface IOrder {
+  orderId: number;
   orderSn: string;
   userId: number;
   totalAmount: number;

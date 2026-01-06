@@ -30,7 +30,7 @@
       </div>
     </div>
     <div class="login-footer">
-      <p>91商城 {{ state.year }}</p>
+      <p>一飞商城 {{ state.year }}</p>
     </div>
   </div>
 </template>

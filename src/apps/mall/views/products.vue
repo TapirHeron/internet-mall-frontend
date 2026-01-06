@@ -2,7 +2,7 @@
   <div class="jd-mall-container">
     <div class="jd-header-bar">
       <div class="w-1200 search-row">
-        <div class="logo-text">91商城</div>
+        <div class="logo-text">一飞商城</div>
         <div class="search-input-group">
           <input
             v-model="dataForm.key"
@@ -19,75 +19,60 @@
         <UserAvatar></UserAvatar>
       </div>
     </div>
-    <!-- 2. 分类导航栏 -->
-    <div class="category-nav">
-      <div class="w-1200">
 
-        <div @click="toggleAllCategoryPanel" class="all-category-title">
-          <span>全部商品分类</span>
-          <el-icon class="arrow-icon" :class="{ 'arrow-up': showAllCategoryPanel }">
-            <ArrowDown />
-          </el-icon>
-        </div>
-
-        <div class="category-list">
-          <div
-            v-for="category in categoryTree"
-            :key="category.categoryId"
-            class="category-item"
-            :class="{ 'active': expandedCategory === category.categoryId }">
-
-            <div class="category-name">
-              <span @click.stop="filterByCategory(category.categoryId)">{{ category.categoryName }}</span>
-              <el-icon
-                class="arrow-icon"
-                :class="{ 'arrow-up': expandedCategory === category.categoryId }"
-                @click.stop="toggleCategory(category.categoryId)"
-              >
-                <ArrowDown />
-              </el-icon>
-            </div>
-          <el-dropdown>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item command="userInfo">
-                  <el-icon><User /></el-icon> 用户信息
-                </el-dropdown-item>
-                <el-dropdown-item command="myOrders">
-                  <el-icon><Document /></el-icon> 我的订单
-                </el-dropdown-item>
-                <el-dropdown-item command="logout" divided>
-                  <el-icon><SwitchButton /></el-icon> 退出登录
-                </el-dropdown-item>
-              </el-dropdown-menu>
-            </template>
-          </el-dropdown>
-
-            <!-- 二级分类下拉展开层 -->
+    <!-- 1. 分类栏 -->
+    <div class="w-1200 category-nav">
+      <div class="category-container">
+        <div class="all-category">
+          <span class="all-category-text">全部商品分类</span>
+          <div class="category-panel" v-show="showAllCategoryPanel">
             <div
-              class="sub-category-panel"
-              v-show="expandedCategory === category.categoryId"
+              v-for="category in categoryTree"
+              :key="category.categoryId"
+              class="category-item"
+              @mouseenter="expandedCategory = category.categoryId"
+              @mouseleave="expandedCategory = null"
             >
-              <div class="sub-category-wrapper">
+              <div class="category-name">
+                <span>{{ category.categoryName }}</span>
+                <el-icon><ArrowRight /></el-icon>
+              </div>
+              <!-- 二级分类下拉 -->
+              <div
+                class="sub-category-panel"
+                v-show="expandedCategory === category.categoryId"
+              >
                 <div
-                  v-for="(subCategory, index) in getDisplayedSubCategories(category.children)"
+                  v-for="subCategory in category.children"
                   :key="subCategory.categoryId"
                   class="sub-category-item"
-                  @click.stop="filterByCategory(subCategory.categoryId)"
+                  @click="selectCategory(subCategory)"
                 >
-                  <span>{{ subCategory.categoryName }}</span>
+                  {{ subCategory.categoryName }}
                 </div>
-                <!-- 显示"更多"选项 -->
-                <div
-                  v-if="category.children && category.children.length > 10"
-                  class="sub-category-item more-item"
-                  @click.stop="showMoreCategories(category)"
-                >
-                  <span>更多</span>
-                  <el-icon><ArrowRight /></el-icon>
+                <div v-if="!category.children || category.children.length === 0" class="no-sub-category">
+                  暂无子分类
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+        <div class="category-list">
+          <div
+            class="nav-category-item"
+            :class="{ active: dataForm.categoryId === null }"
+            @click="selectCategory(null)"
+          >
+            全部
+          </div>
+          <div
+            v-for="category in categoryTree"
+            :key="category.categoryId"
+            class="nav-category-item"
+            :class="{ active: dataForm.categoryId === category.categoryId }"
+            @click="selectCategory(category)"
+          >
+            {{ category.categoryName }}
           </div>
         </div>
       </div>
@@ -96,33 +81,32 @@
     <!-- 2. 筛选排序栏 -->
     <div class="w-1200 filter-bar">
       <div class="filter-group">
-    <span
-      class="f-item"
-      :class="{ active: currentSortField === 'createTime' }"
-      @click="sortProducts('createTime')"
-    >
-      综合 {{ getSortIcon('createTime') }}
-    </span>
+        <span
+          class="f-item"
+          :class="{ active: currentSortField === 'createTime' }"
+          @click="sortProducts('createTime')"
+        >
+          综合 {{ getSortIcon('createTime') }}
+        </span>
         <span
           class="f-item"
           :class="{ active: currentSortField === 'saleCount' }"
           @click="sortProducts('saleCount')"
         >
-      销量 {{ getSortIcon('saleCount') }}
-    </span>
+          销量 {{ getSortIcon('saleCount') }}
+        </span>
         <span
           class="f-item price-item"
           :class="{ active: currentSortField === 'price' }"
           @click="sortProducts('price')"
         >
-      价格 {{ getSortIcon('price') }}
-    </span>
+          价格 {{ getSortIcon('price') }}
+        </span>
       </div>
       <div class="top-page-info">
         共 <span>{{ dataList.length }}</span> 件商品
       </div>
     </div>
-
 
     <!-- 3. 商品列表展示区域 (核心改造点：Table -> Grid) -->
     <div class="w-1200 goods-list" v-loading="dataListLoading">
@@ -180,7 +164,6 @@
           <!-- 悬浮操作按钮 -->
           <div class="p-operate">
             <a href="javascript:" class="p-o-btn focus"><i>❤</i> 关注</a>
-            <a href="javascript:" class="p-o-btn add-cart" @click="addToCart(item)"><i>+</i> 加入购物车</a>
           </div>
         </div>
       </div>
@@ -207,9 +190,8 @@
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import {
-  ArrowRight,
-  ArrowDown,
-  Search, Document, User, SwitchButton
+  Search,
+  ArrowRight
 } from '@element-plus/icons-vue'
 import { useHttp } from '@/shared/composables/useHttp'
 import { IHttpResponse, IPageResponseBody } from '@/types/interface'
@@ -231,7 +213,6 @@ const dataForm = reactive({
 const currentSortField = ref('createTime')
 const currentSortOrder = ref('desc')
 
-
 // 数据列表相关
 const dataList = ref<Product[]>([])
 const pageIndex = ref(1)
@@ -243,7 +224,6 @@ const categoryTree = ref<Category[]>([])
 const expandedCategory = ref<number | null>(null)
 const showAllCategoryPanel = ref(false)
 
-
 // 分类接口定义
 interface Category {
   categoryId: number
@@ -254,6 +234,22 @@ interface Category {
   createTime: string
   children?: Category[]
   isDelete?: number
+}
+
+// 选择分类方法
+const selectCategory = (category: Category | null) => {
+  if (category) {
+    dataForm.categoryId = category.categoryId
+  } else {
+    dataForm.categoryId = null
+  }
+  // 重置页码为第一页
+  pageIndex.value = 1
+  // 重新获取数据
+  getDataList()
+  // 隐藏分类面板
+  showAllCategoryPanel.value = false
+  expandedCategory.value = null
 }
 
 // 排序方法
@@ -302,45 +298,6 @@ const getCategoryTree = () => {
   })
 }
 
-// 切换分类展开/收起
-const toggleCategory = (categoryId: number) => {
-  if (expandedCategory.value === categoryId) {
-    expandedCategory.value = null
-  } else {
-    expandedCategory.value = categoryId
-  }
-}
-
-// 获取要显示的子分类（最多10个）
-const getDisplayedSubCategories = (children?: Category[]) => {
-  if (!children || children.length === 0) return []
-  return children.slice(0, 10)
-}
-
-// 显示更多分类
-const showMoreCategories = (category: Category) => {
-  if (!category.children || category.children.length <= 10) return
-  // 可以在这里实现显示所有分类的逻辑，比如弹窗或展开更多
-  ElMessage.info(`该分类共有 ${category.children.length} 个子分类`)
-}
-
-const toggleAllCategoryPanel = () => {
-  showAllCategoryPanel.value = !showAllCategoryPanel.value
-  if (!showAllCategoryPanel.value) {
-    expandedCategory.value = null
-    dataForm.categoryId = null
-    pageIndex.value = 1
-    getDataList()
-  }
-}
-// 根据分类筛选商品
-const filterByCategory = (categoryId: number) => {
-  dataForm.categoryId = categoryId
-  pageIndex.value = 1
-  expandedCategory.value = null // 选择后收起分类
-  getDataList()
-}
-
 const goToDetail = (item: any) => {
   router.push({
     name: 'ProductDetail',
@@ -382,32 +339,6 @@ const getDataList = () => {
     dataListLoading.value = false
   })
 }
-// 加入购物车
-const addToCart = (item: any) => {
-
-  const cartItem = {
-    productId: item.productId,
-    productName: item.productName,
-    productImage: item.mainImage || `https://via.placeholder.com/220x220/f4f4f4/666?text=Product-${item.productId}`,
-    productPrice: item.price,
-    quantity: 1, // 默认添加数量为1
-    isChecked: 1 // 默认选中状态
-  }
-
-  http.request({
-    url: http.adornUrl('/cart/cart/save'),
-    method: 'post',
-    data: http.adornData(cartItem)
-  }).then((response: IHttpResponse) => {
-    if (response && response.code === BusinessCode.SUCCESS) {
-      ElMessage.success(`已将 "${item.productName}" 加入购物车`)
-      return
-    }
-    throw new Error(response?.msg || '添加失败')
-  }).catch((err: Error) => {
-    ElMessage.error(err.message || '网络异常，请稍后再试')
-  })
-}
 
 // 关键词高亮辅助函数
 const highlightKeyword = (str: string) => {
@@ -437,9 +368,9 @@ onMounted(() => {
       : searchQuery.key
     dataForm.key = key != null ? String(key) : ''
   }
+  getCategoryTree()
   getDataList()
 })
-
 
 // 处理用户下拉菜单命令
 const handleUserCommand = (command: string) => {
@@ -473,351 +404,456 @@ const handleUserCommand = (command: string) => {
       break
   }
 }
-
-
 </script>
 
 <style scoped>
-
-/* 分类导航栏 */
-.category-nav {
-  background: #e3393c;
-  color: #fff;
-  padding: 10px 0;
-  position: relative;
-  z-index: 100;
+/* 全局样式补充：先定义w-1200居中样式（原有缺失） */
+.w-1200 {
+  width: 1200px;
+  margin: 0 auto; /* 让主体内容居中 */
+  box-sizing: border-box;
 }
 
-.category-nav .w-1200 {
-  display: flex;
-}
-
-.all-category-title {
-  width: 200px;
-  height: 40px;
-  line-height: 40px;
-  text-align: center;
-  background: #cd2a2c;
-  font-weight: bold;
-  font-size: 14px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  transition: background 0.3s;
-}
-
-.all-category-title:hover {
-  background: #b82528;
-}
-
-.arrow-icon {
-  transition: transform 0.3s;
-  font-size: 12px;
-}
-
-.arrow-icon.arrow-up {
-  transform: rotate(180deg);
-}
-
-.category-list {
-  flex: 1;
-  display: flex;
-  flex-wrap: wrap;
-  position: relative;
-}
-
-.category-item {
-  position: relative;
-  padding: 0 15px;
-  height: 40px;
-  line-height: 40px;
-  cursor: pointer;
-  transition: all 0.3s;
-}
-
-.category-item:hover {
-  background: #cd2a2c;
-}
-
-.category-item.active {
-  background: #cd2a2c;
-}
-
-.category-name {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 14px;
-  gap: 8px;
-}
-
-.sub-category-panel {
-  position: absolute;
-  top: 40px;
-  left: 0;
-  right: 0;
-  background: #fff;
-  border: 1px solid #e3393c;
-  border-top: 2px solid #e3393c;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-  z-index: 1000;
-  padding: 15px 20px;
-  animation: slideDown 0.3s ease-out;
-}
-
-@keyframes slideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.sub-category-wrapper {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 10px;
-}
-
-@media (max-width: 1200px) {
-  .sub-category-wrapper {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-@media (max-width: 768px) {
-  .sub-category-wrapper {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-.sub-category-item {
-  padding: 10px 15px;
-  cursor: pointer;
-  transition: all 0.2s;
-  color: #333;
-  border-radius: 4px;
-  text-align: center;
-  font-size: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-}
-
-.sub-category-item:hover {
-  background: #fff5f5;
-  color: #e4393c;
-  transform: translateY(-2px);
-  box-shadow: 0 2px 8px rgba(227, 57, 60, 0.2);
-}
-
-.sub-category-item.more-item {
-  background: #f8f8f8;
-  color: #e4393c;
-  font-weight: 600;
-  border: 1px dashed #e4393c;
-}
-
-.sub-category-item.more-item:hover {
-  background: #e4393c;
-  color: #fff;
-  border-color: #e4393c;
-}
-
-/* --- 基础重置与布局 --- */
-* { box-sizing: border-box; }
+/* 全局容器优化：统一背景色，避免页面杂乱 */
 .jd-mall-container {
-  background-color: #f4f4f4;
-  min-height: 100vh;
-  font-family: "Microsoft YaHei", tahoma, arial, sans-serif;
-  color: #666;
-  padding-bottom: 40px;
+  background-color: #f5f5f5; /* 电商常用浅灰背景，突出白色商品卡片 */
+  min-height: 100vh; /* 让容器占满视口高度 */
+  padding-bottom: 50px; /* 底部留白，避免分页贴底 */
 }
-.w-1200 { width: 1200px; margin: 0 auto; }
 
-/* --- 头部搜索栏 --- */
+/* 1. 头部样式优化：布局更合理，视觉更醒目 */
 .jd-header-bar {
-  background: #fff;
-  border-bottom: 1px solid #ddd;
-  padding: 20px 0;
-  margin-bottom: 10px;
-  position: relative;
+  background-color: #ffffff; /* 头部白色背景，与主体区分 */
+  border-bottom: 2px solid #e4393c; /* 底部红色边框，提升品牌辨识度 */
+  padding: 10px 0; /* 上下内边距，让头部更饱满 */
+  position: sticky; /* 头部粘性定位，滚动时不消失，提升体验 */
+  top: 0;
+  z-index: 999; /* 确保头部在最上层 */
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05); /* 轻微阴影，提升层次感 */
 }
+
 .search-row {
   display: flex;
-  align-items: center;
+  align-items: center; /* 让logo和搜索框垂直居中 */
+  justify-content: space-between;
+  position: relative;
 }
+
+.logo-text {
+  font-size: 24px; /* 放大logo字体 */
+  font-weight: 700;
+  color: #e4393c; /* 红色logo，符合电商视觉习惯 */
+  letter-spacing: 2px; /* 字间距，更醒目 */
+}
+
+/* 搜索框组样式优化：布局更紧凑 */
+.search-input-group {
+  display: flex;
+  align-items: center;
+  width: 500px; /* 固定搜索框宽度，更规整 */
+  margin: 0 auto; /* 让搜索框水平居中（调整布局后更美观） */
+}
+
+.jd-input {
+  flex: 1;
+  height: 38px; /* 统一高度 */
+  padding: 0 15px;
+  border: 2px solid #e4393c; /* 红色边框，与按钮呼应 */
+  border-right: none; /* 去掉与按钮的重合边框 */
+  border-radius: 3px 0 0 3px; /* 左圆角 */
+  outline: none;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.jd-input::placeholder {
+  color: #999; /* 占位符灰色，更柔和 */
+}
+
+.jd-search-btn {
+  height: 38px; /* 与输入框等高 */
+  padding: 0 20px;
+  background-color: #e4393c;
+  color: #ffffff;
+  border: none;
+  border-radius: 0 3px 3px 0; /* 右圆角 */
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px; /* 图标与文字间距 */
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 0.2s;
+}
+
+.jd-search-btn:hover {
+  background-color: #c8102e; /*  hover深色，提升交互体验 */
+}
+
+/* 用户头像容器布局 */
 .user-avatar-container {
   position: absolute;
-  right: max(20px, calc((100% - 1200px) / 2));
+  right: 0;
   top: 50%;
   transform: translateY(-50%);
+}
+
+/* 2. 分类导航栏样式微调：更精致 */
+.category-nav {
+  background: #fff;
+  margin: 15px auto; /* 上下间距增大，与头部/筛选栏区分 */
+  border: 1px solid #eee;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+  border-radius: 3px; /* 轻微圆角，更柔和 */
+  padding: 0;
+  height: 42px; /* 统一高度，更规整 */
+}
+
+.category-container {
+  display: flex;
+  align-items: center;
+  position: relative;
+  height: 100%; /* 继承父容器高度 */
+}
+
+.all-category {
+  position: relative;
+  width: 200px;
+  height: 100%; /* 继承父容器高度 */
+  line-height: 42px; /* 垂直居中 */
+  background: #e4393c;
+  color: #fff;
+  text-align: center;
+  cursor: pointer;
   z-index: 10;
   display: flex;
   align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  border-radius: 2px 0 0 2px; /* 左圆角 */
 }
-.logo-text { font-size: 36px; font-weight: bold; color: #e4393c; margin-right: 60px; }
-.search-input-group {
-  display: flex;
+
+.category-panel {
+  position: absolute;
+  top: 42px; /* 对应分类栏高度 */
+  left: 0;
+  width: 200px;
+  background: #fff;
+  border: 1px solid #e4393c;
+  border-top: none;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  z-index: 100;
+  padding: 10px 0;
+  max-height: 400px;
+  overflow-y: auto;
+  border-radius: 0 0 3px 3px; /* 下圆角 */
+}
+
+/* 分类列表样式微调 */
+.category-list {
   flex: 1;
-  max-width: 600px;
-  min-width: 600px;
-  border: 2px solid #e4393c;
-}
-.jd-input { flex: 1; border: none; padding: 8px 10px; outline: none; height: 36px; }
-.jd-search-btn { background: #e4393c; color: #fff; border: none; width: 80px; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px;}
-
-
-
-
-/* --- 筛选条 --- */
-.filter-bar {
-  background: #fff;
-  padding: 10px;
-  margin-bottom: 10px;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border: 1px solid #eee;
+  padding-left: 20px;
+  overflow-x: auto;
+  white-space: nowrap;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  height: 100%; /* 继承父容器高度 */
 }
-.filter-group {
-  display: flex;
-  font-size: 12px;
-}
-.f-item {
-  padding: 0 10px;
-  height: 24px;
-  line-height: 24px;
-  border: 1px solid #ccc;
-  border-left: none;
-  background: #fff;
+
+.nav-category-item {
+  padding: 0 20px;
+  height: 100%; /* 继承父容器高度 */
+  line-height: 42px; /* 垂直居中 */
   cursor: pointer;
   transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 2px solid transparent;
+  font-size: 14px;
 }
-.f-item:first-child {
-  border-left: 1px solid #ccc;
+
+/* 3. 筛选排序栏样式优化：布局更清晰，视觉更整洁 */
+.filter-bar {
+  background-color: #ffffff; /* 白色背景，与主体区分 */
+  border: 1px solid #eee;
+  border-radius: 3px;
+  padding: 12px 20px; /* 内边距，更饱满 */
+  margin: 0 auto 15px; /* 上下间距，与分类/商品列表区分 */
+  display: flex;
+  justify-content: space-between; /* 左右分布，更合理 */
+  align-items: center;
+  box-shadow: 0 2px 3px rgba(0,0,0,0.03);
 }
+
+.filter-group {
+  display: flex;
+  gap: 20px; /* 筛选项间距，更宽松 */
+}
+
+.f-item {
+  cursor: pointer;
+  font-size: 14px;
+  color: #666;
+  padding: 6px 12px; /* 增大点击区域，提升交互体验 */
+  border-radius: 3px;
+  transition: all 0.2s;
+}
+
+.f-item.active {
+  color: #e4393c;
+  font-weight: 500;
+  background-color: #fef0f0; /* 红色浅背景，高亮选中状态 */
+}
+
 .f-item:hover {
   color: #e4393c;
-  border-color: #e4393c;
-}
-.f-item.active {
-  background: #e4393c;
-  color: #fff;
-  border-color: #e4393c;
-}
-.top-page-info {
-  font-size: 12px;
-  color: #999;
 }
 
-/* --- 商品列表 Grid --- */
+.top-page-info {
+  font-size: 14px;
+  color: #666;
+}
+
+.top-page-info span {
+  color: #e4393c;
+  font-weight: 700;
+}
+
+/* 4. 商品列表样式优化：更精致，间距更合理 */
 .goods-list {
   display: grid;
-  grid-template-columns: repeat(5, 1fr); /* 一行5个 */
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); /* 微调卡片宽度，更美观 */
+  gap: 20px; /* 增大卡片间距，避免拥挤 */
+  padding: 0;
+  margin: 0 auto;
 }
 
-/* --- 商品卡片核心样式 --- */
 .gl-item {
   background: #fff;
-  border: 1px solid #fff;
-  transition: border-color 0.1s;
+  border: 1px solid #eee;
+  transition: all 0.3s; /* 延长过渡时间，更细腻 */
   position: relative;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  cursor: pointer;
+  border-radius: 5px; /* 圆角设计，更柔和 */
+  overflow: hidden; /* 裁剪溢出内容，避免圆角失效 */
 }
+
 .gl-item:hover {
-  border: 1px solid #e9e9e9;
-  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  border: 1px solid #e4393c;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1); /* 增强悬浮阴影，提升层次感 */
   z-index: 2;
+  transform: translateY(-2px); /* 轻微上移，提升交互体验 */
 }
 
-.gl-i-wrap { padding: 12px 9px; }
+.gl-i-wrap {
+  padding: 15px; /* 增大内边距，更宽松 */
+  display: flex;
+  flex-direction: column;
+  height: 100%; /* 让内部元素自适应高度 */
+}
 
-/* 图片 */
-.p-img { height: 220px; margin-bottom: 5px; display: flex; align-items: center; justify-content: center; }
-.p-img img { max-width: 100%; max-height: 100%; transition: opacity 0.2s; }
+.p-img {
+  height: 230px; /* 增大图片区域，更醒目 */
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #fafafa; /* 图片区域浅灰背景，占位更美观 */
+  border-radius: 3px;
+  overflow: hidden;
+}
 
-/* 价格 */
-.p-price { margin-bottom: 8px; color: #e4393c; font-size: 20px; line-height: 1; }
-.p-price strong { font-weight: 400; }
-.p-price em { font-size: 14px; margin-right: 3px; font-family: verdana; font-style: normal;}
-.p-price i { font-style: normal; font-family: verdana; }
+.p-img img {
+  max-width: 100%;
+  max-height: 100%;
+  transition: transform 0.3s; /* 图片缩放过渡 */
+  object-fit: contain;
+}
 
-/* 标题 */
-.p-name { height: 40px; margin-bottom: 8px; overflow: hidden; line-height: 20px; font-size: 12px; word-break: break-all; }
-.p-name a { color: #666; text-decoration: none; transition: color 0.2s; }
-.p-name a:hover { color: #e4393c; }
-.p-tag { background: #e4393c; color: #fff; padding: 0 3px; margin-right: 4px; border-radius: 2px; font-size: 12px; vertical-align: middle; }
+.gl-item:hover .p-img img {
+  transform: scale(1.05); /* 悬浮时图片轻微放大，提升视觉效果 */
+}
 
-/* 评价 */
-.p-commit { height: 18px; margin-bottom: 8px; overflow: hidden; color: #a7a7a7; font-size: 12px; }
-.p-commit strong { color: #646fb0; font-family: verdana; font-weight: 700; margin-right: 5px; }
+.p-price {
+  margin-bottom: 10px;
+  color: #e4393c;
+  font-size: 22px; /* 放大价格字体，更醒目 */
+  line-height: 1;
+  font-weight: 700;
+}
 
-/* 店铺 */
-.p-shop { line-height: 18px; margin-bottom: 9px; overflow: hidden; color: #999; font-size: 12px; }
+.p-price em {
+  font-size: 16px;
+  margin-right: 2px;
+  font-family: verdana;
+  font-style: normal;
+}
 
-/* 图标 */
-.p-icons { height: 19px; overflow: hidden; margin-bottom: 10px; display: flex; gap: 5px;}
-.goods-icons { border: 1px solid #e4393c; color: #e4393c; padding: 0 3px; height: 16px; line-height: 16px; font-size: 12px; font-style: normal; border-radius: 2px; }
-.icon-new { border-color: #41b035; color: #41b035; }
+.p-price i {
+  font-style: normal;
+  font-family: verdana;
+}
 
-/* 悬浮按钮区 */
+.p-name {
+  height: 44px; /* 微调标题高度，显示更多内容 */
+  margin-bottom: 10px;
+  overflow: hidden;
+  line-height: 22px;
+  font-size: 13px;
+  word-break: break-all;
+  flex-shrink: 0; /* 防止标题被压缩 */
+}
+
+.p-name a {
+  color: #333; /* 标题深色，更易阅读 */
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.p-name a:hover {
+  color: #e4393c;
+}
+
+.p-tag {
+  background: #e4393c;
+  color: #fff;
+  padding: 0 4px;
+  margin-right: 5px;
+  border-radius: 2px;
+  font-size: 12px;
+  vertical-align: middle;
+  line-height: 16px;
+}
+
+.p-commit {
+  height: 20px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  color: #999;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.p-commit strong {
+  color: #646fb0;
+  font-family: verdana;
+  font-weight: 700;
+  margin-right: 5px;
+}
+
+.p-shop {
+  line-height: 18px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  color: #999;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.p-icons {
+  height: 20px;
+  overflow: hidden;
+  margin-bottom: 15px;
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.goods-icons {
+  border: 1px solid #e4393c;
+  color: #e4393c;
+  padding: 0 4px;
+  height: 18px;
+  line-height: 18px;
+  font-size: 12px;
+  font-style: normal;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+
+.icon-new {
+  border-color: #41b035;
+  color: #41b035;
+}
+
+/* 悬浮操作按钮优化 */
 .p-operate {
-  display: none; /* 默认隐藏 */
+  display: none;
   width: 100%;
-  margin-top: 10px;
+  margin-top: auto; /* 让操作按钮固定在卡片底部 */
   justify-content: space-between;
+  gap: 8px; /* 按钮间距 */
 }
-.gl-item:hover .p-operate { display: flex; }
+
+.gl-item:hover .p-operate {
+  display: flex;
+}
 
 .p-o-btn {
   flex: 1;
-  height: 28px;
-  line-height: 26px;
+  height: 32px; /* 增大按钮高度，提升点击体验 */
+  line-height: 30px;
   border: 1px solid #ddd;
   text-align: center;
-  color: #999;
+  color: #666;
   text-decoration: none;
-  font-size: 12px;
-  margin: 0 2px;
+  font-size: 13px;
+  border-radius: 3px; /* 按钮圆角 */
   background: #fff;
+  transition: all 0.2s;
 }
-.p-o-btn i { font-style: normal; margin-right: 3px; }
-.p-o-btn:hover { border-color: #e4393c; color: #e4393c; }
-.add-cart { border-color: #e4393c; color: #e4393c; }
-.add-cart:hover { background: #e4393c; color: #fff; }
 
-/* 分页 */
+.p-o-btn:hover {
+  border-color: #e4393c;
+  color: #e4393c;
+}
+
+.add-cart {
+  border-color: #e4393c;
+  color: #e4393c;
+  font-weight: 500;
+}
+
+.add-cart:hover {
+  background: #e4393c;
+  color: #fff;
+  border-color: #c8102e;
+}
+
+/* 5. 分页组件样式优化：更美观，间距更合理 */
 .bottom-page {
-  margin-top: 20px;
+  margin-top: 30px; /* 增大顶部间距，与商品列表区分 */
   display: flex;
   justify-content: center;
+  padding: 10px 0;
 }
 
-.bottom-page :deep(.el-pagination) {
-  --el-pagination-button-color: #e4393c;
-  --el-pagination-hover-color: #e4393c;
-  --el-pagination-bg-color: #fff;
+/* 适配element-plus分页组件样式，让它更协调 */
+:deep(.el-pagination) {
+  font-size: 14px;
 }
 
-.bottom-page :deep(.el-pagination .btn-next),
-.bottom-page :deep(.el-pagination .btn-prev) {
-  color: #e4393c;
+:deep(.el-pagination.is-background .el-pager li) {
+  border-radius: 3px;
+  margin: 0 2px;
 }
 
-.bottom-page :deep(.el-pagination .number.active) {
+:deep(.el-pagination.is-background .el-pager li.is-active) {
   background-color: #e4393c;
-  border-color: #e4393c;
-  color: #fff;
 }
 
-.bottom-page :deep(.el-pagination .number:hover) {
-  color: #e4393c;
+:deep(.el-pagination__total) {
+  color: #666;
+  margin-right: 10px;
 }
+
+/* 空数据样式微调 */
+:deep(.el-empty) {
+  padding: 50px 0; /* 增大内边距，更醒目 */
+  color: #999;
+}
+
 </style>

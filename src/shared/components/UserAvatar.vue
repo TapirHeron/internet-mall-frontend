@@ -19,7 +19,7 @@
         <el-dropdown-item command="cart">
           <el-icon><ShoppingCart /></el-icon> 我的购物车
         </el-dropdown-item>
-        <el-dropdown-item command="payOrder">
+        <el-dropdown-item command="orders">
           <el-icon><CreditCard /></el-icon> 订单支付
         </el-dropdown-item>
         <el-dropdown-item command="logout" divided>
@@ -102,8 +102,8 @@ const handleUserCommand = (command: string) => {
     case 'cart':
       router.push('/user/cart')
       break
-    case 'payOrder':
-      router.push('/user/payorder')
+    case 'orders':
+      router.push('/user/orders')
       break
     case 'logout':
       http.request({

@@ -3,7 +3,7 @@
     <!-- 1. 顶部搜索与工具栏 (统一导航栏) -->
     <div class="jd-header-bar">
       <div class="w-1200 search-row">
-        <RouterLink to="/user/product/products" class="logo-text">91商城</RouterLink>
+        <RouterLink to="/user/product/products" class="logo-text">一飞商城</RouterLink>
         <div class="search-input-group">
           <input
             v-model="searchKey"
@@ -216,7 +216,7 @@ const getDataList = () => {
         page: pageIndex.value,
         limit: pageSize.value,
         key: dataForm.key,
-        orderStatus: dataForm.status
+        status: dataForm.status
       })
     })
     .then((response: IHttpResponse) => {
@@ -309,7 +309,7 @@ const handleConfirm = (row: IOrder) => {
 }
 
 // 去支付
-const handlePay = (row: any) => {
+const handlePay = (row: IOrder) => {
   router.push({
     path: '/user/payorder',
     query: { orderId: row.orderId }
@@ -327,8 +327,8 @@ const handleCancel = (row: IOrder) => {
       url: http.adornUrl('/order/orders/update'),
       method: 'post',
       data: {
-        orderId: row.orderSn,
-        orderStatus: 4 // 已取消
+        orderSn: row.orderSn,
+        status: 4 // 已取消
       }
     }).then((res: IHttpResponse) => {
       if (res.code === BusinessCode.SUCCESS) {

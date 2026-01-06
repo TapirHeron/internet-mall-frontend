@@ -3,7 +3,7 @@
     <!-- 1. 顶部搜索与工具栏 (统一导航栏) -->
     <div class="jd-header-bar">
       <div class="w-1200 search-row">
-        <RouterLink to="/user/product/products" class="logo-text">91商城</RouterLink>
+        <RouterLink to="/user/product/products" class="logo-text">一飞商城</RouterLink>
         <div class="search-input-group">
           <input
             v-model="searchKey"
@@ -53,7 +53,7 @@
             更换头像
           </el-button>
         </div>
-        
+
         <div class="info-section">
           <el-descriptions :column="2" border>
             <el-descriptions-item label="用户名">
@@ -204,7 +204,7 @@ const handleSave = () => {
     ElMessage.error('用户ID不存在')
     return
   }
-  
+
   saving.value = true
   http.request({
     url: http.adornUrl('/authentication/users/update'),
@@ -269,16 +269,16 @@ onMounted(() => {
 .w-1200 { width: 1200px; margin: 0 auto; }
 
 /* --- 头部搜索栏 --- */
-.jd-header-bar { 
-  background: #fff; 
-  border-bottom: 1px solid #ddd; 
-  padding: 20px 0; 
-  margin-bottom: 10px; 
+.jd-header-bar {
+  background: #fff;
+  border-bottom: 1px solid #ddd;
+  padding: 20px 0;
+  margin-bottom: 10px;
   position: relative;
 }
-.search-row { 
-  display: flex; 
-  align-items: center; 
+.search-row {
+  display: flex;
+  align-items: center;
 }
 .user-avatar-container {
   position: absolute;
@@ -286,10 +286,10 @@ onMounted(() => {
   top: 50%;
   transform: translateY(-50%);
 }
-.logo-text { 
-  font-size: 36px; 
-  font-weight: bold; 
-  color: #e4393c; 
+.logo-text {
+  font-size: 36px;
+  font-weight: bold;
+  color: #e4393c;
   margin-right: 60px;
   text-decoration: none;
   transition: opacity 0.3s;
@@ -297,30 +297,30 @@ onMounted(() => {
 .logo-text:hover {
   opacity: 0.8;
 }
-.search-input-group { 
-  display: flex; 
-  flex: 1; 
-  max-width: 600px; 
+.search-input-group {
+  display: flex;
+  flex: 1;
+  max-width: 600px;
   min-width: 600px;
-  border: 2px solid #e4393c; 
+  border: 2px solid #e4393c;
 }
-.jd-input { 
-  flex: 1; 
-  border: none; 
-  padding: 8px 10px; 
-  outline: none; 
-  height: 36px; 
+.jd-input {
+  flex: 1;
+  border: none;
+  padding: 8px 10px;
+  outline: none;
+  height: 36px;
 }
-.jd-search-btn { 
-  background: #e4393c; 
-  color: #fff; 
-  border: none; 
-  width: 80px; 
-  font-size: 16px; 
-  cursor: pointer; 
-  display: flex; 
-  align-items: center; 
-  justify-content: center; 
+.jd-search-btn {
+  background: #e4393c;
+  color: #fff;
+  border: none;
+  width: 80px;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   gap: 5px;
   transition: background 0.3s;
 }
@@ -425,7 +425,7 @@ onMounted(() => {
     flex-direction: column;
     align-items: center;
   }
-  
+
   .mod-config {
     padding: 1rem;
   }
