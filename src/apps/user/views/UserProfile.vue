@@ -639,7 +639,7 @@ const handleFileChange = (event: Event) => {
         setCache('custom_avatar', result);
         // 触发全局事件，通知 UserAvatar 组件更新
         window.dispatchEvent(new Event('avatar-changed'));
-        ElMessage.success('头像已更新（本次会话有效）');
+        ElMessage.success('头像已更新');
       }
     };
     reader.readAsDataURL(file);
