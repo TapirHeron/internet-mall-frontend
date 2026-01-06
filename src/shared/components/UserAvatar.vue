@@ -31,7 +31,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
@@ -46,26 +46,46 @@ import { useHttp } from '@/shared/composables/useHttp'
 import { IHttpResponse } from '@/types/interface'
 import { BusinessCode } from '@/constants/response'
 import { House } from '@element-plus/icons-vue'
-
+import { getCache } from '@/shared/utils/cache'
 
 const router = useRouter()
 const http = useHttp()
+// 用户头像
+const userAvatar = ref('/images/user.png')
+
+const updateAvatarFromCache = () => {
+  const localAvatar = getCache('custom_avatar')
+  if (localAvatar) {
+    userAvatar.value = localAvatar
+  }
+}
+
 onMounted(() => {
+  // 优先读取本地缓存
+  updateAvatarFromCache()
+
   http.request({
     url: http.adornUrl('/authentication/users/info'),
     method: 'get'
   }).then((response: IHttpResponse) => {
     if (response && response.code === BusinessCode.SUCCESS) {
-      userAvatar.value = response.data.users?.avatarUrl
+      // 如果本地没有缓存，才使用接口返回的头像
+      if (!getCache('custom_avatar')) {
+        userAvatar.value = response.data.users?.avatarUrl
+      }
       return
     }
     throw new Error('获取用户信息失败')
   }).catch((error: Error) => {
-    ElMessage.error(error.message)
+    console.error(error.message)
   })
+
+  window.addEventListener('avatar-changed', updateAvatarFromCache as EventListener)
 })
-// 用户头像
-const userAvatar = ref('/images/user.png')
+
+onUnmounted(() => {
+  window.removeEventListener('avatar-changed', updateAvatarFromCache as EventListener)
+})
 
 // 处理用户下拉菜单命令
 const handleUserCommand = (command: string) => {

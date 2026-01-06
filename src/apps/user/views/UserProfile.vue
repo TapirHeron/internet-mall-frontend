@@ -11,12 +11,22 @@
         <div class="card-bg"></div>
         
         <div class="user-content">
-          <div class="avatar-wrapper">
+          <div class="avatar-wrapper" @click="triggerFileInput" title="点击更换头像">
             <img
               :src="avatarSrc"
               :alt="userInfo?.nickname || userInfo?.username"
               class="avatar-img"
               @error="handleImageError"
+            />
+            <div class="avatar-overlay">
+              <el-icon class="camera-icon"><Camera /></el-icon>
+            </div>
+            <input 
+              type="file" 
+              ref="fileInput" 
+              style="display: none" 
+              accept="image/*" 
+              @change="handleFileChange"
             />
           </div>
           
@@ -295,16 +305,18 @@ import { ref, onMounted, computed, reactive, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useHttp } from '@shared/composables/useHttp';
 import { ElMessage } from 'element-plus';
-import { ArrowLeft, Edit, Iphone, Message, Key, ArrowRight, Goods } from '@element-plus/icons-vue';
+import { ArrowLeft, Edit, Iphone, Message, Key, ArrowRight, Goods, Camera } from '@element-plus/icons-vue';
 import type { IHttpResponse } from '@/types/interface';
 import { BusinessCode } from '@/constants/response';
 import type { Product } from '@/types/product';
+import { setCache, getCache } from '@/shared/utils/cache';
 
 // 默认头像
 const defaultAvatar = 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png';
 
 const router = useRouter();
 const http = useHttp();
+const fileInput = ref<HTMLInputElement | null>(null);
 
 // --- Interfaces ---
 interface UserInfo {
@@ -600,6 +612,41 @@ const handleImageError = () => {
   avatarSrc.value = defaultAvatar;
 };
 
+const triggerFileInput = () => {
+  fileInput.value?.click();
+};
+
+const handleFileChange = (event: Event) => {
+  const target = event.target as HTMLInputElement;
+  const file = target.files?.[0];
+  
+  if (file) {
+    if (!file.type.startsWith('image/')) {
+      ElMessage.error('请选择图片文件');
+      return;
+    }
+    // 限制 2MB
+    if (file.size > 2 * 1024 * 1024) {
+      ElMessage.warning('图片大小不能超过 2MB');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const result = e.target?.result as string;
+      if (result) {
+        avatarSrc.value = result;
+        setCache('custom_avatar', result);
+        // 触发全局事件，通知 UserAvatar 组件更新
+        window.dispatchEvent(new Event('avatar-changed'));
+        ElMessage.success('头像已更新（本次会话有效）');
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+  target.value = '';
+};
+
 const formatLoginTime = (isoStr: string): string => {
   if (!isoStr) return '';
   try {
@@ -629,7 +676,8 @@ const initData = async () => {
 
     if (userRes.status === 'fulfilled' && userRes.value.code === BusinessCode.SUCCESS) {
       userInfo.value = userRes.value.data as UserInfo;
-      avatarSrc.value = userInfo.value.avatarUrl || defaultAvatar;
+      const localAvatar = getCache('custom_avatar');
+      avatarSrc.value = localAvatar || userInfo.value.avatarUrl || defaultAvatar;
     }
 
     if (consumeRes.status === 'fulfilled' && consumeRes.value.code === BusinessCode.SUCCESS) {
@@ -742,6 +790,33 @@ onMounted(() => {
 .avatar-wrapper {
   position: relative;
   flex-shrink: 0;
+  cursor: pointer;
+}
+
+.avatar-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s;
+  /* 适配图片的边框，让遮罩层稍微小一圈或者完全覆盖 */
+  border: 4px solid transparent; 
+}
+
+.avatar-wrapper:hover .avatar-overlay {
+  opacity: 1;
+}
+
+.camera-icon {
+  color: #fff;
+  font-size: 28px;
 }
 
 .avatar-img {
