@@ -63,7 +63,7 @@
             :class="{ active: currentImage === img }"
             @click="currentImage = img"
           >
-            <img :src="img" :alt="`${product.productName} - 图片${index + 1}`" />
+            <img :src="img.trim()" :alt="`${product.productName} - 图片${index + 1}`" />
           </div>
         </div>
       </div>

@@ -209,7 +209,7 @@ import { ElMessage } from 'element-plus'
 import {
   ArrowRight,
   ArrowDown,
-  Search,
+  Search, Document, User, SwitchButton
 } from '@element-plus/icons-vue'
 import { useHttp } from '@/shared/composables/useHttp'
 import { IHttpResponse, IPageResponseBody } from '@/types/interface'
