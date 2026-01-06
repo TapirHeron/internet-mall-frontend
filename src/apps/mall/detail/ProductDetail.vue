@@ -118,7 +118,7 @@
               />
               <button class="btn-quantity" @click="increaseQuantity" :disabled="quantity >= product.stock">+</button>
             </div>
-            <span class="stock-info">库存{{ product.stock }}件</span>
+            <!-- <span class="stock-info">库存{{ product.stock }}件</span> -->
           </div>
 
           <div class="action-buttons">
