@@ -246,7 +246,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, nextTick, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Refresh, Delete, ArrowLeft } from '@element-plus/icons-vue'
+import { Search, Refresh, Delete } from '@element-plus/icons-vue'
 import { useHttp } from '@/shared/composables/useHttp'
 import type { IHttpResponse, IPageResponseBody } from '@/types/interface'
 import { BusinessCode } from '@/constants/response'
@@ -533,7 +533,7 @@ const submitOrder = async () => {
       data: orderReqVO
     })
 
-    if (response) {
+    if (response && response.code === BusinessCode.SUCCESS) {
       ElMessage.success('下单成功，请尽快支付')
       checkoutDialogVisible.value = false
 

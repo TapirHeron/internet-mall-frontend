@@ -19,9 +19,6 @@
         <el-dropdown-item command="cart">
           <el-icon><ShoppingCart /></el-icon> 我的购物车
         </el-dropdown-item>
-        <el-dropdown-item command="orders">
-          <el-icon><CreditCard /></el-icon> 订单支付
-        </el-dropdown-item>
         <el-dropdown-item command="logout" divided>
           <el-icon><SwitchButton /></el-icon> 退出登录
         </el-dropdown-item>

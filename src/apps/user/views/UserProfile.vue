@@ -374,11 +374,11 @@ const fetchProductInfo = async (productId: number) => {
   if (productMap[productId]) return;
   try {
     const res = await http.request<IHttpResponse>({
-      url: `/product/products/info/${productId}`,
+      url: http.adornUrl(`/product/products/info/${productId}`),
       method: 'get'
     });
     if (res.code === BusinessCode.SUCCESS && res.data) {
-      productMap[productId] = res.data as Product;
+      productMap[productId] = res.data.product as Product;
     }
   } catch (error) {
     console.error(`Failed to fetch product info for ${productId}`, error);
