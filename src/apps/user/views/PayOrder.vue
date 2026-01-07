@@ -165,6 +165,7 @@
           :close-on-click-modal="false"
           :close-on-press-escape="false"
           :show-close="!paying"
+          @close="handleClosePaymentDialog"
         >
           <!-- 支付二维码 -->
           <div class="payment-qrcode-container" v-if="paymentMethod !== 'balance' && !paymentSuccess && !paymentFailed">
@@ -250,15 +251,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, computed, onUnmounted } from 'vue'
+import { ref, reactive, onMounted, computed, onUnmounted, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { ArrowLeft, CreditCard, Wallet, Search, Clock, Loading, Warning, CircleCheck, CircleClose } from '@element-plus/icons-vue'
+import { Wallet, Search, Clock, Loading, Warning, CircleCheck, CircleClose } from '@element-plus/icons-vue'
 import { useHttp } from '@/shared/composables/useHttp'
 import type { IHttpResponse } from '@/types/interface'
 import { BusinessCode } from '@/constants/response'
 import { useRouter, useRoute } from 'vue-router'
 import UserAvatar from '@/shared/components/UserAvatar.vue'
 import { IOrderItem } from '@/types/order'
+import QRCode from 'qrcode'
 
 const http = useHttp()
 const router = useRouter()
@@ -299,6 +301,7 @@ const formatTime = (seconds: number) => {
   const secs = seconds % 60
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
 }
+
 
 
 // 处理支付成功
@@ -401,7 +404,6 @@ const getOrderInfo = () => {
   }).then((response: IHttpResponse) => {
     if (response && response.code === BusinessCode.SUCCESS) {
       orderItems.value = response.data?.page?.records || []
-      console.log(orderItems.value)
     }
   }).catch((error: Error) => {
     ElMessage.error(error.message)
@@ -461,8 +463,49 @@ const handlePay = () => {
   paymentFailed.value = false
   redirectCountdown.value = 3
 
+  if (paymentMethod.value === 'alipay' || paymentMethod.value === 'wechat') {
+    generatePaymentQRCode();
+  }
 
 }
+// 生成模拟支付二维码
+const generatePaymentQRCode = async () => {
+  try {
+    // 确保订单信息完整
+    if (!orderInfo.orderId) {
+      ElMessage.error('订单信息不完整，无法生成支付二维码');
+      return;
+    }
+
+    // 生成一个随机的模拟支付链接
+    const mockPaymentLink = `mock://payment?orderId=${orderInfo.orderId}&amount=${orderInfo.payAmount || orderInfo.totalAmount}&random=${Date.now()}`;
+
+
+    // 生成二维码
+    qrcodeUrl.value = await QRCode.toDataURL(mockPaymentLink, {
+      width: 300,
+      margin: 2,
+      color: {
+        dark: '#000000',
+        light: '#ffffff'
+      }
+    });
+
+  } catch (error) {
+    ElMessage.error('生成支付二维码失败');
+  }
+}
+
+
+
+// 监听支付方式变化，当选择扫码支付时重新生成二维码
+watch(paymentMethod, (newMethod) => {
+  if (showPaymentDialog.value && (newMethod === 'alipay' || newMethod === 'wechat')) {
+    generatePaymentQRCode();
+  } else {
+    qrcodeUrl.value = ''; // 清空二维码
+  }
+});
 
 // 确认余额支付
 const handleConfirmBalancePay = () => {
@@ -506,10 +549,13 @@ const handleClosePaymentDialog = () => {
     paymentCheckInterval.value = null
   }
   showPaymentDialog.value = false
-  paymentSuccess.value = false
   paymentFailed.value = false
   checkingPayment.value = false
   qrcodeUrl.value = ''
+  if (paymentSuccess.value) {
+    router.push('/user/orders')
+  }
+  paymentSuccess.value = false
 }
 
 // 计算支付对话框标题

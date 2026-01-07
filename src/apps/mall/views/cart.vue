@@ -537,18 +537,18 @@ const submitOrder = async () => {
       ElMessage.success('下单成功，请尽快支付')
       checkoutDialogVisible.value = false
 
-      const ids = dataListSelections.value.map((item) => item.cartId)
-      if (ids.length === 0) return
-      http.request({
-        url: http.adornUrl('/cart/cart/delete'),
-        method: 'post',
-        data: ids
-      }).then((res: IHttpResponse) => {
-        if (res.code === BusinessCode.SUCCESS) {
-          getDataList()
-          return
-        }
-      })
+      // const ids = dataListSelections.value.map((item) => item.cartId)
+      // if (ids.length === 0) return
+      // http.request({
+      //   url: http.adornUrl('/cart/cart/delete'),
+      //   method: 'post',
+      //   data: ids
+      // }).then((res: IHttpResponse) => {
+      //   if (res.code === BusinessCode.SUCCESS) {
+      //     getDataList()
+      //     return
+      //   }
+      // })
       // 刷新购物车
       getDataList()
       // 可以跳转到订单详情或支付页面

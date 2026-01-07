@@ -45,6 +45,7 @@
             class="custom-input"
           />
         </el-form-item>
+
         <el-form-item prop="email">
           <el-input
             v-model="registerForm.email"

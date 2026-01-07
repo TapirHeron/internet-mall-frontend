@@ -541,7 +541,6 @@ const addToCart = () => {
   }).then((response: IHttpResponse) => {
     if (response && response.code === BusinessCode.SUCCESS) {
       ElMessage.success(`已将 "${product.value?.productName}" 加入购物车`)
-      console.log("step 1")
       loadProductDetail()
       return
     }

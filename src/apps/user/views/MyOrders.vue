@@ -228,6 +228,7 @@ const getDataList = () => {
     .then((data: IPageResponseBody) => {
       dataList.value = data.page.records || []
       totalPage.value = data.page.total || 0
+
     })
     .catch((error: Error) => {
       ElMessage.error(error.message || '获取订单列表失败')
