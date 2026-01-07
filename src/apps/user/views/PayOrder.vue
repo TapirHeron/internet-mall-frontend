@@ -351,7 +351,6 @@ const handlePaymentSuccess = () => {
 // 获取订单信息
 const getOrderInfo = () => {
   let orderId = route.query.orderId as string
-
   // 如果没有订单ID，使用默认测试订单ID
   if (!orderId) {
     orderId = '1' // 默认测试订单ID
@@ -403,7 +402,8 @@ const getOrderInfo = () => {
     })
   }).then((response: IHttpResponse) => {
     if (response && response.code === BusinessCode.SUCCESS) {
-      orderItems.value = response.data?.page?.records || []
+      orderItems.value = response.data.page.records || []
+      console.log('orderItems', orderItems.value)
     }
   }).catch((error: Error) => {
     ElMessage.error(error.message)
