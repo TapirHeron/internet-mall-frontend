@@ -1,4 +1,4 @@
-import "../public/icons/iconfont/iconfont.js";
+import "@/assets/icons/iconfont/iconfont.js";
 import "element-plus/theme-chalk/display.css";
 import "element-plus/theme-chalk/index.css";
 import locale from "element-plus/es/locale/lang/zh-cn";

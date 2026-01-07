@@ -14,48 +14,51 @@
       </div>
       <el-form ref="formRef" :model="registerForm" :rules="rules" class="register-form">
         <el-form-item prop="username">
-          <el-input 
-            v-model="registerForm.username" 
-            placeholder="用户名" 
+          <el-input
+            v-model="registerForm.username"
+            placeholder="用户名"
             prefix-icon="User"
             size="large"
             class="custom-input"
           />
         </el-form-item>
-        <el-form-item prop="password">
-          <el-input 
-            v-model="registerForm.password" 
-            type="password" 
-            placeholder="密码" 
+        <el-form-item prop="password" id="password-container">
+          <el-input id="password1"
+            v-model="registerForm.password"
+            type="password"
+            placeholder="密码由6-20位的字母和数字组成"
             prefix-icon="Lock"
-            show-password 
+            show-password
             size="large"
             class="custom-input"
           />
         </el-form-item>
-        <el-form-item prop="mobile">
-          <el-input 
-            v-model="registerForm.mobile" 
-            placeholder="手机号" 
-            prefix-icon="Phone"
+        <el-form-item prop="passwordTwice">
+          <el-input
+            id="password2"
+            v-model="registerForm.passwordTwice"
+            type="password"
+            placeholder="请再次输入密码"
+            prefix-icon="Lock"
+            show-password
             size="large"
             class="custom-input"
           />
         </el-form-item>
         <el-form-item prop="email">
-          <el-input 
-            v-model="registerForm.email" 
-            placeholder="邮箱" 
+          <el-input
+            v-model="registerForm.email"
+            placeholder="邮箱"
             prefix-icon="Message"
             size="large"
             class="custom-input"
           />
         </el-form-item>
         <el-form-item>
-          <el-button 
-            type="primary" 
-            :loading="loading" 
-            class="w-100 register-button" 
+          <el-button
+            type="primary"
+            :loading="loading"
+            class="w-100 register-button"
             size="large"
             @click="onRegister"
           >
@@ -85,18 +88,34 @@ const http = useHttp();
 const router = useRouter();
 const formRef = ref();
 const loading = ref(false);
-const registerForm = reactive({ username: "", password: "", mobile: "", email: "" });
+const registerForm = reactive({ username: "", password: "", passwordTwice: "", mobile: "", email: "" });
 
 const rules = {
   username: [{ required: true, message: "必填", trigger: "blur" }],
   password: [{ required: true, message: "必填", trigger: "blur" }],
-  mobile: [{ required: true, message: "必填", trigger: "blur" }],
+  passwordTwice: [{ required: true, message: "必填", trigger: "blur" }],
   email: [{ required: true, message: "必填", trigger: "blur" }]
 };
-
+function hasSpecialCharacters(str: string): boolean {
+  // 使用正则表达式检查是否包含非字母数字的字符
+  const regex = /[^a-zA-Z0-9]/;
+  return regex.test(str);
+}
 const onRegister = () => {
   formRef.value.validate((valid: boolean) => {
+    if (registerForm.password.length < 6 || registerForm.password.length > 20) {
+      ElMessage.error("密码长度在6-20个字符之间");
+      return;
+    }
+    if (hasSpecialCharacters(registerForm.password)) {
+      ElMessage.error("密码不能包含特殊字符");
+      return;
+    }
     if (valid) {
+      if (registerForm.password !== registerForm.passwordTwice) {
+        ElMessage.error("密码不一致");
+        return;
+      }
       loading.value = true;
       http.request({
         url: http.adornUrl('/authentication/authenticate/register'),
@@ -120,6 +139,7 @@ const onRegister = () => {
 </script>
 
 <style scoped>
+
 .register-container {
   min-height: 100vh;
   display: flex;
@@ -322,7 +342,7 @@ const onRegister = () => {
     padding: 30px 20px;
     border-radius: 15px;
   }
-  
+
   .title {
     font-size: 24px;
   }

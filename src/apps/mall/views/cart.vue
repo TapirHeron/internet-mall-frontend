@@ -247,10 +247,10 @@
 import { ref, reactive, computed, nextTick, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Refresh, Delete, ArrowLeft } from '@element-plus/icons-vue'
-import { useHttp } from '@shared/composables/useHttp'
+import { useHttp } from '@/shared/composables/useHttp'
 import type { IHttpResponse, IPageResponseBody } from '@/types/interface'
 import { BusinessCode } from '@/constants/response'
-import UserAvatar from '@shared/components/UserAvatar.vue'
+import UserAvatar from '@/shared/components/UserAvatar.vue'
 import { Cart } from '@/types/cart'
 import router from '@/router/router'
 
@@ -536,6 +536,19 @@ const submitOrder = async () => {
     if (response) {
       ElMessage.success('下单成功，请尽快支付')
       checkoutDialogVisible.value = false
+
+      const ids = dataListSelections.value.map((item) => item.cartId)
+      if (ids.length === 0) return
+      http.request({
+        url: http.adornUrl('/cart/cart/delete'),
+        method: 'post',
+        data: ids
+      }).then((res: IHttpResponse) => {
+        if (res.code === BusinessCode.SUCCESS) {
+          getDataList()
+          return
+        }
+      })
       // 刷新购物车
       getDataList()
       // 可以跳转到订单详情或支付页面

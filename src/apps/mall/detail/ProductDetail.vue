@@ -300,7 +300,7 @@ import { Search } from '@element-plus/icons-vue'
 import { useHttp } from '@/shared/composables/useHttp'
 import { Product } from '@/types/product'
 import { ReviewVo } from '@/types/product'
-import UserAvatar from '@shared/components/UserAvatar.vue'
+import UserAvatar from '@/shared/components/UserAvatar.vue'
 
 const route = useRoute()
 const router = useRouter()

@@ -157,11 +157,11 @@
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Refresh, ArrowLeft } from '@element-plus/icons-vue'
-import { useHttp } from '@shared/composables/useHttp'
+import { useHttp } from '@/shared/composables/useHttp'
 import type { IHttpResponse, IPageResponseBody } from '@/types/interface'
 import { BusinessCode } from '@/constants/response'
 import { useRouter } from 'vue-router'
-import UserAvatar from '@shared/components/UserAvatar.vue'
+import UserAvatar from '@/shared/components/UserAvatar.vue'
 import { IOrder } from '@/types/order'
 
 const http = useHttp()

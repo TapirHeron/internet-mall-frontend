@@ -36,27 +36,27 @@ src/
 
 ## 导入路径映射
 
-### 旧路径 → 新路径
+### 旧路径 → 新路径d
 
 #### Manager应用（商城管理后台）
-- `@/composables/useHttp` → `@shared/composables/useHttp`
-- `@/config/http` → `@shared/config/http`
-- `@/utils/auth` → `@shared/utils/auth`
-- `@/utils/dateFormat` → `@shared/utils/dateFormat`
+- `@/composables/useHttp` → `@/shared/composables/useHttp`
+- `@/config/http` → `@/shared/config/http`
+- `@/utils/auth` → `@/shared/utils/auth`
+- `@/utils/dateFormat` → `@/shared/utils/dateFormat`
 - `@/components/modules/*` → `@manager/components/modules/*` (应用内组件)
 - `@/views/Home` → `@manager/views/Home`
 
 #### Admin应用（主管理后台）
-- `@/layout/*` → `@admin/layout/*`
-- `@/views/*` → `@admin/views/*`
-- `@/components/*` → `@shared/components/*` (共享组件) 或 `@admin/components/*` (应用内组件)
-- `@/config/*` → `@shared/config/*`
-- `@/utils/*` → `@shared/utils/*`
+- `@/layout/*` → `@/admin/layout/*`
+- `@/views/*` → `@/admin/views/*`
+- `@/components/*` → `@/shared/components/*` (共享组件) 或 `@admin/components/*` (应用内组件)
+- `@/config/*` → `@/shared/config/*`
+- `@/utils/*` → `@/shared/utils/*`
 
 #### User应用（用户端）
-- `@/views/*` → `@user/views/*`
-- `@/config/*` → `@shared/config/*`
-- `@/utils/*` → `@shared/utils/*`
+- `@/views/*` → `@/user/views/*`
+- `@/config/*` → `@/shared/config/*`
+- `@/utils/*` → `@/shared/utils/*`
 
 ## 需要更新的配置文件
 

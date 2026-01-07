@@ -1,8 +1,8 @@
 import { IFunction, IHttpResponse, IObject } from '@/types/interface'
 import { debounce, DebouncedFunc, DebounceSettings} from 'lodash'
 import type { App, Plugin } from "vue";
-import { getToken } from '@shared/utils/cache'
-import { useHttp } from '@shared/composables/useHttp'
+import { getToken } from '@/shared/utils/cache'
+import { useHttp } from '@/shared/composables/useHttp'
 import { BusinessCode } from '@/constants/response'
 import router from '@/router/router'
 

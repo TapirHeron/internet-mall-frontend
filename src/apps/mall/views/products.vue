@@ -198,7 +198,7 @@ import { IHttpResponse, IPageResponseBody } from '@/types/interface'
 import { useRouter } from 'vue-router'
 import { BusinessCode } from '@/constants/response'
 import { Product } from '@/types/product'
-import UserAvatar from '@shared/components/UserAvatar.vue'
+import UserAvatar from '@/shared/components/UserAvatar.vue'
 const http = useHttp()
 const router = useRouter()
 

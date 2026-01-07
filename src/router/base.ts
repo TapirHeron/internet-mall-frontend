@@ -151,7 +151,7 @@ const routes: Array<RouteRecordRaw> = [
   {
     path: "/error",
     name: "error",
-    component: () => import("@shared/components/views/Error.vue"),
+    component: () => import("@/shared/components/views/Error.vue"),
     meta: { title: "错误页面", isNavigationMenu: false }
   },
   {

@@ -303,7 +303,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed, reactive, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import { useHttp } from '@shared/composables/useHttp';
+import { useHttp } from '@/shared/composables/useHttp';
 import { ElMessage } from 'element-plus';
 import { ArrowLeft, Edit, Iphone, Message, Key, ArrowRight, Goods, Camera } from '@element-plus/icons-vue';
 import type { IHttpResponse } from '@/types/interface';

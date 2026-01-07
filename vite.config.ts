@@ -8,7 +8,7 @@ import { createSvgIconsPlugin } from "vite-plugin-svg-icons";
 export default (config: UserConfig): UserConfigExport => {
   const mode = config.mode as string;
   return defineConfig({
-    base: "./",
+    base: "/",
     plugins: [
       vue(),
       createHtmlPlugin({
@@ -52,11 +52,7 @@ export default (config: UserConfig): UserConfigExport => {
     resolve: {
       alias: {
         // 配置别名
-        "@": resolve(__dirname, "./src"),
-        "@shared": resolve(__dirname, "./src/shared"),
-        "@manager": resolve(__dirname, "./src/apps/manager"),
-        "@main": resolve(__dirname, "./src/apps/main"),
-        "@user": resolve(__dirname, "./src/apps/user")
+        "@": resolve(__dirname, "./src")
       }
     },
     server: {

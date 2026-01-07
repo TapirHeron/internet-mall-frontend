@@ -46,7 +46,7 @@
     <el-card class="table-card" shadow="never" v-loading="dataListLoading">
       <div class="user-info-container">
         <div class="avatar-section">
-          <el-avatar :size="120" :src="userInfo.avatarUrl || '/images/user.png'" class="user-avatar-large">
+          <el-avatar :size="120" :src="userInfo.avatarUrl || '@/assets/images/user.png'" class="user-avatar-large">
             <el-icon :size="60"><User /></el-icon>
           </el-avatar>
           <el-button type="primary" size="small" @click="handleEditAvatar" style="margin-top: 10px;">
@@ -122,10 +122,10 @@ import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { ArrowLeft, User, Search } from '@element-plus/icons-vue'
 import { useRouter } from 'vue-router'
-import { useHttp } from '@shared/composables/useHttp'
+import { useHttp } from '@/shared/composables/useHttp'
 import type { IHttpResponse } from '@/types/interface'
 import { BusinessCode } from '@/constants/response'
-import UserAvatar from '@shared/components/UserAvatar.vue'
+import UserAvatar from '@/shared/components/UserAvatar.vue'
 
 const http = useHttp()
 const router = useRouter()

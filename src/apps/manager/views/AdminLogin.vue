@@ -44,7 +44,7 @@ import { useRouter } from "vue-router";
 import { useHttp } from "@/shared/composables/useHttp";
 import { IHttpResponse } from '@/types/interface'
 import { BusinessCode } from '@/constants/response'
-import { validateTokenThenRedirect } from '@shared/utils/utils'
+import { validateTokenThenRedirect } from '@/shared/utils/utils'
 
 const router = useRouter();
 const http = useHttp();

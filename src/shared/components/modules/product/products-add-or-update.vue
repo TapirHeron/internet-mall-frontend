@@ -96,7 +96,7 @@
 import { ref, reactive, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
-import { useHttp } from '@shared/composables/useHttp'
+import { useHttp } from '@/shared/composables/useHttp'
 import { IHttpResponse } from '@/types/interface'
 import { BusinessCode } from '@/constants/response'
 

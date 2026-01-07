@@ -46,7 +46,8 @@ import { useHttp } from '@/shared/composables/useHttp'
 import { IHttpResponse } from '@/types/interface'
 import { BusinessCode } from '@/constants/response'
 import { House } from '@element-plus/icons-vue'
-import { getCache } from '@/shared/utils/cache'
+import { getCache, removeCache } from '@/shared/utils/cache'
+import { CacheToken } from '@/constants/cacheKey'
 
 const router = useRouter()
 const http = useHttp()
@@ -113,6 +114,7 @@ const handleUserCommand = (command: string) => {
       }).then((response: IHttpResponse) => {
         if (response && response.code === BusinessCode.SUCCESS) {
           ElMessage.success('退出登录成功')
+          removeCache(CacheToken)
           router.push('/user/login')
           return
         }

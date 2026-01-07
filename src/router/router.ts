@@ -1,6 +1,6 @@
 import NProgress from "nprogress";
 import "nprogress/nprogress.css";
-import { createRouter, createWebHistory } from "vue-router";
+import { createRouter, createWebHashHistory, createWebHistory } from 'vue-router'
 import baseRoutes from "./base";
 
 NProgress.configure({ showSpinner: false });
